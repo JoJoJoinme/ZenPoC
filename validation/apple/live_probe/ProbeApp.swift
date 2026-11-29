@@ -16,6 +16,12 @@ private struct ProbeView: View {
     @State private var started = false
     @State private var displayed = "Waiting for foreground"
     private let readOnly = CommandLine.arguments.contains("--read-only")
+    private let startRequested = CommandLine.arguments.contains("--start")
+
+    private var observationFile: String {
+        if readOnly { return "zen-observation.json" }
+        return startRequested ? "zen-session.json" : "zen-authorization.json"
+    }
 
     var body: some View {
         VStack { Text("Zen simulator probe").font(.headline); Text(displayed) }
@@ -29,7 +35,7 @@ private struct ProbeView: View {
                         while UIApplication.shared.applicationState != .active {
                             try await Task.sleep(nanoseconds: 100_000_000)
                         }
-                        try await authorize()
+                        if startRequested { try await startSession() } else { try await authorize() }
                     }
                 } catch {
                     // Disk/JSON failures remain visible even if the file itself could not be written.
@@ -48,7 +54,7 @@ private struct ProbeView: View {
         record["authorizationStatus"] = String(describing: AuthorizationCenter.shared.authorizationStatus)
         let directory = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
                                                     appropriateFor: nil, create: true)
-        let file = directory.appendingPathComponent(readOnly ? "zen-observation.json" : "zen-authorization.json")
+        let file = directory.appendingPathComponent(observationFile)
         try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
             .write(to: file, options: .atomic)
         displayed = stage
@@ -81,13 +87,18 @@ private struct ProbeView: View {
                       "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
             return
         }
-        var info: [String: Any] = ["before": before,
-                                    "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start]
-        guard center.authorizationStatus.permitsZenSessions else {
-            try write("unapproved", info)
+        try write(center.authorizationStatus.permitsZenSessions ? "authorized" : "unapproved",
+                  ["before": before, "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
+    }
+
+    @MainActor
+    private func startSession() async throws {
+        guard AuthorizationCenter.shared.authorizationStatus.permitsZenSessions else {
+            try write("unapproved")
             return
         }
-        try write("authorizedStarting", info)
+        try write("startingSession")
+        var info: [String: Any] = [:]
         do {
             let snapshot = try await Task.detached {
                 try ZenEngine.start(duration: 300, allowedApplications: [])
