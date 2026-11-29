@@ -1,0 +1,61 @@
+name: iOS 27 Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Native check
+        required: true
+        default: archive
+        type: choice
+        options:
+          - archive
+          - simulator
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check Acceptance on the selected Apple SDK
+        timeout-minutes: 9
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          results="$RUNNER_TEMP/zen-acceptance"
+          mkdir -p "$results"
+          exec > >(tee "$results/xcode.log") 2>&1
+          selected="$(xcode-select -p)"
+          for developer_dir in "$selected" /Applications/Xcode*.app/Contents/Developer; do
+            if sdk="$(DEVELOPER_DIR="$developer_dir" xcrun --sdk iphoneos --show-sdk-version 2>/dev/null)" && [[ "${sdk%%.*}" == 27 ]]; then
+              export DEVELOPER_DIR="$developer_dir"
+              break
+            fi
+          done
+          case "$MODE" in
+            archive)
+              python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
+              ;;
+            simulator)
+              python3 -u -B validation/apple/ci_simulator.py "$results"
+              ;;
+            *) exit 2 ;;
+          esac
+
+      - name: Save Xcode logs and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-27-${{ inputs.mode }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zen-acceptance/
+          if-no-files-found: warn
+          retention-days: 7

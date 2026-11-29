@@ -1,0 +1,6 @@
+// Choose a unique registered bundle identifier. Extensions use .monitor, .shield and .action.
+ZEN_BUNDLE_ID = org.example.ZenPoC
+// Register this App Group and associate the App, Monitor and ShieldAction identifiers with it.
+ZEN_APP_GROUP = group.$(ZEN_BUNDLE_ID)
+// Supply the developer account's ten-character team ID here or via xcodebuild.
+// DEVELOPMENT_TEAM =

@@ -1,0 +1,131 @@
+import Foundation
+import ManagedSettings
+
+enum ZenPhase: String, Codable {
+    case idle = "IDLE"
+    case arming = "ARMING"
+    case locked = "LOCKED"
+    case recovering = "RECOVERING"
+    case expired = "EXPIRED"
+    case unlocked = "UNLOCKED"
+    case failedSafe = "FAILED_SAFE"
+}
+
+struct ZenSession: Codable, Identifiable {
+    let id: UUID
+    let startTime: Date
+    let endTime: Date
+    let allowedApplications: Set<ApplicationToken>
+    let recoverySchedule: Bool?
+    private(set) var continuousStart: TimeInterval?
+    private var anchorRemaining: TimeInterval?
+    private var lastContinuousObservation: TimeInterval?
+
+    init(
+        id: UUID, startTime: Date, endTime: Date, allowedApplications: Set<ApplicationToken>,
+        continuousStart: TimeInterval? = ZenPolicy.continuousTime(), recoverySchedule: Bool? = true
+    ) {
+        self.id = id
+        self.startTime = startTime
+        self.endTime = endTime
+        self.allowedApplications = allowedApplications
+        self.continuousStart = continuousStart
+        self.recoverySchedule = recoverySchedule
+    }
+
+    struct Timing {
+        let remaining: TimeInterval
+        let basis: String
+        let wallSkew: TimeInterval?
+        var isExpired: Bool { remaining <= 0 }
+    }
+
+    func timing(at now: Date = Date(), continuous: TimeInterval? = ZenPolicy.continuousTime()) -> Timing {
+        let duration = max(0, endTime.timeIntervalSince(startTime))
+        // Legacy records and observed clock resets have only their wall deadline
+        // and the previously observed remaining budget to guide recovery.
+        let wall = now < startTime ? 0 : max(0, min(duration, endTime.timeIntervalSince(now)))
+        guard let anchor = continuousStart, let current = continuous else {
+            return Timing(remaining: wall, basis: "legacy-wall", wallSkew: nil)
+        }
+        let budget = anchorRemaining ?? duration
+        let latest = lastContinuousObservation ?? anchor
+        if current < latest {
+            let previousRemaining = max(0, budget - (latest - anchor))
+            return Timing(remaining: min(previousRemaining, wall), basis: "reboot-fallback", wallSkew: nil)
+        }
+        let signedRemaining = budget - (current - anchor)
+        return Timing(
+            remaining: max(0, signedRemaining), basis: "continuous",
+            wallSkew: signedRemaining - endTime.timeIntervalSince(now)
+        )
+    }
+
+    // Only a recovery transaction updates the persisted anchor. The evidence
+    // screen can inspect timing without changing the policy or reboot evidence.
+    mutating func refreshClockAnchor(at now: Date, continuous: TimeInterval?) -> String? {
+        guard let current = continuous else { return nil }
+        let value = timing(at: now, continuous: current)
+        if value.basis != "continuous" {
+            continuousStart = current
+            anchorRemaining = value.remaining
+        }
+        lastContinuousObservation = current
+        guard value.basis != "continuous" else { return nil }
+        return "CLOCK_REANCHOR \(id) basis=\(value.basis) remaining=\(value.remaining)"
+    }
+}
+
+struct ZenEvent: Codable {
+    let time: Date
+    let message: String
+}
+
+struct ZenSnapshot: Codable {
+    // Only committed sessions contribute restrictions. Keep the last committed
+    // records visible on read, even when the monitor has missed a deadline.
+    var sessions: [ZenSession] = []
+    var phase: ZenPhase = .idle
+    var events: [ZenEvent] = []
+    fileprivate(set) var pending: [ZenSession] = []
+
+    mutating func refreshClockAnchors(at now: Date, continuous: TimeInterval? = ZenPolicy.continuousTime()) {
+        for i in sessions.indices {
+            if let event = sessions[i].refreshClockAnchor(at: now, continuous: continuous) { record(event) }
+        }
+        for i in pending.indices {
+            if let event = pending[i].refreshClockAnchor(at: now, continuous: continuous) { record(event) }
+        }
+    }
+
+    mutating func prepare(_ session: ZenSession) {
+        pending.append(session)
+        updatePhase()
+        record("ARMING \(session.id) deadline=\(session.endTime.timeIntervalSince1970)")
+    }
+
+    mutating func withdraw(_ id: UUID) {
+        pending.removeAll { $0.id == id }
+    }
+
+    mutating func updatePhase(empty: ZenPhase = .unlocked) {
+        if !sessions.isEmpty {
+            phase = .locked
+        } else if !pending.isEmpty {
+            phase = .arming
+        } else {
+            phase = empty
+        }
+    }
+
+    mutating func record(_ message: String) {
+        events.append(ZenEvent(time: Date(), message: message))
+        if events.count > 256 { events.removeFirst(events.count - 256) }
+    }
+}
+
+struct ZenError: LocalizedError {
+    let message: String
+    init(_ message: String) { self.message = message }
+    var errorDescription: String? { message }
+}

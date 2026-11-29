@@ -1,0 +1,988 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		DA9CAD37A6BA41339105A0E2 /* App asset catalog in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 30ACE8EE545C4AB4AD3E9BE2;
+		};
+		9588FD7A0F7343A0A7FC4D89 /* embed ZenMonitor */ = {
+			isa = PBXBuildFile;
+			fileRef = 6B43CEBEA93102BD5D04CEC4;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		706A6343E42A0C27FEF5ACAF /* embed ZenShield */ = {
+			isa = PBXBuildFile;
+			fileRef = 8E170CA26BDF1140D8D233DE;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		CA95AF54CE005BD5E003A861 /* embed ZenShieldAction */ = {
+			isa = PBXBuildFile;
+			fileRef = 60ACF5804FACFAB998C6C228;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		2FC87AB7195B758768AD1122 /* source ZenApp ZenApp.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 33BA7B1C2312FEAEB35D575B;
+		};
+		59A7223673A084D0BF203B00 /* source ZenApp ZenSession.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 651838F5DDFA97B5A7983A54;
+		};
+		81E124165D95203EF4907651 /* source ZenApp ZenPolicy.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 6B9D7B99C5B9B5E388B75D0D;
+		};
+		91CB8D12C701307A9F399DAA /* source ZenApp SessionPersistence.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C3C4AD702C56129EF1955ABA;
+		};
+		5621CF430A139DB6778A0DC0 /* source ZenApp DeviceActivityScheduler.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C1C1A0352E8EFC33D8CC7699;
+		};
+		97E095C05A20191627B840E6 /* source ZenApp ZenEngine.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = DEAD5E5549C2E21DDF368553;
+		};
+		55C11FD355CD698CAECD6D70 /* privacy ZenApp */ = {
+			isa = PBXBuildFile;
+			fileRef = 0A5E01A6752C99FC02954D04;
+		};
+		D9EA63FC6FDF8644262E0878 /* source ZenMonitor ZenMonitor.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F63106B0EFAC8BA9473A8740;
+		};
+		5E4F0A559B57B15974CA1F20 /* source ZenMonitor ZenSession.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 651838F5DDFA97B5A7983A54;
+		};
+		5F3388CDAC255BE0986E3488 /* source ZenMonitor ZenPolicy.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 6B9D7B99C5B9B5E388B75D0D;
+		};
+		1A5353A3BDE86E731EB2F9A8 /* source ZenMonitor SessionPersistence.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C3C4AD702C56129EF1955ABA;
+		};
+		A9EDB8CC10B2839600719DB4 /* source ZenMonitor DeviceActivityScheduler.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C1C1A0352E8EFC33D8CC7699;
+		};
+		E8805B71018264205506912A /* source ZenMonitor ZenEngine.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = DEAD5E5549C2E21DDF368553;
+		};
+		0A3863AFAC6DC3869E0F8190 /* privacy ZenMonitor */ = {
+			isa = PBXBuildFile;
+			fileRef = 0A5E01A6752C99FC02954D04;
+		};
+		54DD9C8C073F53ACD9BCE874 /* source ZenShield ZenShield.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C962737C17D68D13543B2164;
+		};
+		295F1F8E9F386BC6E2E8B603 /* source ZenShieldAction ZenShieldAction.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 9A506C612140F1D71B5F5FF6;
+		};
+		996BCCD9DA64C0C1358634CA /* source ZenShieldAction ZenSession.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 651838F5DDFA97B5A7983A54;
+		};
+		44C40A020D331FEEE5D1B504 /* source ZenShieldAction ZenPolicy.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 6B9D7B99C5B9B5E388B75D0D;
+		};
+		750B61065AEBD1BC173C50BE /* source ZenShieldAction SessionPersistence.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C3C4AD702C56129EF1955ABA;
+		};
+		372061DEE4F02A5C6530F07C /* source ZenShieldAction DeviceActivityScheduler.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C1C1A0352E8EFC33D8CC7699;
+		};
+		E4F552272ED72B4EEB171C2C /* source ZenShieldAction ZenEngine.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = DEAD5E5549C2E21DDF368553;
+		};
+		61AD4CD51F8B6E4FA7785F16 /* privacy ZenShieldAction */ = {
+			isa = PBXBuildFile;
+			fileRef = 0A5E01A6752C99FC02954D04;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F1A00E146B9B1307FBF831C1 /* proxy ZenMonitor */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 8E6BA2695D44EBC97DA8D625;
+			remoteInfo = ZenMonitor;
+		};
+		116A7747693FFAECA77AA43B /* proxy ZenShield */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 5E0B6452408408EECCEFD628;
+			remoteInfo = ZenShield;
+		};
+		FC4171ACB54F5AB0FCDBD2D8 /* proxy ZenShieldAction */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 019E3B714D55C39DA74D945B;
+			remoteInfo = ZenShieldAction;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FF432B467F0803C332354C82 /* extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9588FD7A0F7343A0A7FC4D89,
+				706A6343E42A0C27FEF5ACAF,
+				CA95AF54CE005BD5E003A861,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed App Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		30ACE8EE545C4AB4AD3E9BE2 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		33BA7B1C2312FEAEB35D575B /* file App/ZenApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenApp.swift;
+			sourceTree = "<group>";
+		};
+		651838F5DDFA97B5A7983A54 /* file Shared/ZenSession.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenSession.swift;
+			sourceTree = "<group>";
+		};
+		6B9D7B99C5B9B5E388B75D0D /* file Shared/ZenPolicy.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenPolicy.swift;
+			sourceTree = "<group>";
+		};
+		C3C4AD702C56129EF1955ABA /* file Shared/SessionPersistence.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SessionPersistence.swift;
+			sourceTree = "<group>";
+		};
+		C1C1A0352E8EFC33D8CC7699 /* file Shared/DeviceActivityScheduler.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DeviceActivityScheduler.swift;
+			sourceTree = "<group>";
+		};
+		DEAD5E5549C2E21DDF368553 /* file Shared/ZenEngine.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenEngine.swift;
+			sourceTree = "<group>";
+		};
+		F63106B0EFAC8BA9473A8740 /* file Monitor/ZenMonitor.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenMonitor.swift;
+			sourceTree = "<group>";
+		};
+		C962737C17D68D13543B2164 /* file Shield/ZenShield.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenShield.swift;
+			sourceTree = "<group>";
+		};
+		9A506C612140F1D71B5F5FF6 /* file ShieldAction/ZenShieldAction.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ZenShieldAction.swift;
+			sourceTree = "<group>";
+		};
+		0A5E01A6752C99FC02954D04 /* file Config/PrivacyInfo.xcprivacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		ED28040EADE40B7CF4EA3DB4 /* file Config/Signing.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = Signing.xcconfig;
+			sourceTree = "<group>";
+		};
+		67475C44506E055297B13415 /* file Config/ZenApp-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "ZenApp-Info.plist";
+			sourceTree = "<group>";
+		};
+		D383D23E77C7BF55F3EB677C /* file Config/ZenApp.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = ZenApp.entitlements;
+			sourceTree = "<group>";
+		};
+		35BCB5D77F02F2C88D12CDDA /* file Config/ZenMonitor-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "ZenMonitor-Info.plist";
+			sourceTree = "<group>";
+		};
+		763BEFB5E75FF6D48C358B04 /* file Config/ZenMonitor.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = ZenMonitor.entitlements;
+			sourceTree = "<group>";
+		};
+		58CAA7B7591165601BEA3C17 /* file Config/ZenShield-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "ZenShield-Info.plist";
+			sourceTree = "<group>";
+		};
+		01280FF7DFF7EB4573959941 /* file Config/ZenShield.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = ZenShield.entitlements;
+			sourceTree = "<group>";
+		};
+		FD60B9D281ABF527419B52A7 /* file Config/ZenShieldAction-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "ZenShieldAction-Info.plist";
+			sourceTree = "<group>";
+		};
+		3D815176405D09A31BE347BC /* file Config/ZenShieldAction.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = ZenShieldAction.entitlements;
+			sourceTree = "<group>";
+		};
+		5876B3F8DD9D5AF7B5B32890 /* product ZenApp */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = ZenApp.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		6B43CEBEA93102BD5D04CEC4 /* product ZenMonitor */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = ZenMonitor.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		8E170CA26BDF1140D8D233DE /* product ZenShield */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = ZenShield.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		60ACF5804FACFAB998C6C228 /* product ZenShieldAction */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = ZenShieldAction.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		57E2E578A047FD4A76BA7C35 /* frameworks ZenApp */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67161EAB50161E6D75F2EF2A /* frameworks ZenMonitor */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2CB4D4AC4CA60C2D2849D5CC /* frameworks ZenShield */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		493CA68082960045F548BBDF /* frameworks ZenShieldAction */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1C451FDB50AB3A302B8F03A7 /* group App */ = {
+			isa = PBXGroup;
+			children = (
+				33BA7B1C2312FEAEB35D575B,
+				30ACE8EE545C4AB4AD3E9BE2,
+			);
+			sourceTree = "<group>";
+			path = App;
+		};
+		936C37A5DEDD98F28AD8FB7C /* group Shared */ = {
+			isa = PBXGroup;
+			children = (
+				651838F5DDFA97B5A7983A54,
+				6B9D7B99C5B9B5E388B75D0D,
+				C3C4AD702C56129EF1955ABA,
+				C1C1A0352E8EFC33D8CC7699,
+				DEAD5E5549C2E21DDF368553,
+			);
+			sourceTree = "<group>";
+			path = Shared;
+		};
+		BE4303CF1E71A36C1B5C040A /* group Monitor */ = {
+			isa = PBXGroup;
+			children = (
+				F63106B0EFAC8BA9473A8740,
+			);
+			sourceTree = "<group>";
+			path = Monitor;
+		};
+		9A44FE46D351083A0D6AF64D /* group Shield */ = {
+			isa = PBXGroup;
+			children = (
+				C962737C17D68D13543B2164,
+			);
+			sourceTree = "<group>";
+			path = Shield;
+		};
+		684F08FF3F9BDA8A9D6FF65B /* group ShieldAction */ = {
+			isa = PBXGroup;
+			children = (
+				9A506C612140F1D71B5F5FF6,
+			);
+			sourceTree = "<group>";
+			path = ShieldAction;
+		};
+		67589D405EDCDE0CEBDA1188 /* group Config */ = {
+			isa = PBXGroup;
+			children = (
+				0A5E01A6752C99FC02954D04,
+				ED28040EADE40B7CF4EA3DB4,
+				67475C44506E055297B13415,
+				D383D23E77C7BF55F3EB677C,
+				35BCB5D77F02F2C88D12CDDA,
+				763BEFB5E75FF6D48C358B04,
+				58CAA7B7591165601BEA3C17,
+				01280FF7DFF7EB4573959941,
+				FD60B9D281ABF527419B52A7,
+				3D815176405D09A31BE347BC,
+			);
+			sourceTree = "<group>";
+			path = Config;
+		};
+		ECF2B0E9511D497A619958E6 /* group Products */ = {
+			isa = PBXGroup;
+			children = (
+				5876B3F8DD9D5AF7B5B32890,
+				6B43CEBEA93102BD5D04CEC4,
+				8E170CA26BDF1140D8D233DE,
+				60ACF5804FACFAB998C6C228,
+			);
+			sourceTree = "<group>";
+			name = Products;
+		};
+		9FBF2A128C7152908DC0E8B3 /* group root */ = {
+			isa = PBXGroup;
+			children = (
+				1C451FDB50AB3A302B8F03A7,
+				936C37A5DEDD98F28AD8FB7C,
+				BE4303CF1E71A36C1B5C040A,
+				9A44FE46D351083A0D6AF64D,
+				684F08FF3F9BDA8A9D6FF65B,
+				67589D405EDCDE0CEBDA1188,
+				ECF2B0E9511D497A619958E6,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C826995382CD698C532B67F1 /* target ZenApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3BD4FB210671CE22ED469806;
+			buildPhases = (
+				6779E9D51E1BC0E44D5682C0,
+				57E2E578A047FD4A76BA7C35,
+				FF432B467F0803C332354C82,
+				7AEE92DD3E6DF7962ADE7209,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				705A76FC7184EF1B0FAF813D,
+				DD0F1D62CA940D57C201F062,
+				EEC3328F4401F7ED5337EC51,
+			);
+			name = ZenApp;
+			productName = ZenApp;
+			productReference = 5876B3F8DD9D5AF7B5B32890;
+			productType = "com.apple.product-type.application";
+		};
+		8E6BA2695D44EBC97DA8D625 /* target ZenMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 620F2B7F692D44AAF38FFCEE;
+			buildPhases = (
+				31A9FB801103FD3006CE098E,
+				67161EAB50161E6D75F2EF2A,
+				832E6F8F0DE695812FC48696,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZenMonitor;
+			productName = ZenMonitor;
+			productReference = 6B43CEBEA93102BD5D04CEC4;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5E0B6452408408EECCEFD628 /* target ZenShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6BBE89FA5F35773FD735765;
+			buildPhases = (
+				B23C6F769EC9B834C7DA4055,
+				2CB4D4AC4CA60C2D2849D5CC,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZenShield;
+			productName = ZenShield;
+			productReference = 8E170CA26BDF1140D8D233DE;
+			productType = "com.apple.product-type.app-extension";
+		};
+		019E3B714D55C39DA74D945B /* target ZenShieldAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23CEB513379AB8722774873E;
+			buildPhases = (
+				387C191723CDAF8A9C2B75B1,
+				493CA68082960045F548BBDF,
+				0D1E68F3E85C49D75C5355D4,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZenShieldAction;
+			productName = ZenShieldAction;
+			productReference = 60ACF5804FACFAB998C6C228;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 95AD8955507CB06179631D1A;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				en,
+				Base,
+			);
+			mainGroup = 9FBF2A128C7152908DC0E8B3;
+			productRefGroup = ECF2B0E9511D497A619958E6;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C826995382CD698C532B67F1,
+				8E6BA2695D44EBC97DA8D625,
+				5E0B6452408408EECCEFD628,
+				019E3B714D55C39DA74D945B,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7AEE92DD3E6DF7962ADE7209 /* resources ZenApp */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				55C11FD355CD698CAECD6D70,
+				DA9CAD37A6BA41339105A0E2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		832E6F8F0DE695812FC48696 /* resources ZenMonitor */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A3863AFAC6DC3869E0F8190,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0D1E68F3E85C49D75C5355D4 /* resources ZenShieldAction */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				61AD4CD51F8B6E4FA7785F16,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6779E9D51E1BC0E44D5682C0 /* sources ZenApp */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FC87AB7195B758768AD1122,
+				59A7223673A084D0BF203B00,
+				81E124165D95203EF4907651,
+				91CB8D12C701307A9F399DAA,
+				5621CF430A139DB6778A0DC0,
+				97E095C05A20191627B840E6,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		31A9FB801103FD3006CE098E /* sources ZenMonitor */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9EA63FC6FDF8644262E0878,
+				5E4F0A559B57B15974CA1F20,
+				5F3388CDAC255BE0986E3488,
+				1A5353A3BDE86E731EB2F9A8,
+				A9EDB8CC10B2839600719DB4,
+				E8805B71018264205506912A,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B23C6F769EC9B834C7DA4055 /* sources ZenShield */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54DD9C8C073F53ACD9BCE874,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		387C191723CDAF8A9C2B75B1 /* sources ZenShieldAction */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				295F1F8E9F386BC6E2E8B603,
+				996BCCD9DA64C0C1358634CA,
+				44C40A020D331FEEE5D1B504,
+				750B61065AEBD1BC173C50BE,
+				372061DEE4F02A5C6530F07C,
+				E4F552272ED72B4EEB171C2C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		705A76FC7184EF1B0FAF813D /* depend ZenMonitor */ = {
+			isa = PBXTargetDependency;
+			target = 8E6BA2695D44EBC97DA8D625;
+			targetProxy = F1A00E146B9B1307FBF831C1;
+		};
+		DD0F1D62CA940D57C201F062 /* depend ZenShield */ = {
+			isa = PBXTargetDependency;
+			target = 5E0B6452408408EECCEFD628;
+			targetProxy = 116A7747693FFAECA77AA43B;
+		};
+		EEC3328F4401F7ED5337EC51 /* depend ZenShieldAction */ = {
+			isa = PBXTargetDependency;
+			target = 019E3B714D55C39DA74D945B;
+			targetProxy = FC4171ACB54F5AB0FCDBD2D8;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		38D27CFDB4B4D3523FB3EF05 /* config ZenApp Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenApp-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenApp.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Debug;
+		};
+		18DD94D0DC1B0880E8C7F2DF /* config ZenApp Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenApp-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenApp.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Release;
+		};
+		F001A30959715EDDB02BF86A /* config ZenApp Acceptance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_ACCEPTANCE";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenApp-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenApp.entitlements;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Acceptance;
+		};
+		F783DFD7432B0889E9F417F1 /* config ZenMonitor Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenMonitor-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenMonitor.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		AD9352453A8B5999219C7F69 /* config ZenMonitor Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenMonitor-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenMonitor.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		829EABB7D33E5A68AA020CE5 /* config ZenMonitor Acceptance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).monitor";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenMonitor-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenMonitor.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Acceptance;
+		};
+		B17BD19BED2D2FDF0C0FE884 /* config ZenShield Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).shield";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShield-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShield.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A7C1AEDDEC71F5A6738614E8 /* config ZenShield Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).shield";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShield-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShield.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		E0C8AB5C165E50EEA39F1E8E /* config ZenShield Acceptance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).shield";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShield-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShield.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Acceptance;
+		};
+		AB696A6B5E8C52C1448ECEB0 /* config ZenShieldAction Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShieldAction-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShieldAction.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		D9709F7BD70120A6669C41F2 /* config ZenShieldAction Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShieldAction-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShieldAction.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		E41B4E826F035D4DA740970C /* config ZenShieldAction Acceptance */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(ZEN_BUNDLE_ID).action";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = "Config/ZenShieldAction-Info.plist";
+				CODE_SIGN_ENTITLEMENTS = Config/ZenShieldAction.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ZEN_MONITOR";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Acceptance;
+		};
+		50B38C9DF4B36383D4ACB1D2 /* config project Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = ED28040EADE40B7CF4EA3DB4;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		314832162FCC0D6500D1A9EC /* config project Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = ED28040EADE40B7CF4EA3DB4;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		D64D46B7778259F59B4E615A /* config project Acceptance */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = ED28040EADE40B7CF4EA3DB4;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 0.1;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Acceptance;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3BD4FB210671CE22ED469806 /* configs ZenApp */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				38D27CFDB4B4D3523FB3EF05,
+				18DD94D0DC1B0880E8C7F2DF,
+				F001A30959715EDDB02BF86A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		620F2B7F692D44AAF38FFCEE /* configs ZenMonitor */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F783DFD7432B0889E9F417F1,
+				AD9352453A8B5999219C7F69,
+				829EABB7D33E5A68AA020CE5,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E6BBE89FA5F35773FD735765 /* configs ZenShield */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B17BD19BED2D2FDF0C0FE884,
+				A7C1AEDDEC71F5A6738614E8,
+				E0C8AB5C165E50EEA39F1E8E,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23CEB513379AB8722774873E /* configs ZenShieldAction */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB696A6B5E8C52C1448ECEB0,
+				D9709F7BD70120A6669C41F2,
+				E41B4E826F035D4DA740970C,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		95AD8955507CB06179631D1A /* configs project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				50B38C9DF4B36383D4ACB1D2,
+				314832162FCC0D6500D1A9EC,
+				D64D46B7778259F59B4E615A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

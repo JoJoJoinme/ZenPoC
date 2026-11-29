@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+xcuserdata/
+DerivedData/
+*.xcarchive/
+*.ipa
+*.p8
+*.p12
+*.mobileprovision
