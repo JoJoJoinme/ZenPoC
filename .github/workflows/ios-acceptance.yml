@@ -1,6 +1,8 @@
 name: iOS 27 Acceptance
 
 on:
+  push:
+    branches: [ci/authorization]
   workflow_dispatch:
     inputs:
       mode:
@@ -11,6 +13,7 @@ on:
         options:
           - archive
           - simulator
+          - authorization
 
 permissions:
   contents: read
@@ -28,7 +31,7 @@ jobs:
         timeout-minutes: 9
         shell: bash
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ github.event_name == 'push' && 'authorization' || inputs.mode }}
         run: |
           set -euo pipefail
           results="$RUNNER_TEMP/zen-acceptance"
@@ -41,16 +44,20 @@ jobs:
               break
             fi
           done
-          python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
-          if [[ "$MODE" == simulator ]]; then
-            python3 -u -B validation/apple/ci_simulator.py "$results"
+          if [[ "$MODE" == authorization ]]; then
+            python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot
+          else
+            python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
+            if [[ "$MODE" == simulator ]]; then
+              python3 -u -B validation/apple/ci_simulator.py "$results"
+            fi
           fi
 
       - name: Save Xcode logs and results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-27-${{ inputs.mode }}-${{ github.run_attempt }}
+          name: ios-27-${{ inputs.mode || 'authorization' }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/zen-acceptance/
           if-no-files-found: warn
           retention-days: 7

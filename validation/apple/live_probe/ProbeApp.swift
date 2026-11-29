@@ -1,0 +1,125 @@
+// Simulator-only CI entry point. Replaces App/ZenApp.swift in a temporary project copy.
+#if targetEnvironment(simulator)
+import SwiftUI
+import UIKit
+import Foundation
+import FamilyControls
+import ManagedSettings
+import DeviceActivity
+
+@main
+struct ZenAuthorizationProbe: App {
+    var body: some Scene { WindowGroup { ProbeView() } }
+}
+
+private struct ProbeView: View {
+    @State private var started = false
+    @State private var displayed = "Waiting for foreground"
+    private let readOnly = CommandLine.arguments.contains("--read-only")
+
+    var body: some View {
+        VStack { Text("Zen simulator probe").font(.headline); Text(displayed) }
+            .task { @MainActor in
+                guard !started else { return }
+                started = true
+                do {
+                    if readOnly {
+                        try observe()
+                    } else {
+                        while UIApplication.shared.applicationState != .active {
+                            try await Task.sleep(nanoseconds: 100_000_000)
+                        }
+                        try await authorize()
+                    }
+                } catch {
+                    // Disk/JSON failures remain visible even if the file itself could not be written.
+                    displayed = error.localizedDescription
+                    NSLog("Zen simulator probe: %@", error.localizedDescription)
+                }
+            }
+    }
+
+    @MainActor
+    private func write(_ stage: String, _ extra: [String: Any] = [:]) throws {
+        var record = extra
+        record["stage"] = stage
+        record["timeUTCSeconds"] = Date().timeIntervalSince1970
+        record["os"] = ProcessInfo.processInfo.operatingSystemVersionString
+        record["authorizationStatus"] = String(describing: AuthorizationCenter.shared.authorizationStatus)
+        let directory = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
+                                                    appropriateFor: nil, create: true)
+        let file = directory.appendingPathComponent(readOnly ? "zen-observation.json" : "zen-authorization.json")
+        try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys])
+            .write(to: file, options: .atomic)
+        displayed = stage
+    }
+
+    private func errorInfo(_ error: Error) -> [String: Any] {
+        let value = error as NSError
+        return ["domain": value.domain, "code": value.code, "description": value.localizedDescription]
+    }
+
+    private func store() -> [String: Any] {
+        let configured = ManagedSettingsStore(named: .init("zen.sessions")).shield.applicationCategories
+        switch configured {
+        case nil: return ["rule": "unset"]
+        case .all(let exceptions)?: return ["rule": "all", "exceptionCount": exceptions.count]
+        default: return ["rule": "other"]
+        }
+    }
+
+    @MainActor
+    private func authorize() async throws {
+        let center = AuthorizationCenter.shared
+        let before = String(describing: center.authorizationStatus)
+        let start = ProcessInfo.processInfo.systemUptime
+        try write("requesting", ["before": before])
+        do {
+            try await center.requestAuthorization(for: .individual)
+        } catch {
+            try write("authorizationError", ["before": before, "error": errorInfo(error),
+                      "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
+            return
+        }
+        var info: [String: Any] = ["before": before,
+                                    "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start]
+        guard center.authorizationStatus.permitsZenSessions else {
+            try write("unapproved", info)
+            return
+        }
+        try write("authorizedStarting", info)
+        do {
+            let snapshot = try await Task.detached {
+                try ZenEngine.start(duration: 300, allowedApplications: [])
+            }.value
+            info["store"] = store()
+            info["registered"] = DeviceActivityCenter().activities.map(\.rawValue)
+            if let session = snapshot.sessions.last {
+                info["session"] = session.id.uuidString
+                info["deadlineUTCSeconds"] = session.endTime.timeIntervalSince1970
+            }
+            try write("sessionStarted", info)
+        } catch {
+            info["error"] = errorInfo(error)
+            try write("sessionError", info)
+        }
+    }
+
+    @MainActor
+    private func observe() throws {
+        do {
+            let before = store()
+            let snapshot = try ZenEngine.snapshot()
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let encoded = try JSONSerialization.jsonObject(with: encoder.encode(snapshot))
+            try write("observed", ["store": before, "snapshot": encoded,
+                                   "registered": DeviceActivityCenter().activities.map(\.rawValue)])
+        } catch {
+            try write("observationError", ["error": errorInfo(error)])
+        }
+    }
+}
+#else
+#error("The temporary authorization probe may only be built for an iOS simulator.")
+#endif
