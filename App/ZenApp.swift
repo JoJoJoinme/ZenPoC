@@ -113,7 +113,7 @@ private struct SessionView: View {
                         Section("准备") {
                             Text("选择专注时段内仍可打开的 App，然后开始计时。")
                             accessStatus
-                            if authorization.authorizationStatus == .approved {
+                            if authorization.authorizationStatus.permitsZenSessions {
                                 Button("选择白名单和时长") { panel = .start }
                                     .disabled(model.busy || model.readError != nil)
                             } else {
@@ -165,11 +165,15 @@ private struct SessionView: View {
 
     private var accessStatus: some View {
         let text: String
-        switch authorization.authorizationStatus {
-        case .approved: text = "已授权"
-        case .denied: text = "已拒绝，可在系统设置中更改"
-        case .notDetermined: text = "待授权"
-        @unknown default: text = "未识别的授权状态"
+        let status = authorization.authorizationStatus
+        if status.permitsZenSessions {
+            text = "已授权"
+        } else if status == .denied {
+            text = "已拒绝，可在系统设置中更改"
+        } else if status == .notDetermined {
+            text = "待授权"
+        } else {
+            text = "未识别的授权状态"
         }
         return LabeledContent("屏幕使用时间", value: text)
     }
@@ -222,7 +226,7 @@ private struct SessionView: View {
         if snapshot.sessions.count < 8 && snapshot.sessions.allSatisfy({ !$0.timing().isExpired }) {
             Section("重叠规则实验") {
                 Button("叠加实验规则") { panel = .overlap }
-                    .disabled(model.busy || authorization.authorizationStatus != .approved)
+                    .disabled(model.busy || !authorization.authorizationStatus.permitsZenSessions)
             }
         }
         #endif
@@ -290,7 +294,7 @@ private struct RuleEditor: View {
                             }
                         }
                     }
-                    .disabled(model.busy || selectionIssue != nil || authorization.authorizationStatus != .approved)
+                    .disabled(model.busy || selectionIssue != nil || !authorization.authorizationStatus.permitsZenSessions)
                     if let error = errorMessage { Text(error).foregroundStyle(.red) }
                 } footer: {
                     if isOverlap {

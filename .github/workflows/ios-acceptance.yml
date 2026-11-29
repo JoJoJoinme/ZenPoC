@@ -41,15 +41,10 @@ jobs:
               break
             fi
           done
-          case "$MODE" in
-            archive)
-              python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
-              ;;
-            simulator)
-              python3 -u -B validation/apple/ci_simulator.py "$results"
-              ;;
-            *) exit 2 ;;
-          esac
+          python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
+          if [[ "$MODE" == simulator ]]; then
+            python3 -u -B validation/apple/ci_simulator.py "$results"
+          fi
 
       - name: Save Xcode logs and results
         if: always()

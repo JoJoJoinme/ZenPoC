@@ -6,6 +6,20 @@ import Foundation
 import ManagedSettings
 import os
 
+#if !ZEN_MONITOR
+extension AuthorizationStatus {
+    var permitsZenSessions: Bool {
+        if self == .approved { return true }
+        // Xcode 26.4 introduced this SDK case with Swift 6.3. The Linux
+        // validation double also supplies it for the host regression suite.
+        #if compiler(>=6.3) || os(Linux)
+        if #available(iOS 26.4, *), self == .approvedWithDataAccess { return true }
+        #endif
+        return false
+    }
+}
+#endif
+
 private enum ManagedSettingsController {
     private static let name = ManagedSettingsStore.Name("zen.sessions")
 
@@ -64,7 +78,7 @@ enum ZenEngine {
             throw ZenError("系统的应用例外名单最多支持 50 项。")
         }
         _ = try reconcile(source: "app.beforeStart")
-        guard AuthorizationCenter.shared.authorizationStatus == .approved else {
+        guard AuthorizationCenter.shared.authorizationStatus.permitsZenSessions else {
             throw ZenError("请先授予 Screen Time 个人授权。")
         }
         let now = Date()
@@ -87,7 +101,7 @@ enum ZenEngine {
             return try transaction { state in
                 guard state.pending.contains(where: { $0.id == session.id }),
                       !session.timing().isExpired,
-                      AuthorizationCenter.shared.authorizationStatus == .approved else {
+                      AuthorizationCenter.shared.authorizationStatus.permitsZenSessions else {
                     throw ZenError("调度登记期间会话已过期或授权已变化。")
                 }
                 state.withdraw(session.id)
@@ -123,7 +137,7 @@ enum ZenEngine {
                 : [DeviceActivityScheduler.name(session.id)]
             return registered.isDisjoint(with: expected)
         }.map(\.id))
-        let approved = AuthorizationCenter.shared.authorizationStatus == .approved
+        let approved = AuthorizationCenter.shared.authorizationStatus.permitsZenSessions
         let result = try recover(source: source, ended: nil, missing: missing, authorized: approved)
         let live = Set((result.sessions + result.pending).flatMap { DeviceActivityScheduler.names($0.id) })
         DeviceActivityScheduler.remove(names.filter { !live.contains($0) })

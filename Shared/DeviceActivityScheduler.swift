@@ -17,15 +17,37 @@ enum DeviceActivityScheduler {
     }
 
     #if !ZEN_MONITOR
-    static func register(_ session: ZenSession) throws {
-        // Short trials use the tail of a >=16-minute interval that is already
-        // in progress. Its end is the normal release callback.
+    static func windows(for session: ZenSession) -> (primary: DateInterval, recovery: DateInterval) {
+        // Short trials use the tail of a >=16-minute interval already in progress.
         let end = session.endTime
-        let start = ZenPolicy.monitorStart(start: session.startTime, end: end)
-        let primary = try schedule(start: start, end: end)
-        let recoveryStart = end.addingTimeInterval(60)
-        let recovery = try schedule(start: recoveryStart, end: recoveryStart.addingTimeInterval(16 * 60))
-        guard start <= Date(), Date() < end else {
+        let primary = DateInterval(start: ZenPolicy.monitorStart(start: session.startTime, end: end), end: end)
+        let recovery = DateInterval(start: end.addingTimeInterval(60), duration: 16 * 60)
+        return (primary, recovery)
+    }
+
+    static func makeSchedule(_ window: DateInterval) -> DeviceActivitySchedule {
+        DeviceActivitySchedule(
+            intervalStart: ZenPolicy.scheduleComponents(for: window.start),
+            intervalEnd: ZenPolicy.scheduleComponents(for: window.end),
+            repeats: false
+        )
+    }
+
+    static func matches(_ interval: DateInterval?, window: DateInterval) -> Bool {
+        guard let interval = interval else { return false }
+        return abs(interval.start.timeIntervalSince(window.start)) < 1 &&
+            abs(interval.end.timeIntervalSince(window.end)) < 1
+    }
+
+    static func register(_ session: ZenSession) throws {
+        let windows = windows(for: session)
+        let primary = makeSchedule(windows.primary)
+        let recovery = makeSchedule(windows.recovery)
+        guard matches(primary.nextInterval, window: windows.primary),
+              matches(recovery.nextInterval, window: windows.recovery) else {
+            throw ZenError("系统未返回预期的一次性调度区间，本次会话未锁定。")
+        }
+        guard windows.primary.start <= Date(), Date() < windows.primary.end else {
             throw ZenError("注册期间会话已过期或系统时间变化。")
         }
 
@@ -34,20 +56,6 @@ enum DeviceActivityScheduler {
         let center = DeviceActivityCenter()
         try center.startMonitoring(name(session.id), during: primary)
         try center.startMonitoring(recoveryName(session.id), during: recovery)
-    }
-
-    private static func schedule(start: Date, end: Date) throws -> DeviceActivitySchedule {
-        let schedule = DeviceActivitySchedule(
-            intervalStart: ZenPolicy.scheduleComponents(for: start),
-            intervalEnd: ZenPolicy.scheduleComponents(for: end),
-            repeats: false
-        )
-        guard let interval = schedule.nextInterval,
-              abs(interval.start.timeIntervalSince(start)) < 1,
-              abs(interval.end.timeIntervalSince(end)) < 1 else {
-            throw ZenError("系统未返回预期的一次性调度区间，本次会话未锁定。")
-        }
-        return schedule
     }
 
     static func remove(_ names: [DeviceActivityName]) {
