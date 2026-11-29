@@ -2,7 +2,7 @@ name: iOS 27 Acceptance
 
 on:
   push:
-    branches: [ci/authorization]
+    branches: [ci/authorization, ci/authorization-consent]
   workflow_dispatch:
     inputs:
       mode:
@@ -14,6 +14,7 @@ on:
           - archive
           - simulator
           - authorization
+          - authorization-consent
 
 permissions:
   contents: read
@@ -31,7 +32,7 @@ jobs:
         timeout-minutes: 9
         shell: bash
         env:
-          MODE: ${{ github.event_name == 'push' && 'authorization' || inputs.mode }}
+          MODE: ${{ inputs.mode || (github.ref_name == 'ci/authorization-consent' && 'authorization-consent' || 'authorization') }}
         run: |
           set -euo pipefail
           results="$RUNNER_TEMP/zen-acceptance"
@@ -44,7 +45,9 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == authorization ]]; then
+          if [[ "$MODE" == authorization-consent ]]; then
+            python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --screen-time-continue
+          elif [[ "$MODE" == authorization ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot
           else
             python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
@@ -57,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-27-${{ inputs.mode || 'authorization' }}-${{ github.run_attempt }}
+          name: ios-27-${{ inputs.mode || (github.ref_name == 'ci/authorization-consent' && 'authorization-consent' || 'authorization') }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/zen-acceptance/
           if-no-files-found: warn
           retention-days: 7

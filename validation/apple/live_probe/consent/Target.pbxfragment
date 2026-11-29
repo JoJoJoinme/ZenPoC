@@ -1,0 +1,48 @@
+        C00100000000000000000001 = {
+            isa = PBXNativeTarget;
+            name = ZenConsentUITests;
+            productName = ZenConsentUITests;
+            productType = "com.apple.product-type.bundle.ui-testing";
+            productReference = C00100000000000000000002;
+            buildConfigurationList = C00100000000000000000003;
+            buildPhases = (C00100000000000000000006, C00100000000000000000007);
+            buildRules = ();
+            dependencies = (C00100000000000000000008);
+        };
+        C00100000000000000000002 = {
+            isa = PBXFileReference; explicitFileType = wrapper.cfbundle;
+            includeInIndex = 0; path = ZenConsentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        C00100000000000000000003 = {
+            isa = XCConfigurationList; buildConfigurations = (C00100000000000000000004);
+            defaultConfigurationIsVisible = 0; defaultConfigurationName = Acceptance;
+        };
+        C00100000000000000000004 = {
+            isa = XCBuildConfiguration; name = Acceptance;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = "$(TARGET_NAME)";
+                PRODUCT_BUNDLE_IDENTIFIER = "dev.zenpoc.ci.consent-tests"; SKIP_INSTALL = YES;
+                TEST_TARGET_NAME = ZenApp; SUPPORTED_PLATFORMS = iphonesimulator;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+            };
+        };
+        C00100000000000000000005 = {
+            isa = PBXFileReference; lastKnownFileType = sourcecode.swift;
+            path = ZenConsentUITests.swift; sourceTree = SOURCE_ROOT;
+        };
+        C00100000000000000000006 = {
+            isa = PBXSourcesBuildPhase; buildActionMask = 2147483647;
+            files = (C0010000000000000000000A); runOnlyForDeploymentPostprocessing = 0;
+        };
+        C00100000000000000000007 = {
+            isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647;
+            files = (); runOnlyForDeploymentPostprocessing = 0;
+        };
+        C00100000000000000000008 = {
+            isa = PBXTargetDependency; target = C826995382CD698C532B67F1; targetProxy = C00100000000000000000009;
+        };
+        C00100000000000000000009 = {
+            isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1;
+            remoteGlobalIDString = C826995382CD698C532B67F1; remoteInfo = ZenApp;
+        };
+        C0010000000000000000000A = { isa = PBXBuildFile; fileRef = C00100000000000000000005; };

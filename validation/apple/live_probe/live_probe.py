@@ -1,5 +1,6 @@
 """On an ephemeral iOS 27 simulator, run a real (unassisted) individual request."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -111,27 +112,105 @@ def launch_and_sample(evidence, device, bundle, documents, filename, stages, arg
     return last, pid
 
 
-def perform(evidence, reboot):
+def sample_consent(evidence, driver, project, derived, device, bundle):
+    """XCTest owns the single launch. Observe the app's real API results independently."""
+    auth_file = "zen-authorization.json"
+    session_file = "zen-session.json"
+    result = {}
+    documents = None
+    locate_error = None
+    runner = driver.start(project, derived, device, evidence.out)
+    evidence.note("screenTimeConsentTestStarted")
+    finished_at = None
+    approved_at = None
+    try:
+        while evidence.remaining() > 12:
+            if documents is None:
+                try:
+                    path = subprocess.run(["xcrun", "simctl", "get_app_container", device, bundle, "data"],
+                                          capture_output=True, text=True, timeout=evidence.remaining(45))
+                    if path.returncode == 0 and path.stdout.strip():
+                        documents = Path(path.stdout.strip()) / "Documents"
+                    else:
+                        locate_error = path.stderr.strip()
+                except subprocess.TimeoutExpired as err:
+                    locate_error = str(err)
+            if documents is not None:
+                for name in (auth_file, session_file):
+                    path = documents / name
+                    if path.exists():
+                        sample = json.loads(path.read_text())
+                        if sample != result.get(name):
+                            result[name] = sample
+                            (evidence.out / name).write_text(json.dumps(sample, indent=2) + "\n")
+                            evidence.note("appRecord", mode=name, appRecord=sample)
+                            if name == auth_file and sample["stage"] == "authorized":
+                                approved_at = time.monotonic()
+            if runner.poll() is not None:
+                finished_at = finished_at or time.monotonic()
+                if session_file in result and result[session_file]["stage"] in {"sessionStarted", "sessionError", "unapproved"}:
+                    break
+                if time.monotonic() - finished_at >= (12 if approved_at else 4):
+                    break
+            elif approved_at and time.monotonic() - approved_at >= 35:
+                break
+            time.sleep(0.75)
+    finally:
+        if runner.poll() is None:
+            runner.terminate()
+            try:
+                runner.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                runner.kill()
+                runner.wait(timeout=2)
+        evidence.note("consentTestExited", returncode=runner.returncode, containerError=locate_error if not documents else None)
+        try:
+            driver.collect(evidence.out, timeout=max(1, int(evidence.remaining(8))))
+        except Exception as err:
+            evidence.note("consentAttachmentsUnavailable", error=str(err))
+    return result.get(auth_file), result.get(session_file), documents
+
+
+def terminate_host(evidence, device, bundle, pid):
+    stopped = subprocess.run(["xcrun", "simctl", "terminate", device, bundle], capture_output=True,
+                             text=True, timeout=evidence.remaining(15))
+    if stopped.returncode == 0:
+        return "simctl terminate"
+    if isinstance(pid, int) and pid > 0:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return "already stopped after UI test; recorded simulator host PID absent"
+    raise RuntimeError(f"Could not verify termination of the host: {stopped.stderr.strip()}")
+
+
+def perform(evidence, reboot, screen_time_continue=False):
     out = evidence.out
     note = evidence.note
     remaining = evidence.remaining
     note("selectSDK", sdk=sdk_details("iphonesimulator", 27))
-    with tempfile.TemporaryDirectory(prefix="zen-real-auth-") as temp:
+    with tempfile.TemporaryDirectory(prefix="zen-real-auth-") as temp, ThreadPoolExecutor(max_workers=1) as pool:
         tmp = Path(temp)
         project = tmp / "Project"
         for name in ["App", "Config", "Shared", "Monitor", "Shield", "ShieldAction", "ZenPoC.xcodeproj"]:
             shutil.copytree(ROOT / name, project / name)
         shutil.copyfile(HERE / "ProbeApp.swift", project / "App/ZenApp.swift")
         derived = tmp / "DerivedData"
+        scheme = "ZenAcceptance"
+        action = "build"
+        if screen_time_continue:
+            from consent import driver
+            scheme = driver.prepare(project)
+            action = "build-for-testing"
         # A generic simulator build avoids waiting for device preparation.
         # Boot afterwards so that Xcode and the cold simulator do not compete
         # for RAM on the standard runner. Keep compiler output in the job log.
         note("buildingGenericArm64Probe")
         subprocess.run(["xcodebuild", "-project", str(project / "ZenPoC.xcodeproj"),
-                        "-scheme", "ZenAcceptance", "-configuration", "Acceptance",
+                        "-scheme", scheme, "-configuration", "Acceptance",
                         "-sdk", "iphonesimulator", "-destination", "generic/platform=iOS Simulator",
                         "-derivedDataPath", str(derived), "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES",
-                        "SWIFT_OPTIMIZATION_LEVEL=-Onone", "build"], check=True, timeout=remaining())
+                        "SWIFT_OPTIMIZATION_LEVEL=-Onone", action], check=True, timeout=remaining())
         app = derived / "Build/Products/Acceptance-iphonesimulator/ZenApp.app"
         bundle = check_bundle(app, False)
         entitlements = {}
@@ -143,11 +222,9 @@ def perform(evidence, reboot):
         note("builtTemporaryProbe", bundle=bundle, buildEntitlementInputs=entitlements)
         device, runtime = destination()
         note("booting", device=device, runtime=runtime)
+        # The independently built canary never modifies the probe or its system authorization.
+        canary_future = pool.submit(make_canary, tmp, remaining) if screen_time_continue else None
         subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=remaining())
-        note("installingAuthorizationProbe")
-        ctl("install", device, str(app), timeout=remaining())
-        note("locatingDocuments")
-        documents = Path(ctl("get_app_container", device, bundle, "data", timeout=remaining())) / "Documents"
         canary = False
 
         def screenshot(label):
@@ -167,32 +244,52 @@ def perform(evidence, reboot):
             except (OSError, subprocess.SubprocessError) as err:
                 note("canaryLaunchError", label=label, error=str(err))
 
-        record, pid = launch_and_sample(evidence, device, bundle, documents, "zen-authorization.json",
-                                        {"authorizationError", "unapproved", "authorized"})
+        session = None
+        if screen_time_continue:
+            record, session, documents = sample_consent(evidence, driver, project, derived, device, bundle)
+            pid = record.get("pid") if record else None
+        else:
+            note("installingAuthorizationProbe")
+            ctl("install", device, str(app), timeout=remaining())
+            note("locatingDocuments")
+            documents = Path(ctl("get_app_container", device, bundle, "data", timeout=remaining())) / "Documents"
+            record, pid = launch_and_sample(evidence, device, bundle, documents, "zen-authorization.json",
+                                            {"authorizationError", "unapproved", "authorized"})
         note("authorizationSample", appRecord=record, pid=pid)
         if not record or record["stage"] != "authorized":
             screenshot("authorization-result")
             if not record:
                 raise RuntimeError("The probe did not record an authorization attempt")
-            if record["stage"] == "requesting" and pid:
+            if record["stage"] == "requesting" and pid and not screen_time_continue:
                 os.kill(pid, 0)
             # A pending API request or an explicit error is a measured result.
             return
 
         note("authorizationApproved")
-        screenshot("authorization-result")
+        if not screen_time_continue:
+            screenshot("authorization-result")
+        if screen_time_continue and (not session or session["stage"] != "sessionStarted"):
+            note("sessionSample", appRecord=session)
+            screenshot("session-result")
+            if not session or session["stage"] == "startingSession":
+                raise RuntimeError("The independently requested session has no terminal API result")
+            return
         try:
             note("buildingCanary")
-            canary_path = make_canary(tmp, remaining)
+            canary_path = canary_future.result(timeout=remaining(30)) if canary_future else make_canary(tmp, remaining)
             note("installingCanary")
             ctl("install", device, str(canary_path), timeout=remaining(75))
             canary = True
-            open_canary("canary-before")
-        except (OSError, subprocess.SubprocessError) as err:
+            if not screen_time_continue:
+                open_canary("canary-before")
+        except (OSError, subprocess.SubprocessError, TimeoutError) as err:
             note("canaryUnavailable", error=str(err))
 
-        record, _ = launch_and_sample(evidence, device, bundle, documents, "zen-session.json",
-                                      {"sessionStarted", "sessionError", "unapproved"}, ["--start"])
+        if screen_time_continue:
+            record = session
+        else:
+            record, _ = launch_and_sample(evidence, device, bundle, documents, "zen-session.json",
+                                          {"sessionStarted", "sessionError", "unapproved"}, ["--start"])
         note("sessionSample", appRecord=record)
         if not record or record["stage"] not in {"sessionStarted", "sessionError", "unapproved"}:
             raise RuntimeError("The start probe did not finish")
@@ -201,8 +298,8 @@ def perform(evidence, reboot):
             return
 
         deadline = record["deadlineUTCSeconds"]
-        ctl("terminate", device, bundle, timeout=remaining(15))
-        note("terminatedHost", deadlineUTCSeconds=deadline)
+        termination = terminate_host(evidence, device, bundle, record.get("pid"))
+        note("terminatedHost", method=termination, deadlineUTCSeconds=deadline)
         open_canary("canary-before-deadline")
         if reboot and deadline - time.time() > 200 and remaining() > 345:
             try:
@@ -233,11 +330,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--reboot", action="store_true")
+    parser.add_argument("--screen-time-continue", action="store_true",
+                        help="Use the simulator UI test to tap Continue once on the Zen Screen Time prompt")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = Evidence(args.output)
     try:
-        perform(evidence, args.reboot)
+        perform(evidence, args.reboot, args.screen_time_continue)
     except Exception as error:
         evidence.note("error", during=evidence.report["phase"], error=str(error))
         raise
