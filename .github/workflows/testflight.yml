@@ -1,0 +1,51 @@
+name: TestFlight for iPhone
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'check = 免费发布预检 / upload = 由本人签名并上传到 TestFlight'
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - upload
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: inputs.operation == 'check'
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify the release archive and requested entitlements
+        run: python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-testflight" --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+
+  upload:
+    if: >-
+      inputs.operation == 'upload' && github.ref == 'refs/heads/master' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    environment: testflight
+    concurrency:
+      group: zen-testflight-upload
+      cancel-in-progress: false
+    runs-on: xcode-27
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare the same verified release archive
+        run: python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-testflight" --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+      - name: Export with Apple, verify the signed IPA, then upload that IPA
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python3 -u -B distribution/testflight.py publish "$RUNNER_TEMP/zen-testflight"
