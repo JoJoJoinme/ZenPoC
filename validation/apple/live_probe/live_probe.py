@@ -1,6 +1,5 @@
 """On an ephemeral iOS 27 simulator, run a real (unassisted) individual request."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
@@ -27,6 +26,25 @@ def run(*args, timeout=30):
 
 def ctl(*args, timeout=30):
     return run("xcrun", "simctl", *args, timeout=timeout)
+
+
+def inspect_device_owner(evidence, tmp, device):
+    # Device capability in a plain simulator process is separate from an
+    # installed app's authorization result. Failure must not block XCTest.
+    try:
+        sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path", timeout=evidence.remaining(8))
+        executable = tmp / "ZenDeviceOwnerCapability"
+        run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "5", "-sdk", sdk,
+            "-target", "arm64-apple-ios16.0-simulator", str(HERE / "DeviceOwnerCapability.swift"),
+            "-o", str(executable), timeout=evidence.remaining(35))
+        run("codesign", "--force", "--sign", "-", str(executable), timeout=evidence.remaining(10))
+        record = json.loads(ctl("spawn", device, str(executable), timeout=evidence.remaining(20)))
+        if not isinstance(record, dict) or type(record.get("available")) is not bool or record.get("scope") != "simulator-process":
+            raise ValueError("Unexpected device authentication diagnostic")
+        (evidence.out / "zen-device-owner.json").write_text(json.dumps(record, indent=2) + "\n")
+        evidence.note("localAuthenticationCapability", scope="simulator-process", deviceOwnerAuthentication=record)
+    except (OSError, ValueError, subprocess.SubprocessError, TimeoutError) as error:
+        evidence.note("localAuthenticationCapabilityUnobserved", error=str(error))
 
 
 def make_canary(tmp, remaining):
@@ -197,7 +215,7 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
     note = evidence.note
     remaining = evidence.remaining
     note("selectSDK", sdk=sdk_details("iphonesimulator", 27))
-    with tempfile.TemporaryDirectory(prefix="zen-real-auth-") as temp, ThreadPoolExecutor(max_workers=1) as pool:
+    with tempfile.TemporaryDirectory(prefix="zen-real-auth-") as temp:
         tmp = Path(temp)
         project = tmp / "Project"
         for name in ["App", "Config", "Shared", "Monitor", "Shield", "ShieldAction", "ZenPoC.xcodeproj"]:
@@ -230,8 +248,6 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
         note("builtTemporaryProbe", bundle=bundle, buildEntitlementInputs=entitlements)
         device, runtime = destination()
         note("booting", device=device, runtime=runtime)
-        # The independently built canary never modifies the probe or its system authorization.
-        canary_future = pool.submit(make_canary, tmp, remaining) if screen_time_continue else None
         subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=remaining())
         canary = False
 
@@ -255,16 +271,7 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
         session = None
         if screen_time_continue:
             if request_passcode:
-                note("installingProbeForLocalAuthenticationCheck")
-                ctl("install", device, str(app), timeout=remaining(70))
-                documents = Path(ctl("get_app_container", device, bundle, "data", timeout=remaining(30))) / "Documents"
-                capability, _ = launch_and_sample(
-                    evidence, device, bundle, documents, "zen-device-owner.json", {"deviceOwnerCapability"},
-                    ["--inspect-device-owner"], response_window=20)
-                if not capability:
-                    note("localAuthenticationCapabilityUnobserved")
-                # XCUIApplication.launch terminates and relaunches this same app
-                # with its own arguments. Only that launch requests Screen Time.
+                inspect_device_owner(evidence, tmp, device)
             record, session, documents = sample_consent(evidence, driver, derived, device, bundle, request_passcode)
             pid = record.get("pid") if record else None
         else:
@@ -295,7 +302,7 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
             return
         try:
             note("buildingCanary")
-            canary_path = canary_future.result(timeout=remaining(30)) if canary_future else make_canary(tmp, remaining)
+            canary_path = make_canary(tmp, remaining)
             note("installingCanary")
             ctl("install", device, str(canary_path), timeout=remaining(75))
             canary = True

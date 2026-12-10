@@ -33,9 +33,6 @@ private struct ProbeView: View {
                 do {
                     if readOnly {
                         try observe()
-                    } else if CommandLine.arguments.contains("--inspect-device-owner") {
-                        try write("deviceOwnerCapability", ["deviceOwnerAuthentication": deviceCapability()],
-                                  filename: "zen-device-owner.json")
                     } else {
                         while UIApplication.shared.applicationState != .active {
                             try await Task.sleep(nanoseconds: 100_000_000)

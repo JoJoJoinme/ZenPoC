@@ -10,6 +10,8 @@ Apple 对个人授权的说明明确列出系统设置中的撤权入口，个�
 
 Xcode 27.1 已成功归档主程序和三个扩展。在 iPhone 16 Pro / iOS 27.2 模拟器上，App 已启动，Apple DeviceActivity 返回了 5 分钟和 16 分钟试验预期的主窗口与恢复窗口。[原生构建及区间计算记录](https://github.com/JoJoJoinme/ZenPoC/actions/runs/46284876182)
 
+TestFlight 发布预检已在 GitHub 的 Mac 上通过。Xcode 生成了 iPhone 真机架构的归档，脚本读回了四个组件请求的权限，并检查了内部 TestFlight 导出选项和上传工具的认证参数。这次使用本地归档签章，Apple 分发签名和上传仍待团队授权。[发布预检的 Xcode 步骤](https://github.com/JoJoJoinme/ZenPoC/actions/runs/48602906333/job/149353936753#step:3:1)
+
 手动运行 authorization 或更新 ci/authorization 测试分支可在一次性模拟器尝试个人授权，保存 API 返回值与屏幕截图。该测试使用临时入口并保持分发工程独立。
 
-模拟器上的两轮授权实验记录了系统的首次提示，以及点击 Continue 后的「Allow with Passcode」页面。系统仍在等待身份验证，本轮尚未开始会话。[授权结果与截图](validation/apple/results/consent/README.md)
+模拟器上最近一次取得的系统画面是点击 Continue 后的「Allow with Passcode」，当时的授权状态为 Not Determined。12 月 11 日的两次重测分别停在界面测试启动和模拟器安装阶段，均未取得授权结果或启动会话。[授权结果、截图与重测记录](validation/apple/results/consent/README.md)

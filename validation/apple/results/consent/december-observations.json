@@ -1,0 +1,90 @@
+{
+  "48600915342": {
+    "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/48600915342",
+    "probeEvents": [
+      {
+        "stage": "starting",
+        "timeUTCSeconds": 1796922442.852415
+      },
+      {
+        "stage": "selectSDK",
+        "timeUTCSeconds": 1796922446.2279942,
+        "xcode": "Xcode 27.1\nBuild version 27A9275",
+        "sdkVersion": "27.1"
+      },
+      {
+        "stage": "buildingGenericArm64Probe",
+        "timeUTCSeconds": 1796922446.3115048
+      },
+      {
+        "stage": "builtTemporaryProbe",
+        "timeUTCSeconds": 1796922501.2575731
+      },
+      {
+        "stage": "booting",
+        "timeUTCSeconds": 1796922504.005312,
+        "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+      },
+      {
+        "stage": "screenTimeConsentTestStarted",
+        "timeUTCSeconds": 1796922607.641792
+      },
+      {
+        "stage": "consentTestExited",
+        "timeUTCSeconds": 1796922948.199779,
+        "returncode": -15,
+        "containerError": "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nThe operation couldn’t be completed. No such file or directory\nNo such file or directory"
+      },
+      {
+        "stage": "passcodeButtonObserved",
+        "timeUTCSeconds": 1796922948.2497,
+        "tapped": false,
+        "uiTestExit": -15
+      },
+      {
+        "stage": "error",
+        "timeUTCSeconds": 1796922949.59855,
+        "during": "passcodeButtonObserved",
+        "error": "The UI test did not complete the observed Allow with Passcode step. See the UI attachments."
+      }
+    ]
+  },
+  "48602906333": {
+    "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/48602906333",
+    "probeEvents": [
+      {
+        "stage": "starting",
+        "timeUTCSeconds": 1796923937.6292999
+      },
+      {
+        "stage": "selectSDK",
+        "timeUTCSeconds": 1796923939.777545,
+        "xcode": "Xcode 27.1\nBuild version 27A9275",
+        "sdkVersion": "27.1"
+      },
+      {
+        "stage": "buildingGenericArm64Probe",
+        "timeUTCSeconds": 1796923939.8116229
+      },
+      {
+        "stage": "builtTemporaryProbe",
+        "timeUTCSeconds": 1796923976.499
+      },
+      {
+        "stage": "booting",
+        "timeUTCSeconds": 1796923979.219101,
+        "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+      },
+      {
+        "stage": "installingProbeForLocalAuthenticationCheck",
+        "timeUTCSeconds": 1796924089.792159
+      },
+      {
+        "stage": "error",
+        "timeUTCSeconds": 1796924253.022746,
+        "during": "installingProbeForLocalAuthenticationCheck",
+        "error": "Command '('xcrun', 'simctl', 'install', 'AB08347E-F26D-4C39-AD71-B83B376C3B3A', '/var/folders/5n/5t77mfb93jd7q8v9s6f0dn0m0000gn/T/zen-real-auth-6fir2ar8/DerivedData/Build/Products/Acceptance-iphonesimulator/ZenApp.app')' timed out after 70 seconds"
+      }
+    ]
+  }
+}
