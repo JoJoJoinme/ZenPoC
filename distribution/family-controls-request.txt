@@ -1,0 +1,18 @@
+Zen PoC · 个人开发者的 Family Controls 分发申请
+
+Apple 表单：https://developer.apple.com/contact/request/family-controls-distribution
+分发用途：App Store Connect / TestFlight（本人内部测试）
+App Group：group.io.github.jojojoinme.zenpoc
+以下为工程拟用的四个显式 Bundle ID，用自己团队注册并启用的对应 ID 提交。每个 ID 单独申请。App、Monitor 和 Shield Action 加入上述 App Group。这一版本只使用标准 Family Controls 权限。
+
+主程序　io.github.jojojoinme.zenpoc
+Zen PoC helps an individual start a time-limited focus session on their own iPhone. The user grants individual Screen Time authorization, chooses which apps to keep available using Apple's Family Activity Picker, and starts a timer. The app uses Managed Settings to shield supported apps outside that selection. Session times, opaque selection tokens and diagnostic events are stored locally. We request distribution access to test this user-initiated feature through TestFlight.
+
+监控扩展　io.github.jojojoinme.zenpoc.monitor
+This Device Activity Monitor extension handles scheduled interval callbacks for Zen PoC. It reads the shared local session records and recomputes the restrictions for any active sessions. When the last session expires, it clears the app's named Managed Settings store. We intend to test callback delivery while the app is closed, at the deadline and after a device restart.
+
+屏蔽配置扩展　io.github.jojojoinme.zenpoc.shield
+This Shield Configuration extension supplies the Screen Time shield displayed when the user opens a restricted app during their own timed focus session. It explains the restriction and labels an action for checking whether the session has expired.
+
+屏蔽动作扩展　io.github.jojojoinme.zenpoc.action
+This Shield Action extension responds when the user taps the deadline-check button on the shield. It checks the shared local session records, recomputes the remaining restrictions, and asks the user to reopen the target app. This provides a recovery path if a scheduled callback is delayed.
