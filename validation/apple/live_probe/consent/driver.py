@@ -1,5 +1,6 @@
 """Add a simulator-only UI target to the probe's temporary Xcode project."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -50,15 +51,22 @@ def prepare(project):
     return SCHEME
 
 
-def start(project, derived, device, out, request_passcode=False):
+def start(derived, device, out, request_passcode=False):
     method = "testRequestDeviceAuthentication" if request_passcode else "testVisibleConsent"
-    cmd = ["xcodebuild", "-project", str(Path(project) / "ZenPoC.xcodeproj"), "-scheme", SCHEME,
-           "-configuration", "Acceptance", "-sdk", "iphonesimulator", "-destination", f"id={device}",
-           "-derivedDataPath", str(derived), "-resultBundlePath", str(Path(out) / "consent.xcresult"),
+    products = Path(derived) / "Build/Products"
+    plans = sorted(products.glob("*.xctestrun"))
+    if len(plans) != 1:
+        raise RuntimeError(f"Expected one built UI test plan in {products}, got {plans}")
+    cmd = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",
+           "-destination-timeout", "40", "-resultBundlePath", str(Path(out) / "consent.xcresult"),
            "-parallel-testing-enabled", "NO", f"-only-testing:ZenConsentUITests/ScreenTimeConsentTests/{method}",
            "test-without-building"]
+    stream = Path(out) / "consent-result-stream.jsonl"
+    stream.touch(exist_ok=False)
+    cmd[1:1] = ["-resultStreamPath", str(stream)]
     with (Path(out) / "consent-xctest.log").open("w") as log:
-        return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                                env={**os.environ, "NSUnbufferedIO": "YES"}, start_new_session=True)
 
 
 def collect(out, timeout=15):

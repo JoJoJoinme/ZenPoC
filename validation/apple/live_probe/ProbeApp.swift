@@ -33,6 +33,9 @@ private struct ProbeView: View {
                 do {
                     if readOnly {
                         try observe()
+                    } else if CommandLine.arguments.contains("--inspect-device-owner") {
+                        try write("deviceOwnerCapability", ["deviceOwnerAuthentication": deviceCapability()],
+                                  filename: "zen-device-owner.json")
                     } else {
                         while UIApplication.shared.applicationState != .active {
                             try await Task.sleep(nanoseconds: 100_000_000)
@@ -88,11 +91,7 @@ private struct ProbeView: View {
         }
     }
 
-    @MainActor
-    private func authorize() async throws -> Bool {
-        let center = AuthorizationCenter.shared
-        let before = String(describing: center.authorizationStatus)
-        let start = ProcessInfo.processInfo.systemUptime
+    private func deviceCapability() -> [String: Any] {
         let localAuth = LAContext()
         var capabilityError: NSError?
         let deviceAuthAvailable = localAuth.canEvaluatePolicy(.deviceOwnerAuthentication, error: &capabilityError)
@@ -100,6 +99,15 @@ private struct ProbeView: View {
         if let capabilityError {
             deviceAuth["error"] = errorInfo(capabilityError)
         }
+        return deviceAuth
+    }
+
+    @MainActor
+    private func authorize() async throws -> Bool {
+        let center = AuthorizationCenter.shared
+        let before = String(describing: center.authorizationStatus)
+        let start = ProcessInfo.processInfo.systemUptime
+        let deviceAuth = deviceCapability()
         try write("requesting", ["before": before, "deviceOwnerAuthentication": deviceAuth])
         do {
             try await center.requestAuthorization(for: .individual)

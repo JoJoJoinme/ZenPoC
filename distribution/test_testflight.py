@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import os
 from pathlib import Path
 import plistlib
@@ -51,7 +53,8 @@ class TestFlightChecks(unittest.TestCase):
                             beta.publish(work)
                         self.assertEqual([e[0] for e in events], ["verify"])
                     else:
-                        beta.publish(work)
+                        with redirect_stdout(StringIO()):
+                            beta.publish(work)
                         self.assertEqual(events, [("verify", events[0][1]), ("upload", events[0][1])])
 
 

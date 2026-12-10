@@ -1,6 +1,5 @@
 """Prepare a ZenAcceptance archive, or export, check and upload it for the account holder."""
 import argparse
-import json
 import os
 from pathlib import Path
 import plistlib
@@ -67,6 +66,10 @@ def prepare(work, build):
     work.mkdir(mode=0o700, parents=True, exist_ok=False)
     sdk = sdk_details("iphoneos", 27)
     archive = archive_path(work)
+    # actool enumerates simulator pairs even for a generic device archive.
+    # Initialize the runner's fresh CoreSimulator service before actool starts.
+    subprocess.run(["xcrun", "simctl", "list", "--json"], check=True,
+                   stdout=subprocess.DEVNULL, timeout=45)
     subprocess.run(["xcodebuild", "-project", str(PROJECT / "ZenPoC.xcodeproj"),
                     "-scheme", "ZenAcceptance", "-configuration", "Acceptance",
                     "-sdk", "iphoneos", "-destination", "generic/platform=iOS",
@@ -82,7 +85,10 @@ def prepare(work, build):
                                stderr=subprocess.STDOUT, check=True).stdout
     if "testFlightInternalTestingOnly" not in help_text:
         raise ValueError("当前 Xcode 无法按内部 TestFlight 选项导出。")
-    subprocess.run(["xcrun", "--find", "altool"], check=True)
+    upload_help = subprocess.run(["xcrun", "altool", "--help"], text=True, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT).stdout
+    if not all(option in upload_help for option in ("--upload-app", "--apiKey", "--apiIssuer")):
+        raise ValueError("当前 Xcode 上传工具缺少已配置的 IPA 上传或团队 API 认证选项。")
     print(f"发布预检通过：{report['bundleID']}，构建 {build}，iOS SDK {sdk['sdkVersion']}，"
           f"{len(report['binaries'])} 个 arm64 产品的归档权限已读回。")
 

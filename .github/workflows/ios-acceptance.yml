@@ -16,6 +16,7 @@ on:
           - authorization
           - authorization-consent
           - authorization-passcode
+          - release-and-authorization
 
 permissions:
   contents: read
@@ -29,7 +30,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check the TestFlight archive before the authorization experiment
+        if: inputs.mode == 'release-and-authorization'
+        run: python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-testflight" --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+
       - name: Check Acceptance on the selected Apple SDK
+        if: ${{ !cancelled() }}
         timeout-minutes: 9
         shell: bash
         env:
@@ -46,7 +52,7 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == authorization-passcode ]]; then
+          if [[ "$MODE" == authorization-passcode || "$MODE" == release-and-authorization ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
           elif [[ "$MODE" == authorization-consent ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --screen-time-continue

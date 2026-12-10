@@ -112,14 +112,14 @@ def launch_and_sample(evidence, device, bundle, documents, filename, stages, arg
     return last, pid
 
 
-def sample_consent(evidence, driver, project, derived, device, bundle, request_passcode):
+def sample_consent(evidence, driver, derived, device, bundle, request_passcode):
     """XCTest owns the single launch. Observe the app's real API results independently."""
     auth_file = "zen-authorization.json"
     session_file = "zen-session.json"
     result = {}
     documents = None
     locate_error = None
-    runner = driver.start(project, derived, device, evidence.out, request_passcode=request_passcode)
+    runner = driver.start(derived, device, evidence.out, request_passcode=request_passcode)
     evidence.note("screenTimeConsentTestStarted")
     finished_at = None
     approved_at = None
@@ -170,7 +170,9 @@ def sample_consent(evidence, driver, project, derived, device, bundle, request_p
             evidence.note("consentAttachmentsUnavailable", error=str(err))
     if request_passcode:
         log = (evidence.out / "consent-xctest.log").read_text(errors="replace")
-        tapped = "ZEN_ALLOW_WITH_PASSCODE_TAP" in log
+        manifest = evidence.out / "consent-attachments" / "manifest.json"
+        tapped = "ZEN_ALLOW_WITH_PASSCODE_TAP" in log or (
+            manifest.exists() and "after-allow-with-passcode-screen" in manifest.read_text())
         evidence.note("passcodeButtonObserved", tapped=tapped, uiTestExit=runner.returncode)
         if not tapped or runner.returncode != 0:
             raise RuntimeError("The UI test did not complete the observed Allow with Passcode step. See the UI attachments.")
@@ -252,7 +254,18 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
 
         session = None
         if screen_time_continue:
-            record, session, documents = sample_consent(evidence, driver, project, derived, device, bundle, request_passcode)
+            if request_passcode:
+                note("installingProbeForLocalAuthenticationCheck")
+                ctl("install", device, str(app), timeout=remaining(70))
+                documents = Path(ctl("get_app_container", device, bundle, "data", timeout=remaining(30))) / "Documents"
+                capability, _ = launch_and_sample(
+                    evidence, device, bundle, documents, "zen-device-owner.json", {"deviceOwnerCapability"},
+                    ["--inspect-device-owner"], response_window=20)
+                if not capability:
+                    note("localAuthenticationCapabilityUnobserved")
+                # XCUIApplication.launch terminates and relaunches this same app
+                # with its own arguments. Only that launch requests Screen Time.
+            record, session, documents = sample_consent(evidence, driver, derived, device, bundle, request_passcode)
             pid = record.get("pid") if record else None
         else:
             note("installingAuthorizationProbe")
