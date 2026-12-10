@@ -50,11 +50,12 @@ def prepare(project):
     return SCHEME
 
 
-def start(project, derived, device, out):
+def start(project, derived, device, out, request_passcode=False):
+    method = "testRequestDeviceAuthentication" if request_passcode else "testVisibleConsent"
     cmd = ["xcodebuild", "-project", str(Path(project) / "ZenPoC.xcodeproj"), "-scheme", SCHEME,
            "-configuration", "Acceptance", "-sdk", "iphonesimulator", "-destination", f"id={device}",
            "-derivedDataPath", str(derived), "-resultBundlePath", str(Path(out) / "consent.xcresult"),
-           "-parallel-testing-enabled", "NO", "-only-testing:ZenConsentUITests/ScreenTimeConsentTests/testVisibleConsent",
+           "-parallel-testing-enabled", "NO", f"-only-testing:ZenConsentUITests/ScreenTimeConsentTests/{method}",
            "test-without-building"]
     with (Path(out) / "consent-xctest.log").open("w") as log:
         return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)

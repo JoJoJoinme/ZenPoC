@@ -6,6 +6,7 @@ import Foundation
 import FamilyControls
 import ManagedSettings
 import DeviceActivity
+import LocalAuthentication
 
 @main
 struct ZenAuthorizationProbe: App {
@@ -92,17 +93,24 @@ private struct ProbeView: View {
         let center = AuthorizationCenter.shared
         let before = String(describing: center.authorizationStatus)
         let start = ProcessInfo.processInfo.systemUptime
-        try write("requesting", ["before": before])
+        let localAuth = LAContext()
+        var capabilityError: NSError?
+        let deviceAuthAvailable = localAuth.canEvaluatePolicy(.deviceOwnerAuthentication, error: &capabilityError)
+        var deviceAuth: [String: Any] = ["available": deviceAuthAvailable]
+        if let capabilityError {
+            deviceAuth["error"] = errorInfo(capabilityError)
+        }
+        try write("requesting", ["before": before, "deviceOwnerAuthentication": deviceAuth])
         do {
             try await center.requestAuthorization(for: .individual)
         } catch {
-            try write("authorizationError", ["before": before, "error": errorInfo(error),
+            try write("authorizationError", ["before": before, "error": errorInfo(error), "deviceOwnerAuthentication": deviceAuth,
                       "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
             return false
         }
         let approved = center.authorizationStatus.permitsZenSessions
         try write(approved ? "authorized" : "unapproved",
-                  ["before": before, "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
+                  ["before": before, "deviceOwnerAuthentication": deviceAuth, "authorizationSeconds": ProcessInfo.processInfo.systemUptime - start])
         return approved
     }
 

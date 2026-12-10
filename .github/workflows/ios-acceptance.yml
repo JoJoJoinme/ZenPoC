@@ -15,6 +15,7 @@ on:
           - simulator
           - authorization
           - authorization-consent
+          - authorization-passcode
 
 permissions:
   contents: read
@@ -45,7 +46,9 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == authorization-consent ]]; then
+          if [[ "$MODE" == authorization-passcode ]]; then
+            python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
+          elif [[ "$MODE" == authorization-consent ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --screen-time-continue
           elif [[ "$MODE" == authorization ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot

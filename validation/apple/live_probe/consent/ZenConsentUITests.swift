@@ -28,24 +28,25 @@ final class ScreenTimeConsentTests: XCTestCase {
     }
 
     @MainActor
-    private func consentButton(in scope: XCUIElement) -> XCUIElement? {
+    private func consentButton(in scope: XCUIElement, deviceAuthentication: Bool) -> XCUIElement? {
+        let label = deviceAuthentication ? "Allow with Passcode" : "Continue"
         let buttons = scope.buttons.allElementsBoundByIndex
-        let affirmative = buttons.filter { normalized($0.label) == "Continue" && $0.isHittable }
+        let affirmative = buttons.filter { normalized($0.label) == label && $0.isHittable }
         guard affirmative.count == 1,
               buttons.contains(where: { normalized($0.label) == "Don't Allow" && $0.isHittable }) else { return nil }
         let words = ([scope.label] + scope.staticTexts.allElementsBoundByIndex.map(\.label))
             .map(normalized).joined(separator: " ")
-        guard words.contains(title), words.contains(body) else { return nil }
+        if deviceAuthentication {
+            guard words.contains("Allow Access to Screen Time"),
+                  words.contains("Providing \"Zen PoC\" access to Screen Time allows it to see your activity data") else { return nil }
+        } else if !words.contains(title) || !words.contains(body) {
+            return nil
+        }
         return affirmative[0]
     }
 
     @MainActor
-    func testVisibleConsent() throws {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments = ["--consent-start-if-authorized"]
-        app.launch()
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private func tapPrompt(app: XCUIApplication, system: XCUIApplication, deviceAuthentication: Bool) -> Bool {
         let deadline = Date().addingTimeInterval(18)
         // Permission UI can be represented as a sheet, an alert, or a remote
         // view in a window. All four identifying texts must be in one scope.
@@ -54,20 +55,15 @@ final class ScreenTimeConsentTests: XCTestCase {
                 let scopes = owner.alerts.allElementsBoundByIndex + owner.sheets.allElementsBoundByIndex
                     + owner.windows.allElementsBoundByIndex
                 for scope in scopes {
-                    if let button = consentButton(in: scope) {
-                        evidence("verified-before", app: app, system: system)
+                    if let button = consentButton(in: scope, deviceAuthentication: deviceAuthentication) {
+                        evidence(deviceAuthentication ? "before-allow-with-passcode" : "verified-before", app: app, system: system)
                         guard button.exists && button.isHittable else {
                             XCTFail("The verified consent button disappeared before it could be tapped.")
-                            return
+                            return false
                         }
                         button.tap()
-                        print("ZEN_CONSENT_SINGLE_CONTINUE_TAP")
-                        Thread.sleep(forTimeInterval: 2)
-                        evidence("after-single-tap", app: app, system: system)
-                        // No action on a subsequent identity, biometric or password screen.
-                        Thread.sleep(forTimeInterval: 6)
-                        evidence("last-observation", app: app, system: system)
-                        return
+                        print(deviceAuthentication ? "ZEN_ALLOW_WITH_PASSCODE_TAP" : "ZEN_CONSENT_SINGLE_CONTINUE_TAP")
+                        return true
                     }
                 }
             }
@@ -75,7 +71,33 @@ final class ScreenTimeConsentTests: XCTestCase {
         } while Date() < deadline
         evidence("unmatched-no-tap", app: app, system: system)
         XCTFail("No uniquely matching Screen Time consent was accessible. No tap made.")
+        return false
     }
+
+    @MainActor
+    private func exerciseConsent(deviceAuthentication: Bool) {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--consent-start-if-authorized"]
+        app.launch()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        guard tapPrompt(app: app, system: system, deviceAuthentication: false) else { return }
+        Thread.sleep(forTimeInterval: 2)
+        evidence("after-single-tap", app: app, system: system)
+        if deviceAuthentication {
+            guard tapPrompt(app: app, system: system, deviceAuthentication: true) else { return }
+            Thread.sleep(forTimeInterval: 2)
+            evidence("after-allow-with-passcode", app: app, system: system)
+        }
+        Thread.sleep(forTimeInterval: 6)
+        evidence("last-observation", app: app, system: system)
+    }
+
+    @MainActor
+    func testVisibleConsent() { exerciseConsent(deviceAuthentication: false) }
+
+    @MainActor
+    func testRequestDeviceAuthentication() { exerciseConsent(deviceAuthentication: true) }
 }
 #else
 #error("Consent UI probe is simulator-only")

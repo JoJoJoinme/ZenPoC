@@ -112,14 +112,14 @@ def launch_and_sample(evidence, device, bundle, documents, filename, stages, arg
     return last, pid
 
 
-def sample_consent(evidence, driver, project, derived, device, bundle):
+def sample_consent(evidence, driver, project, derived, device, bundle, request_passcode):
     """XCTest owns the single launch. Observe the app's real API results independently."""
     auth_file = "zen-authorization.json"
     session_file = "zen-session.json"
     result = {}
     documents = None
     locate_error = None
-    runner = driver.start(project, derived, device, evidence.out)
+    runner = driver.start(project, derived, device, evidence.out, request_passcode=request_passcode)
     evidence.note("screenTimeConsentTestStarted")
     finished_at = None
     approved_at = None
@@ -168,6 +168,12 @@ def sample_consent(evidence, driver, project, derived, device, bundle):
             driver.collect(evidence.out, timeout=max(1, int(evidence.remaining(8))))
         except Exception as err:
             evidence.note("consentAttachmentsUnavailable", error=str(err))
+    if request_passcode:
+        log = (evidence.out / "consent-xctest.log").read_text(errors="replace")
+        tapped = "ZEN_ALLOW_WITH_PASSCODE_TAP" in log
+        evidence.note("passcodeButtonObserved", tapped=tapped, uiTestExit=runner.returncode)
+        if not tapped or runner.returncode != 0:
+            raise RuntimeError("The UI test did not complete the observed Allow with Passcode step. See the UI attachments.")
     return result.get(auth_file), result.get(session_file), documents
 
 
@@ -184,7 +190,7 @@ def terminate_host(evidence, device, bundle, pid):
     raise RuntimeError(f"Could not verify termination of the host: {stopped.stderr.strip()}")
 
 
-def perform(evidence, reboot, screen_time_continue=False):
+def perform(evidence, reboot, screen_time_continue=False, request_passcode=False):
     out = evidence.out
     note = evidence.note
     remaining = evidence.remaining
@@ -246,7 +252,7 @@ def perform(evidence, reboot, screen_time_continue=False):
 
         session = None
         if screen_time_continue:
-            record, session, documents = sample_consent(evidence, driver, project, derived, device, bundle)
+            record, session, documents = sample_consent(evidence, driver, project, derived, device, bundle, request_passcode)
             pid = record.get("pid") if record else None
         else:
             note("installingAuthorizationProbe")
@@ -332,11 +338,13 @@ def main():
     parser.add_argument("--reboot", action="store_true")
     parser.add_argument("--screen-time-continue", action="store_true",
                         help="Use the simulator UI test to tap Continue once on the Zen Screen Time prompt")
+    parser.add_argument("--request-passcode", action="store_true",
+                        help="Also tap Allow with Passcode on the identified Screen Time page of the disposable simulator")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = Evidence(args.output)
     try:
-        perform(evidence, args.reboot, args.screen_time_continue)
+        perform(evidence, args.reboot, args.screen_time_continue or args.request_passcode, args.request_passcode)
     except Exception as error:
         evidence.note("error", during=evidence.report["phase"], error=str(error))
         raise
