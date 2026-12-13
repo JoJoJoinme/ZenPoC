@@ -4,8 +4,18 @@ import Foundation
 // services so killing the simulated app does not also delete their state.
 public enum AuditIO {
   public static let folder: URL = {
+    #if targetEnvironment(simulator)
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "ZenAppGroup") as? String,
+          group.hasPrefix("group.dev.zenpoc.lab."),
+          let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    else { preconditionFailure("Expected a new test-only group container") }
+    return url
+    #elseif os(Linux)
     let path = ProcessInfo.processInfo.environment["ZEN_REVIEW_SANDBOX"]!
     return URL(fileURLWithPath: path, isDirectory: true)
+    #else
+    #error("AuditIO is for Linux tests or a disposable simulator only")
+    #endif
   }()
 
   public static func url(_ file: String) -> URL { folder.appendingPathComponent(file) }
