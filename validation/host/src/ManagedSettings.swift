@@ -10,8 +10,24 @@ private func afterWrite(_ step: String) {
   }
 }
 
-// Synthetic identifiers. No real tokens, app inventory or Apple credentials.
-public typealias ApplicationToken = String
+// Public, non-Sendable token just like the SDK import. Its wire format
+// remains a synthetic string for compatibility with old Linux replays.
+public struct ApplicationToken: Codable, Hashable, ExpressibleByStringLiteral {
+  public let value: String
+  public init(_ text: String) { value = text }
+  public init(stringLiteral text: String) { value = text }
+  public init(from decoder: Decoder) throws {
+    value = try decoder.singleValueContainer().decode(String.self)
+  }
+  public func encode(to encoder: Encoder) throws {
+    if ProcessInfo.processInfo.environment["ZEN_REVIEW_FAIL"] == "selection",
+       value == "Unencodable" {
+      throw EncodingError.invalidValue("token", .init(codingPath: [], debugDescription: "Invalid selection"))
+    }
+    var single = encoder.singleValueContainer()
+    try single.encode(value)
+  }
+}
 public struct ActivityCategoryToken { public init() {} }
 public struct WebDomainToken { public init() {} }
 public enum ShieldAction { case primaryButtonPressed }

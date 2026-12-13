@@ -87,6 +87,18 @@ class SessionTests(unittest.TestCase):
         self.active(self.f.host("arm", 300, "Maps"))
         self.assertTrue(json.loads((self.data / "active.json").read_text()))
 
+    def test_unencodable_selection_fails_before_admission(self):
+        bad = self.f.host("arm", 300, "Unencodable", failure="selection")
+        self.assertIn("error", bad)
+        self.assertEqual(bad["registered"], 0)
+        self.released(bad)
+        prior = self.f.host("arm", 960, "Maps", "Messages")
+        bad = self.f.host("arm", 300, "Maps", "Unencodable", failure="selection")
+        self.assertIn("error", bad)
+        self.assertEqual(bad["deadline"], prior["deadline"])
+        self.assertEqual(bad["allow"], prior["allow"])
+        self.active(bad)
+
     def test_exception_limit_and_disjoint_overlap(self):
         for count in (0, 51):
             result = self.f.host("arm", 300, *[f"App{i}" for i in range(count)])

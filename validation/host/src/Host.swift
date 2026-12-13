@@ -23,7 +23,7 @@ struct Host {
     do {
       switch operation {
       case "arm", "arm-hold", "resume", "resume-standard", "resume-stale":
-        let allow = Set(arguments.dropFirst(3).map(String.init(describing:)))
+        let allow = Set(arguments.dropFirst(3).map { ApplicationToken($0) })
         let resume = operation.hasPrefix("resume")
         let strict = resume ? operation != "resume-standard" :
           ProcessInfo.processInfo.environment["ZEN_REVIEW_STRICT"] == "1"
@@ -134,7 +134,7 @@ struct Host {
       .applicationCategories
     {
       result["shield"] = "allExcept"
-      result["allow"] = exceptions.sorted()
+      result["allow"] = exceptions.map(\.value).sorted()
     } else {
       result["shield"] = "none"
     }
