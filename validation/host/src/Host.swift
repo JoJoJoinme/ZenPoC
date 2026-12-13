@@ -44,6 +44,7 @@ struct Host {
       case "inspect":
         let value = try ZenEngine.snapshot()
         result["readOnlyPhase"] = value.phase.rawValue
+        result["expirySummary"] = value.expirySummary
       case "corrupt-ledger":
         try Data("{".utf8).write(to: AuditIO.url("sessions-v1.json"))
       case "registered-no-backup", "registered-no-primary":

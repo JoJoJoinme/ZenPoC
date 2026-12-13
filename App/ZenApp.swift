@@ -202,7 +202,7 @@ private struct SessionView: View {
                 case .overlap: RuleEditor(model: model, seconds: seconds, isOverlap: true)
                 #endif
                 #if DEBUG || ZEN_ACCEPTANCE
-                case .evidence: EvidenceView(events: model.snapshot?.events ?? [])
+                case .evidence: EvidenceView(model: model)
                 #endif
                 }
             }
@@ -598,22 +598,37 @@ private struct HelpView: View {
 #if DEBUG || ZEN_ACCEPTANCE
 private struct EvidenceView: View {
     @Environment(\.dismiss) private var dismiss
-    let events: [ZenEvent]
+    @ObservedObject var model: SessionModel
 
     var body: some View {
+        let events = model.snapshot?.events ?? []
         NavigationStack {
             List {
-                if events.isEmpty { Text("暂无记录") }
-                ForEach(Array(events.indices.reversed()), id: \.self) { i in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(events[i].time.formatted(.iso8601.year().month().day()
-                            .time(includingFractionalSeconds: true).timeZone(separator: .colon)))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        Text(events[i].message).textSelection(.enabled)
+                Section("最近一次专注") {
+                    Text(model.snapshot?.expirySummary ?? "暂时无法读取本机记录。")
+                        .font(.headline)
+                    Text("这里只显示代码何时核对到期。请另测受限 App、删除、卸载和调时入口的实际恢复时间。")
+                    Text("重启后若先开 Zen，或点过屏蔽页才恢复，请单独记录。")
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    DisclosureGroup("本机详细记录") {
+                        if events.isEmpty { Text("暂无记录") }
+                        ForEach(Array(events.indices.reversed()), id: \.self) { index in
+                            let event = events[index]
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(event.time.formatted(.iso8601.year().month().day()
+                                    .time(includingFractionalSeconds: true).timeZone(separator: .colon)))
+                                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                Text(event.message).textSelection(.enabled)
+                            }
+                        }
                     }
+                } footer: {
+                    Text("记录只保存在本机，包含具体时间和随机编号。反馈问题时请收起详细记录。")
                 }
             }
-            .navigationTitle("实验日志")
+            .navigationTitle("验收记录")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
             }

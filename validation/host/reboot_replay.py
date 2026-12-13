@@ -1,0 +1,104 @@
+"""Exercise the actual monitor entry point with synthetic clock and store loss.
+
+No devices, wall clocks or OS permissions are changed. Each process has its
+own temporary ledger and simulated OS settings. A forced boot is NOT performed.
+"""
+
+import csv
+import itertools
+import json
+import sys
+import time
+from pathlib import Path
+
+from run_helpers import Fixture
+
+REFERENCE_DATE = 978307200  # Foundation Date encodes seconds after 2001-01-01 UTC.
+DURATIONS = (300, 960, 1800, 3600, 5400, 7200)
+STORES = ("intact", "missing-guards", "missing-all", "inactive")
+UPTIMES = ("lower", "caught-up")
+STEPS = ("quarter", "three-quarters", "last-5s", "past-1s", "past-30s", "past-60s")
+
+
+def check_one(build, duration, store, uptime, step):
+    case = Fixture(build)
+    case.env["ZEN_REVIEW_STRICT"] = "1"
+    try:
+        initial = case.arm_and_kill(duration, "Maps", "Phone")
+        assert initial["denyRemoval"] and initial["automaticTime"]
+        directory = Path(case.tmp.name)
+        ledger = directory / "sessions-v1.json"
+        snapshot = json.loads(ledger.read_text())
+        record = snapshot["sessions"][0]
+        elapsed = {
+            "quarter": duration * 0.25, "three-quarters": duration * 0.75,
+            "last-5s": duration - 5, "past-1s": duration + 1,
+            "past-30s": duration + 30, "past-60s": duration + 60,
+        }[step]
+        # Move both old observations relative to the new boot, preserving
+        # the original session length. The next callback is always injected.
+        now = time.time()
+        current = time.clock_gettime(time.CLOCK_BOOTTIME)
+        delta = min(current / 2, elapsed - 40)
+        if delta <= 10:
+            raise RuntimeError("Run on a host with more than 20 s of uptime.")
+        origin = current + 600 if uptime == "lower" else current - delta
+        record.update(startTime=now - elapsed - REFERENCE_DATE,
+                      endTime=now - elapsed + duration - REFERENCE_DATE,
+                      continuousStart=origin, lastContinuousObservation=origin + 10,
+                      anchorRemaining=duration)
+        ledger.write_text(json.dumps(snapshot))
+        if store.startswith("missing"):
+            for name in ("automatic", "remove"):
+                (directory / (name + ".json")).unlink()
+            if store == "missing-all":
+                (directory / "shield.json").unlink()
+        if store == "inactive":
+            (directory / "active.json").write_text("false")
+        # The read-only observation must not itself fix a lost rule.
+        before = case.host("inspect")
+        if store != "intact" or elapsed >= duration:
+            assert before["readOnlyPhase"] == "RECOVERING", before
+        if store == "missing-all":
+            assert before["shield"] == "none" and not before["denyRemoval"] and not before["automaticTime"]
+        if store == "inactive":
+            assert not before["storeActive"]
+        action = {"past-1s": "primary-end", "past-30s": "backup-will-start",
+                  "past-60s": "backup-start"}.get(step, "primary-start")
+        assert not case.callback(action)["stderr"]
+        after = case.host("inspect")
+        if elapsed < duration:
+            assert after["readOnlyPhase"] == "LOCKED" and after["storedCount"] == 1, after
+            assert after["shield"] == "allExcept" and after["allow"] == ["Maps", "Phone"]
+            assert after["denyRemoval"] and after["automaticTime"] and after["storeActive"]
+            assert after["deadline"] == before["deadline"]
+            assert 0 < after["remaining"] <= duration - elapsed + 0.01
+            # Advance the two inputs to just beyond the deadline. Leave the
+            # session id, strict preference and registered monitor intact.
+            case.host("clock", duration + 0.5, duration - 40, duration)
+            assert not case.callback("primary-end")["stderr"]
+            cleared = case.host("inspect")
+        else:
+            cleared = after
+        assert cleared["storedCount"] == 0 and cleared["readOnlyPhase"] == "UNLOCKED", cleared
+        assert not cleared["automaticTime"] and not cleared["denyRemoval"] and cleared["shield"] == "none"
+        return [duration, store, uptime, step, action, before["readOnlyPhase"],
+                after["readOnlyPhase"], cleared["readOnlyPhase"]]
+    finally:
+        case.close()
+
+
+def main():
+    build, report = map(Path, sys.argv[1:])
+    cases = itertools.product(DURATIONS, STORES, UPTIMES, STEPS)
+    rows = [check_one(build, *args) for args in cases]
+    with report.open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("durationSeconds", "simulatedStore", "simulatedUptime", "simulatedClock",
+                         "injectedCallback", "before", "after", "final"))
+        writer.writerows(rows)
+    print(f"PASS: {len(rows)} synthetic cases. No actual reboot or OS scheduling measured.")
+
+
+if __name__ == "__main__":
+    main()

@@ -555,6 +555,68 @@ class StrictTests(unittest.TestCase):
             self.assertEqual(after["phase"], "INTERRUPTED")
             self.assertEqual(after["interruptedTokens"], 0)
 
+    def test_evidence_names_the_actual_expiry_source(self):
+        for method, expected, extra in [
+            ("primary-end", "监控扩展收到系统回调", 1),
+            ("backup-will-start", "系统发来备用预警", 30),
+            ("backup-start", "系统启动备用监控", 60),
+            ("shield-button", "点屏蔽页按钮后核对", 90),
+            ("enter", "Zen 主程序核对", 125),
+        ]:
+            with self.subTest(method=method):
+                self.arm()
+                self.assertIn("尚未结束", self.f.host("inspect")["expirySummary"])
+                self.f.host("clock", 300 + extra, 60, 300)
+                # A read-only query cannot repair a missed deadline.
+                self.assertIn("暂不能判断", self.guards(self.f.host("inspect"))["expirySummary"])
+                if method == "enter":
+                    self.f.host("enter")
+                else:
+                    self.f.callback(method)
+                # A later launch to view the log must not be credited for
+                # the extension's work, even when registration is retired.
+                self.f.host("enter")
+                summary = self.released(self.f.host("inspect"))["expirySummary"]
+                self.assertIn(expected, summary)
+                self.assertIn(f"截止后约 {extra} 秒", summary)
+                self.assertNotRegex(summary, "Maps|Messages|zen.session|自动恢复成功")
+
+    def test_evidence_distinguishes_interruption_and_incomplete_cleanup(self):
+        self.interrupt()
+        self.assertIn("检测到撤权", self.f.host("inspect")["expirySummary"])
+        self.f.host("clock", 301, 301, 300, -1)
+        self.f.host("enter")
+        self.assertIn("不能记作自动恢复", self.f.host("inspect")["expirySummary"])
+        self.arm()
+        self.f.host("clock", 301, 301, 300)
+        self.f.env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"] = "automatic"
+        self.f.callback("primary-end")
+        self.assertIn("暂不能判断", self.f.host("inspect")["expirySummary"])
+
+    def test_evidence_never_borrows_an_older_result(self):
+        self.arm()
+        self.f.host("clock", 304, 30, 300)
+        self.f.callback("primary-end")
+        self.assertIn("监控扩展", self.f.host("inspect")["expirySummary"])
+        self.arm()
+        self.f.host("clock", 330, 30, 300)
+        self.f.callback("backup-will-start")
+        data = json.loads(self.ledger.read_text())
+        event = next(e for e in reversed(data["events"]) if e["message"].startswith("EXPIRED "))
+        event["message"] = "EXPIRED during commit"
+        self.ledger.write_text(json.dumps(data))
+        self.assertIn("缺少完整", self.f.host("inspect")["expirySummary"])
+        self.f.host("erase-history")
+        self.assertIn("缺少完整", self.f.host("inspect")["expirySummary"])
+
+    def test_evidence_reports_early_clock_without_claiming_recovery(self):
+        self.arm()
+        self.f.host("clock", 200, 301, 300)
+        self.f.callback("primary-end")
+        summary = self.f.host("inspect")["expirySummary"]
+        self.assertIn("比原定截止早", summary)
+        self.assertNotIn("通过", summary)
+
 
 if __name__ == "__main__":
     unittest.main()

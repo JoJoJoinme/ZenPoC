@@ -176,3 +176,58 @@ final class SessionModel: ObservableObject {
         snapshot = try await client.eraseHistory()
     }
 }
+
+#if DEBUG || ZEN_ACCEPTANCE || os(Linux)
+// A read-only interpretation of the existing local log. This never runs
+// reconciliation. A callback timestamp cannot certify the time of access.
+extension ZenSnapshot {
+    var expirySummary: String {
+        switch phase {
+        case .interrupted: return "检测到撤权。本轮已中断，未恢复前没有 Zen 限制。"
+        case .failedSafe: return "本轮曾中断或未能完成，不能记作自动恢复。"
+        case .recovering: return "正在核对限制，暂不能判断到期处理方式。"
+        case .locked, .arming: return "专注尚未结束。请在到期后先试受限 App，再查看记录。"
+        case .idle, .expired: return "还没有完整的到期记录。"
+        case .unlocked: break
+        }
+        // Never borrow an older session's result when the current log is
+        // truncated, cleared, or contains an unrecognized event format.
+        let unknown = "缺少完整的到期记录。请按手机上的实际表现填写。"
+        var delta: Int?
+        for event in events.reversed() {
+            let message = event.message
+            if message.hasPrefix("COMMIT ") || message.hasPrefix("ARMING ") ||
+                message.hasPrefix("FAILED_SAFE ") || message.hasPrefix("INTERRUPTED") {
+                return unknown
+            }
+            if message.hasPrefix("EXPIRED ") {
+                guard delta == nil, let last = message.split(separator: " ").last,
+                      last.hasPrefix("deadline_delta_seconds="),
+                      let seconds = Int(last.dropFirst("deadline_delta_seconds=".count)) else { return unknown }
+                delta = seconds
+            } else if message.hasPrefix("RECOVERING "), let seconds = delta {
+                let source: String
+                if message.hasPrefix("RECOVERING monitor.willStart.zen.session.recovery.") {
+                    source = "系统发来备用预警"
+                } else if message.hasPrefix("RECOVERING monitor.start.zen.session.recovery.") {
+                    source = "系统启动备用监控"
+                } else if message.hasPrefix("RECOVERING monitor.") {
+                    source = "监控扩展收到系统回调"
+                } else if message == "RECOVERING shield.checkDeadline" {
+                    source = "点屏蔽页按钮后核对"
+                } else if message.hasPrefix("RECOVERING app.") {
+                    source = "Zen 主程序核对"
+                } else {
+                    return unknown
+                }
+                let timing: String
+                if seconds == 0 { timing = "在原定截止附近" }
+                else if seconds < 0 { timing = "比原定截止早约 \(seconds.magnitude) 秒" }
+                else { timing = "在原定截止后约 \(seconds) 秒" }
+                return "\(source)，\(timing)处理了到期。"
+            }
+        }
+        return unknown
+    }
+}
+#endif
