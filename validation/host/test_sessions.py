@@ -161,6 +161,21 @@ class SessionTests(unittest.TestCase):
         self.f.callback("shield-button")
         self.released(self.f.host("inspect"))
 
+    def test_failed_clear_deactivates_store_and_preserves_retries(self):
+        self.f.host("arm", 300, "Maps")
+        self.f.host("clock", 301, 301, 300)
+        self.f.env["ZEN_REVIEW_IGNORE_CLEAR"] = "1"
+        result = self.f.host("enter")
+        self.assertEqual(result["modelPhase"], "RECOVERING")
+        self.assertEqual(result["registered"], 2)
+        self.assertFalse(json.loads((self.data / "active.json").read_text()))
+        self.assertEqual(self.f.callback("shield-button")["stdout"], "response=openParentalControlsApp")
+        del self.f.env["ZEN_REVIEW_IGNORE_CLEAR"]
+        self.f.callback("backup-start")
+        self.released(self.f.host("inspect"))
+        self.active(self.f.host("arm", 300, "Messages"))
+        self.assertTrue(json.loads((self.data / "active.json").read_text()))
+
     def test_extension_lock_contention(self):
         self.f.host("arm", 300, "Maps")
         self.f.host("clock", 301, 301, 300)
@@ -203,6 +218,47 @@ class SessionTests(unittest.TestCase):
         result = self.f.host("inspect")
         self.released(result)
         self.assertEqual(result["phase"], "FAILED_SAFE")
+
+    def test_valid_json_with_unsafe_interval_fails_safe(self):
+        self.f.host("arm", 300, "Maps")
+        path = self.data / "sessions-v1.json"
+        data = json.loads(path.read_text())
+        data["sessions"][0]["endTime"] += 86400
+        path.write_text(json.dumps(data))
+        self.f.callback("shield-button")
+        self.released(self.f.host("inspect"))
+
+    def test_extension_can_run_during_registration(self):
+        self.f.env["ZEN_REVIEW_PAUSE"] = "primary"
+        with self.f.alive("arm", 300, "Maps") as (child, line):
+            self.assertEqual(line.strip(), "REGISTERED")
+            callback = self.f.callback("primary-start")
+            self.assertNotIn("Failed", callback["stderr"])
+            pending = self.f.host("inspect")
+            self.assertEqual(pending["pending"], 1)
+            self.assertEqual(pending["shield"], "none")
+            output, _ = child.communicate("continue\n", timeout=5)
+            result = json.loads(output)
+            self.active(result)
+            self.assertEqual(child.wait(timeout=5), 0)
+
+    def test_kill_during_registration_never_enforces_orphan(self):
+        self.f.env["ZEN_REVIEW_PAUSE"] = "primary"
+        with self.f.alive("arm", 300, "Maps") as (child, line):
+            self.assertEqual(line.strip(), "REGISTERED")
+            child.kill()
+            child.wait(timeout=5)
+        self.assertEqual(self.f.host("inspect")["shield"], "none")
+        path = self.data / "sessions-v1.json"
+        state = json.loads(path.read_text())
+        pending = state["pending"][0]
+        pending["startTime"] -= 61
+        pending["endTime"] -= 61
+        pending["continuousStart"] -= 61
+        path.write_text(json.dumps(state))
+        after = self.f.host("enter", auth="notDetermined")
+        self.released(after)
+        self.assertEqual(after["registered"], 0)
 
     def test_erasing_history_cannot_end_session(self):
         self.f.host("arm", 300, "Maps")

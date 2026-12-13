@@ -42,20 +42,29 @@ private enum ManagedSettingsController {
     // Synchronous, off the main actor. Keep the entire bounded readback well
     // below the shortest ledger timeout. Never wait on DeviceActivity here.
     @discardableResult
-    static func apply(_ sessions: [ZenSession]) -> Bool {
+    static func apply(_ sessions: [ZenSession], force: Bool = false) -> Bool {
         let desired = policy(for: sessions, at: Date())
-        if isConfigured(for: desired) { return true }
+        if !force && isConfigured(for: desired) { return true }
         let store = ManagedSettingsStore(named: name)
         if let allowed = desired {
             store.shield.applicationCategories = .all(except: allowed)
-            #if compiler(>=6.3) || os(Linux)
-            if #available(iOS 26.5, *), !store.isActive { store.isActive = true }
-            #endif
         } else {
+            // Disable the store independently of deleting its stale policy.
+            // If deletion lags, never reactivate it until the new allowlist
+            // can be read back. Older iOS versions still get a clear request.
+            #if compiler(>=6.3) || os(Linux)
+            if #available(iOS 26.5, *), store.isActive { store.isActive = false }
+            #endif
             store.clearAllSettings()
         }
         for delay in [0.0, 0.02, 0.05, 0.10] {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
+            #if compiler(>=6.3) || os(Linux)
+            if #available(iOS 26.5, *), let desired, !store.isActive,
+               case .all(let configured)? = store.shield.applicationCategories, configured == desired {
+                store.isActive = true
+            }
+            #endif
             if isConfigured(for: desired) { return true }
         }
         return false
@@ -170,7 +179,22 @@ enum ZenEngine {
     static func reconcile(source: String, revoked: Bool = false) async throws -> ZenSnapshot {
         let access = await authorization
         let denied = revoked || access == .denied
-        let previous = (try? snapshot())?.sessions ?? []
+        let initial = try? snapshot()
+        var previous = initial?.sessions ?? []
+        // Issuing a release must never depend on a round trip to the
+        // DeviceActivity service or on an authorization request succeeding.
+        if denied || !access.permitsZenSessions || initial == nil ||
+            previous.contains(where: { $0.timing().isExpired }) {
+            let after = try recover(source: source, ended: nil, revoked: denied, canImpose: false)
+            let tracked = previous + (initial?.pending ?? [])
+            let live = Set((after.sessions + after.pending).map(\.id))
+            let retired = tracked.filter { !live.contains($0.id) }
+            if after.phase != .recovering {
+                DeviceActivityScheduler.remove(retired.flatMap { DeviceActivityScheduler.names($0.id) })
+            }
+            guard !denied, access.permitsZenSessions, !after.sessions.isEmpty else { return after }
+            previous = after.sessions
+        }
         var names = DeviceActivityScheduler.registered()
         var missing = Set<UUID>()
         var repaired = Set<UUID>()
@@ -300,7 +324,7 @@ enum ZenEngine {
                 do {
                     state = try SessionPersistence.load(url)
                 } catch {
-                    ManagedSettingsController.apply([])
+                    ManagedSettingsController.apply([], force: true)
                     if error is DecodingError {
                         try? SessionPersistence.save(failedLedger("unreadable ledger"), to: url)
                     }
@@ -318,7 +342,7 @@ enum ZenEngine {
                 }
                 let removing = !originalIDs.isSubset(of: Set(state.sessions.map(\.id)))
                 if admitting == nil && (removing || state.sessions.isEmpty) {
-                    ManagedSettingsController.apply(state.sessions)
+                    ManagedSettingsController.apply(state.sessions, force: removing)
                 }
                 try saveOrRelease(state, to: url)
                 if let id = admitting {
@@ -329,7 +353,9 @@ enum ZenEngine {
                         state.sessions.removeAll { $0.id == id }
                         state.updatePhase(empty: .failedSafe)
                         state.record("FAILED_SAFE \(id) unconfirmed store write")
-                        ManagedSettingsController.apply(state.sessions)
+                        // A delayed write can still be in flight even when a
+                        // read currently looks identical to the previous rule.
+                        ManagedSettingsController.apply(state.sessions, force: true)
                         try saveOrRelease(state, to: url)
                         throw ZenError("未能确认屏蔽设置，本次专注没有开始。请检查权限后重试。")
                     }
@@ -348,7 +374,7 @@ enum ZenEngine {
         do {
             try SessionPersistence.save(state, to: url)
         } catch {
-            ManagedSettingsController.apply([])
+            ManagedSettingsController.apply([], force: true)
             try? SessionPersistence.save(failedLedger("cannot persist ledger"), to: url)
             throw error
         }

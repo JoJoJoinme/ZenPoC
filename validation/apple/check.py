@@ -286,12 +286,15 @@ def main():
                 args.report.write_text(json.dumps(report, indent=2) + "\n")
             print(f"{scheme} 无签名归档通过。已核对 {len(report['binaries'])} 个 arm64 iOS 产品、图标及隐私清单。")
             return
+        if args.mode == "sim" and platform.machine() == "arm64":
+            command.extend(["ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES"])
         subprocess.run([*command, "build"], check=True)
         app = derived / "Build" / "Products" / f"{configuration}-{name}" / "ZenApp.app"
         bundle_id = check_bundle(app, args.mode == "device", channel=args.channel)
         print("主程序及三个嵌入扩展校验通过。", flush=True)
         if args.launch and args.mode == "sim":
             subprocess.run(["xcrun", "simctl", "bootstatus", identifier, "-b"], check=True)
+            print("ZEN_SIMULATOR_BOOTED", flush=True)
             subprocess.run(["xcrun", "simctl", "install", identifier, str(app)], check=True)
             subprocess.run(["xcrun", "simctl", "launch", identifier, bundle_id], check=True)
         elif args.launch:

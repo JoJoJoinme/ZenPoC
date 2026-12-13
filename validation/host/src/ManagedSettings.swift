@@ -30,6 +30,9 @@ public final class ShieldSettings {
   public var applicationCategories: CategoryPolicy? {
     get { AuditIO.get(CategoryPolicy.self, "shield.json") }
     set {
+      if ProcessInfo.processInfo.environment["ZEN_REVIEW_IGNORE_CLEAR"] == "1", newValue == nil {
+        return
+      }
       if ProcessInfo.processInfo.environment["ZEN_REVIEW_IGNORE_SET"] == "1", newValue != nil {
         return
       }

@@ -30,6 +30,10 @@ public final class DeviceActivityCenter {
     }
     if ProcessInfo.processInfo.environment["ZEN_REVIEW_DROP"] != step {
       AuditIO.put(activities.filter { $0 != name } + [name], "monitors.json")
+      if ProcessInfo.processInfo.environment["ZEN_REVIEW_PAUSE"] == step {
+        FileHandle.standardOutput.write(Data("REGISTERED\n".utf8))
+        _ = readLine()
+      }
     }
   }
   public func stopMonitoring(_ names: [DeviceActivityName]) {

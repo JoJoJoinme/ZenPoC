@@ -8,6 +8,9 @@ from pathlib import Path
 from run_helpers import Fixture
 
 build, report = Path(sys.argv[1]), Path(sys.argv[2])
+duration = int(sys.argv[3]) if len(sys.argv) == 4 else 300
+if duration not in (300, 960, 1800, 3600, 5400, 7200):
+    raise SystemExit("Select a supported internal or release duration in seconds.")
 cases = {
     k: Fixture(build) for k in ["cold_return", "end_injected", "no_callback", "backup_injected", "foreground_only"]
 }
@@ -48,6 +51,7 @@ def note(k, action, record):
         json.dumps(
             {
                 "environment": "Swift Linux, simulated authorization / store / monitor registration, injected callbacks, no iOS runtime",
+                "durationSeconds": duration,
                 "observations": observations,
             },
             indent=2,
@@ -64,7 +68,7 @@ def until(when):
 try:
     deadline = 0
     for k, case in cases.items():
-        armed = case.arm_and_kill(300, "Maps", "Messages")
+        armed = case.arm_and_kill(duration, "Maps", "Messages")
         note(k, "host-sigkill", armed)
         deadline = max(deadline, armed["deadline"])
     for k, case in cases.items():

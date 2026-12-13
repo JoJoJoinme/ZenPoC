@@ -2,6 +2,32 @@ import Combine
 import FamilyControls
 import Foundation
 import ManagedSettings
+#if canImport(UIKit)
+import UIKit
+#endif
+
+// Give an in-progress write a chance to release the interprocess file lock
+// if the user immediately switches apps. This is not a background timer.
+@MainActor
+private final class WriteWindow {
+    #if canImport(UIKit)
+    private var task = UIBackgroundTaskIdentifier.invalid
+    init() {
+        task = UIApplication.shared.beginBackgroundTask(withName: "Finish Zen session update") { [weak self] in
+            Task { @MainActor in self?.finish() }
+        }
+    }
+    #endif
+
+    func finish() {
+        #if canImport(UIKit)
+        guard task != .invalid else { return }
+        let active = task
+        task = .invalid
+        UIApplication.shared.endBackgroundTask(active)
+        #endif
+    }
+}
 
 // Disk work and interaction with the extensions must not block the main actor.
 private actor SessionClient {
@@ -93,7 +119,11 @@ final class SessionModel: ObservableObject {
         guard !busy, !revocationPending else { throw ZenError("正在核对专注状态，请稍后重试。") }
         revision += 1
         busy = true
-        defer { busy = false }
+        let window = WriteWindow()
+        defer {
+            window.finish()
+            busy = false
+        }
         do {
             snapshot = try await client.start(seconds: seconds, exceptions: exceptions)
             lastCheck = ZenPolicy.continuousTime()
@@ -109,7 +139,11 @@ final class SessionModel: ObservableObject {
         guard !busy else { return }
         revision += 1
         busy = true
-        defer { busy = false }
+        let window = WriteWindow()
+        defer {
+            window.finish()
+            busy = false
+        }
         let revoked = revocationPending
         do {
             snapshot = try await client.recover(source: source, revoked: revoked)
@@ -128,7 +162,11 @@ final class SessionModel: ObservableObject {
         guard !busy else { throw ZenError("正在核对专注状态，请稍后重试。") }
         revision += 1
         busy = true
-        defer { busy = false }
+        let window = WriteWindow()
+        defer {
+            window.finish()
+            busy = false
+        }
         snapshot = try await client.eraseHistory()
     }
 }

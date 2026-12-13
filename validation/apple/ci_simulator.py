@@ -1,5 +1,6 @@
 """Launch the actual app, capture screenshots and check iOS 27 calendar windows."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -53,8 +54,8 @@ def destination(pro_max=False):
 
 
 def probe_schedules(device, runtime, out):
-    # Run after the UI screenshot, so native app-launch evidence survives a
-    # toolchain, framework or simulator limitation specific to the probe.
+    # The calendar probe uses its own executable and runs while CoreSimulator
+    # installs the app. Its result and UI evidence are collected independently.
     report = {"runtime": runtime, "device": device, "framework": "DeviceActivity",
               "api": "DeviceActivitySchedule.nextInterval", "registration": "notRequested"}
     stage = "sdk"
@@ -76,7 +77,7 @@ def probe_schedules(device, runtime, out):
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
             stage = "spawn"
             process = subprocess.run(["xcrun", "simctl", "spawn", device, str(executable)],
-                                     text=True, capture_output=True, timeout=45, check=True)
+                                     text=True, capture_output=True, timeout=220, check=True)
         stage = "readResult"
         trials = json.loads(process.stdout)
         report["trials"] = trials
@@ -96,7 +97,7 @@ def probe_schedules(device, runtime, out):
     (out / "next-interval.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(f"DeviceActivitySchedule.nextInterval: {report['status']} · next-interval.json", flush=True)
     if report["status"] != "matched":
-        raise RuntimeError("已保存主程序启动截图。调度窗口探针未通过；详见 next-interval.json。")
+        raise RuntimeError("调度窗口探针未通过，请查看 next-interval.json。")
 
 
 def main():
@@ -117,9 +118,14 @@ def main():
         command.append("--pro-max")
     pid = None
     bundle_id = None
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as child:
+    probe = None
+    with ThreadPoolExecutor(max_workers=1) as pool, subprocess.Popen(
+        command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    ) as child:
         for line in child.stdout:
             print(line, end="", flush=True)
+            if line.strip() == "ZEN_SIMULATOR_BOOTED" and probe is None:
+                probe = pool.submit(probe_schedules, device, runtime, out)
             match = re.fullmatch(r"([A-Za-z0-9.-]+): (\d+)", line.strip())
             if match:
                 bundle_id, pid = match[1], int(match[2])
@@ -129,14 +135,14 @@ def main():
         raise RuntimeError("没有收到 simctl launch 返回的进程号。")
     # Standard status bar for store assets. No changes to app data or permissions.
     subprocess.run(["xcrun", "simctl", "status_bar", device, "override",
-                    "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100",
+                    "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100",
                     "--cellularBars", "4", "--wifiBars", "3"], check=False)
     time.sleep(6)
     os.kill(pid, 0)  # CoreSimulator app processes run on the macOS host.
     simctl("io", device, "screenshot", str(out / "simulator.png"))
     (out / "destination.txt").write_text(f"{runtime}\n{model}\n{device}\nPID {pid}\n")
     print(f"{args.channel} 已保存实际首页截图。", flush=True)
-    if args.channel == "release":
+    if args.channel == "release" and args.pro_max:
         for screen in ("setup", "help"):
             launch = simctl("launch", "--terminate-running-process", device, bundle_id,
                             "--show-" + screen, "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
@@ -144,7 +150,9 @@ def main():
             os.kill(int(launch.split(":")[-1]), 0)
             simctl("io", device, "screenshot", str(out / f"{screen}.png"))
     subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
-    probe_schedules(device, runtime, out)
+    if probe is None:
+        raise RuntimeError("未收到模拟器启动标志")
+    probe.result()
 
 
 if __name__ == "__main__":

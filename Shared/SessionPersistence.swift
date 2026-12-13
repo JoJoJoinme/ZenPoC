@@ -32,7 +32,18 @@ enum SessionPersistence {
 
     static func load(_ url: URL) throws -> ZenSnapshot {
         do {
-            return try JSONDecoder().decode(ZenSnapshot.self, from: Data(contentsOf: url))
+            let state = try JSONDecoder().decode(ZenSnapshot.self, from: Data(contentsOf: url))
+            // Valid JSON can still contain an impossible interval or two
+            // competing records for one monitor name. Do not enforce it.
+            let items = state.sessions + state.pending
+            guard Set(items.map(\.id)).count == items.count, items.allSatisfy({ item in
+                let duration = item.endTime.timeIntervalSince(item.startTime)
+                return (30...7201).contains(duration) && item.startTime >= .distantPast &&
+                    item.endTime <= .distantFuture
+            }) else {
+                throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Invalid Zen interval"))
+            }
+            return state
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
             return ZenSnapshot()
         }
