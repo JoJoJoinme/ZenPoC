@@ -125,10 +125,17 @@ enum ZenEngine {
     }
 
     #if !ZEN_MONITOR
-    // Apple initializes this status to .notDetermined in every process.
-    // Never ask for it on the session actor or from inside a transaction.
-    @MainActor private static var authorization: AuthorizationStatus {
-        AuthorizationCenter.shared.authorizationStatus
+    // The SDK's AuthorizationStatus is not Sendable. Keep the SDK value
+    // on the main actor and cross the boundary with one immutable decision.
+    private enum Access: Sendable {
+        case granted, denied, unknown
+        var permitsZenSessions: Bool { self == .granted }
+    }
+
+    @MainActor private static var authorization: Access {
+        let status = AuthorizationCenter.shared.authorizationStatus
+        if status.permitsZenSessions { return .granted }
+        return status == .denied ? .denied : .unknown
     }
 
     static func start(duration: TimeInterval, allowedApplications: Set<ApplicationToken>,
