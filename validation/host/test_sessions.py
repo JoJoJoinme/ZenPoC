@@ -289,5 +289,272 @@ class SessionTests(unittest.TestCase):
                 self.released(self.f.host("enter", auth="notDetermined"))
 
 
+class StrictTests(unittest.TestCase):
+    """Exercise the device-wide requests without granting them on any device."""
+
+    def setUp(self):
+        self.f = Fixture(os.environ["ZEN_BUILD"])
+        self.addCleanup(self.f.close)
+        self.f.env["ZEN_REVIEW_STRICT"] = "1"
+        self.data = Path(self.f.tmp.name)
+        self.ledger = self.data / "sessions-v1.json"
+
+    def guards(self, result, strict=True, shield=True):
+        self.assertEqual(result["denyRemoval"], strict, result)
+        self.assertEqual(result["automaticTime"], strict, result)
+        self.assertEqual(result["shield"], "allExcept" if shield else "none", result)
+        if shield:
+            self.assertTrue(result["storeActive"], result)
+        else:
+            self.assertEqual(result["storedCount"], 0, result)
+        return result
+
+    def released(self, result):
+        return self.guards(result, strict=False, shield=False)
+
+    def arm(self, seconds=300):
+        result = self.f.arm_and_kill(seconds, "Maps", "Messages")
+        self.assertEqual(result["registered"], 2)
+        self.assertTrue(result["strict"])
+        return self.guards(result)
+
+    def interrupt(self):
+        original = self.arm()
+        value = self.released(self.f.host("enter", auth="denied"))
+        self.assertEqual(value["phase"], "INTERRUPTED")
+        self.assertEqual(value["interruptedTokens"], 0)
+        self.assertEqual(value["registered"], 0)
+        self.assertEqual(value["interruptedUntil"], original["deadline"])
+        return original["deadline"]
+
+    def test_every_duration_cleans_all_three_settings(self):
+        for minutes in (5, 16, 30, 60, 90, 120):
+            with self.subTest(minutes=minutes):
+                seconds = minutes * 60
+                self.arm(seconds)
+                for name in ("primary", "backup"):
+                    self.assertEqual(json.loads((self.data / (name + "-warning.json")).read_text()), 30)
+                self.f.host("clock", seconds + 0.2, 40, seconds)
+                self.f.callback("primary-end")
+                self.released(self.f.host("inspect"))
+                self.assertFalse((self.data / "remove.json").exists())
+                self.assertFalse((self.data / "automatic.json").exists())
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_strict_is_never_silently_downgraded(self):
+        for key in ("remove", "automatic", "shield"):
+            with self.subTest(key=key):
+                self.f.env["ZEN_REVIEW_IGNORE_GUARD"] = key
+                failed = self.released(self.f.host("arm", 300, "Maps", ignore=key == "shield"))
+                self.assertNotIn("startReturned", failed)
+                self.assertIn("严格专注没有开始", failed["error"])
+                self.assertEqual(failed["registered"], 0)
+
+    def test_release_must_also_verify_device_wide_flags(self):
+        for key in ("remove", "automatic"):
+            with self.subTest(key=key):
+                self.arm()
+                self.f.host("clock", 302, 302, 300)
+                self.f.env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"] = key
+                result = self.f.host("enter")
+                self.assertEqual(result["modelPhase"], "RECOVERING")
+                self.assertFalse(result["storeActive"])
+                self.assertEqual(result["shield"], "none")
+                self.assertTrue(result["denyRemoval"] or result["automaticTime"])
+                self.assertEqual(result["registered"], 2)
+                del self.f.env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"]
+                self.f.callback("backup-will-start")
+                self.released(self.f.host("enter"))
+
+    def test_legacy_sessions_do_not_gain_wider_powers(self):
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        self.f.arm_and_kill(300, "Maps")
+        state = json.loads(self.ledger.read_text())
+        del state["sessions"][0]["strictProtection"]
+        self.ledger.write_text(json.dumps(state))
+        self.guards(self.f.host("enter"), strict=False)
+        self.f.callback("primary-start")
+        self.guards(self.f.host("inspect"), strict=False)
+
+    def test_strict_expiry_keeps_ordinary_shield_and_releases_guards(self):
+        self.arm()
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        combined = self.guards(self.f.host("arm", 960, "Maps", "Phone"))
+        self.assertEqual(combined["allow"], ["Maps"])
+        self.f.host("clock", 301, 301, 300)
+        self.f.callback("primary-end")
+        remaining = self.guards(self.f.host("enter"), strict=False)
+        self.assertEqual(remaining["allow"], ["Maps", "Phone"])
+        self.assertEqual(remaining["registered"], 2)
+
+    def test_other_rules_cannot_weaken_strict_session(self):
+        self.arm()
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        self.guards(self.f.host("arm", 960, "Maps"))
+        self.f.host("clock", 961, 961, 960, 1)
+        current = self.guards(self.f.host("enter"))
+        self.assertEqual(current["allow"], ["Maps", "Messages"])
+        self.assertEqual(current["registered"], 2)
+
+    def test_stuck_guard_is_deactivated_before_restoring_ordinary_policy(self):
+        self.arm()
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        self.guards(self.f.host("arm", 960, "Maps", "Phone"))
+        self.f.host("clock", 301, 301, 300)
+        self.f.env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"] = "remove"
+        self.f.callback("primary-end")
+        partial = self.f.host("inspect")
+        self.assertFalse(partial["storeActive"])
+        self.assertEqual(partial["readOnlyPhase"], "RECOVERING")
+        self.assertTrue(partial["denyRemoval"])
+        self.assertFalse(partial["strict"])
+        del self.f.env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"]
+        current = self.guards(self.f.host("enter"), strict=False)
+        self.assertEqual(current["allow"], ["Maps", "Phone"])
+        self.assertEqual(current["registered"], 2)
+
+    def test_failed_upgrade_keeps_original_ordinary_policy(self):
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        self.guards(self.f.host("arm", 960, "Maps", "Phone"), strict=False)
+        self.f.env.update(ZEN_REVIEW_STRICT="1", ZEN_REVIEW_IGNORE_GUARD="automatic")
+        result = self.guards(self.f.host("arm", 300, "Maps"), strict=False)
+        self.assertIn("error", result)
+        self.assertEqual(result["registered"], 2)
+        self.assertEqual(result["allow"], ["Maps", "Phone"])
+
+    def test_revocation_purges_tokens_and_requires_explicit_resume(self):
+        deadline = self.interrupt()
+        self.assertNotIn("Maps", self.ledger.read_text())
+        self.assertNotIn("Messages", self.ledger.read_text())
+        self.f.env["ZEN_REVIEW_REFRESH"] = "approved"
+        cold = self.released(self.f.host("enter", auth="notDetermined"))
+        self.assertEqual(cold["requests"], 0)
+        self.assertEqual(self.f.host("erase-history")["interruptedUntil"], deadline)
+        for op in ("arm", "resume-standard", "resume-stale"):
+            denied = self.released(self.f.host(op, 30, "Phone"))
+            self.assertIn("error", denied)
+            self.assertEqual(denied["interruptedUntil"], deadline)
+        self.assertIn("error", self.f.host("resume", 300, "Phone", auth="denied"))
+        self.assertIn("error", self.f.host("resume", 300))
+        active = self.guards(self.f.host("resume", 7200, "Phone"))
+        self.assertEqual(active["allow"], ["Phone"])
+        self.assertNotIn("interruptedUntil", active)
+        self.assertEqual(active["deadline"], deadline)
+        self.assertEqual(self.f.host("enter", auth="denied")["interruptedUntil"], deadline)
+        self.assertEqual(self.f.host("resume", 30, "Phone")["deadline"], deadline)
+
+    def test_corrupt_interruption_cannot_reuse_tokens(self):
+        self.interrupt()
+        state = json.loads(self.ledger.read_text())
+        state["interrupted"]["allowedApplications"] = ["OldApp"]
+        self.ledger.write_text(json.dumps(state))
+        self.f.callback("shield-button")
+        failed = self.released(self.f.host("inspect"))
+        self.assertEqual(failed["phase"], "FAILED_SAFE")
+        self.assertNotIn("OldApp", self.ledger.read_text())
+
+    def test_failed_resume_does_not_delete_interruption(self):
+        deadline = self.interrupt()
+        for failure in ("backup", "shield"):
+            value = self.released(self.f.host("resume", 300, "Phone", failure=failure, ignore=failure == "shield"))
+            self.assertIn("error", value)
+            self.assertEqual(value["interruptedUntil"], deadline)
+            self.assertEqual(value["phase"], "INTERRUPTED")
+            self.assertEqual(value["registered"], 0)
+        self.guards(self.f.host("resume", 300, "Phone"))
+
+    def test_late_resume_cannot_create_a_new_timer(self):
+        self.interrupt()
+        self.f.host("clock", 285, 285, 300, -1)
+        self.assertIn("error", self.released(self.f.host("resume", 7200, "Maps")))
+        self.f.host("clock", 302, 302, 300, -1)
+        state = self.released(self.f.host("enter"))
+        self.assertEqual(state["phase"], "FAILED_SAFE")
+        self.assertNotIn("interruptedUntil", state)
+        self.assertIn("error", self.released(self.f.host("resume", 7200, "Maps")))
+        self.guards(self.f.host("arm", 300, "Maps"))
+
+    def test_cold_uncertain_authorization_never_means_revocation(self):
+        self.arm()
+        self.guards(self.f.host("enter", auth="notDetermined"))
+        self.f.env["ZEN_REVIEW_REFRESH"] = "denied"
+        result = self.released(self.f.host("enter", auth="notDetermined"))
+        self.assertEqual(result["phase"], "INTERRUPTED")
+        self.assertEqual(result["interruptedTokens"], 0)
+
+    def test_extension_reapplies_missing_guards_after_reboot_model(self):
+        original = self.arm()
+        data = json.loads(self.ledger.read_text())
+        for key in ("continuousStart", "lastContinuousObservation"):
+            data["sessions"][0][key] += 1000000
+        self.ledger.write_text(json.dumps(data))
+        for name in ("remove", "automatic", "shield"):
+            (self.data / (name + ".json")).unlink()
+        (self.data / "active.json").write_text("false")
+        self.assertEqual(self.f.host("inspect")["readOnlyPhase"], "RECOVERING")
+        self.f.callback("primary-start")
+        after = self.guards(self.f.host("inspect"))
+        self.assertTrue(any("CLOCK_REANCHOR" in e for e in after["events"]))
+        self.assertEqual(after["deadline"], original["deadline"])
+        self.assertLessEqual(after["remaining"], original["remaining"])
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses file permissions")
+    def test_pre_unlock_access_error_never_clears_live_store(self):
+        self.arm()
+        data = self.ledger.read_bytes()
+        self.ledger.chmod(0)
+        try:
+            self.assertIn("Failed to reconcile", self.f.callback("primary-start")["stderr"])
+            self.assertIn("openParentalControlsApp", self.f.callback("shield-button")["stdout"])
+        finally:
+            self.ledger.chmod(0o600)
+        self.assertEqual(data, self.ledger.read_bytes())
+        self.guards(self.f.host("inspect"))
+        self.f.host("clock", 301, 30, 300)
+        self.f.callback("primary-start")
+        self.released(self.f.host("inspect"))
+
+    def test_after_boot_registry_recovers_from_transient_failure(self):
+        old = self.arm()
+        self.f.host("registered-no-backup")
+        self.f.host("registered-no-primary")
+        self.f.env["ZEN_REVIEW_TRANSIENT"] = "backup"
+        restored = self.guards(self.f.host("enter"))
+        self.assertEqual(restored["registered"], 2)
+        self.assertEqual(restored["deadline"], old["deadline"])
+        self.assertTrue((self.data / "backup-transient.json").exists())
+        self.assertTrue(any("REPAIRED" in e for e in restored["events"]))
+
+    def test_no_viable_monitors_prioritize_recovery(self):
+        self.arm()
+        self.f.host("registered-no-primary")
+        self.f.host("registered-no-backup")
+        after = self.released(self.f.host("enter", failure="primary"))
+        self.assertEqual(after["phase"], "FAILED_SAFE")
+        self.assertEqual(after["registered"], 0)
+
+    def test_early_warnings_never_release_and_late_warnings_cleanup(self):
+        for entry in ("primary-will-end", "primary-will-start", "backup-will-start", "backup-will-end"):
+            with self.subTest(callback=entry):
+                self.arm()
+                self.f.host("clock", 269, 269, 300)
+                self.f.callback(entry)
+                self.guards(self.f.host("inspect"))
+                self.f.host("clock", 330, 140, 300)
+                self.f.callback(entry)
+                self.released(self.f.host("inspect"))
+
+    def test_interruption_cannot_be_reimposed_by_stale_callback(self):
+        self.arm()
+        old = (self.data / "monitors.json").read_bytes()
+        self.released(self.f.host("enter", auth="denied"))
+        (self.data / "monitors.json").write_bytes(old)
+        for event in ("primary-start", "primary-end", "backup-will-start", "backup-start", "shield-button"):
+            self.f.callback(event)
+            after = self.released(self.f.host("inspect"))
+            self.assertEqual(after["phase"], "INTERRUPTED")
+            self.assertEqual(after["interruptedTokens"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

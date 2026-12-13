@@ -15,6 +15,10 @@ struct Driver {
       ZenMonitor().intervalDidEnd(for: storedName!)
     case "primary-start", "backup-start":
       ZenMonitor().intervalDidStart(for: storedName!)
+    case "primary-will-end", "backup-will-end":
+      ZenMonitor().intervalWillEndWarning(for: storedName!)
+    case "backup-will-start", "primary-will-start":
+      ZenMonitor().intervalWillStartWarning(for: storedName!)
     case "shield-button":
       let action = ZenShieldAction()
       action.handle(action: .primaryButtonPressed, for: "restricted") { value in

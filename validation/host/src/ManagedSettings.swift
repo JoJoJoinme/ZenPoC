@@ -44,6 +44,29 @@ public final class ShieldSettings {
     }
   }
 }
+private func request(_ value: Bool?, _ key: String) {
+  let env = ProcessInfo.processInfo.environment
+  if value != nil && env["ZEN_REVIEW_IGNORE_GUARD"] == key { return }
+  if value == nil && env["ZEN_REVIEW_IGNORE_GUARD_CLEAR"] == key { return }
+  let name = key + ".json"
+  if let value {
+    AuditIO.put(value, name)
+  } else {
+    try? FileManager.default.removeItem(at: AuditIO.url(name))
+  }
+}
+public final class ApplicationSettings {
+  public var denyAppRemoval: Bool? {
+    get { AuditIO.get(Bool.self, "remove.json") }
+    set { request(newValue, "remove") }
+  }
+}
+public final class DateAndTimeSettings {
+  public var requireAutomaticDateAndTime: Bool? {
+    get { AuditIO.get(Bool.self, "automatic.json") }
+    set { request(newValue, "automatic") }
+  }
+}
 public final class ManagedSettingsStore {
   public struct Name {
     public init(_ name: String) { precondition(name == "zen.sessions") }
@@ -57,6 +80,12 @@ public final class ManagedSettingsStore {
     }
   }
   public let shield = ShieldSettings()
+  public let application = ApplicationSettings()
+  public let dateAndTime = DateAndTimeSettings()
   public init(named: Name) {}
-  public func clearAllSettings() { shield.applicationCategories = nil }
+  public func clearAllSettings() {
+    shield.applicationCategories = nil
+    application.denyAppRemoval = nil
+    dateAndTime.requireAutomaticDateAndTime = nil
+  }
 }

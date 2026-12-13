@@ -7,8 +7,11 @@ public struct DeviceActivityName: Hashable, Codable {
 }
 public struct DeviceActivitySchedule {
   public let nextInterval: DateInterval?
-  public init(intervalStart: DateComponents, intervalEnd: DateComponents, repeats: Bool) {
+  public let warningTime: DateComponents?
+  public init(intervalStart: DateComponents, intervalEnd: DateComponents, repeats: Bool,
+              warningTime: DateComponents? = nil) {
     precondition(!repeats)
+    self.warningTime = warningTime
     // This double only converts Gregorian components. It cannot test
     // Apple's registration rules, scheduling, time zones, or wakeups.
     nextInterval = DateInterval(start: intervalStart.date!, end: intervalEnd.date!)
@@ -25,6 +28,13 @@ public final class DeviceActivityCenter {
     throws
   {
     let step = name.rawValue.hasPrefix("zen.session.recovery.") ? "backup" : "primary"
+    AuditIO.put(schedule.warningTime?.second ?? 0, step + "-warning.json")
+    let first = step + "-transient.json"
+    if ProcessInfo.processInfo.environment["ZEN_REVIEW_TRANSIENT"] == step,
+       AuditIO.get(Bool.self, first) != true {
+      AuditIO.put(true, first)
+      throw SimulatedError.registration
+    }
     if ProcessInfo.processInfo.environment["ZEN_REVIEW_FAIL"] == step {
       throw SimulatedError.registration
     }
@@ -45,4 +55,6 @@ open class DeviceActivityMonitor {
   public init() {}
   open func intervalDidStart(for activity: DeviceActivityName) {}
   open func intervalDidEnd(for activity: DeviceActivityName) {}
+  open func intervalWillStartWarning(for activity: DeviceActivityName) {}
+  open func intervalWillEndWarning(for activity: DeviceActivityName) {}
 }

@@ -17,6 +17,9 @@ enum DeviceActivityScheduler {
     }
 
     #if !ZEN_MONITOR
+    // The backup starts one minute after the deadline. Its start warning
+    // provides a separate reconciliation opportunity halfway to that point.
+    static let warningSeconds = 30
     static func windows(for session: ZenSession) -> (primary: DateInterval, recovery: DateInterval) {
         // Short trials use the tail of a >=16-minute interval already in progress.
         let end = session.endTime
@@ -29,7 +32,7 @@ enum DeviceActivityScheduler {
         DeviceActivitySchedule(
             intervalStart: ZenPolicy.scheduleComponents(for: window.start),
             intervalEnd: ZenPolicy.scheduleComponents(for: window.end),
-            repeats: false
+            repeats: false, warningTime: DateComponents(second: warningSeconds)
         )
     }
 

@@ -20,9 +20,17 @@ struct Host {
     var result: [String: Any] = ["operation": operation]
     do {
       switch operation {
-      case "arm", "arm-hold":
+      case "arm", "arm-hold", "resume", "resume-standard", "resume-stale":
         let allow = Set(arguments.dropFirst(3).map(String.init(describing:)))
-        try await model.start(seconds: Int(arguments[2])!, exceptions: allow)
+        let resume = operation.hasPrefix("resume")
+        let strict = resume ? operation != "resume-standard" :
+          ProcessInfo.processInfo.environment["ZEN_REVIEW_STRICT"] == "1"
+        var target: UUID?
+        if resume {
+          let state = try ZenEngine.snapshot()
+          target = operation == "resume-stale" ? UUID() : (state.interrupted?.id ?? UUID())
+        }
+        try await model.start(seconds: Int(arguments[2])!, exceptions: allow, strict: strict, resuming: target)
         result["startReturned"] = true
       case "enter", "tick":
         await model.read(
@@ -52,12 +60,13 @@ struct Host {
         let index = arguments.count == 6 ? Int(arguments[5])! : 0
         try SessionPersistence.withLock { url in
           var snapshot = try SessionPersistence.load(url)
-          let old = snapshot.sessions[index]
+          let old = index == -1 ? snapshot.interrupted! : snapshot.sessions[index]
           let start = Date().addingTimeInterval(-elapsedWall)
-          snapshot.sessions[index] = ZenSession(
+          let adjusted = ZenSession(
             id: old.id, startTime: start, endTime: start.addingTimeInterval(duration),
             allowedApplications: old.allowedApplications,
-            continuousStart: ZenPolicy.continuousTime()! - elapsedUptime)
+            continuousStart: ZenPolicy.continuousTime()! - elapsedUptime, strict: old.isStrict)
+          if index == -1 { snapshot.interrupted = adjusted } else { snapshot.sessions[index] = adjusted }
           try SessionPersistence.save(snapshot, to: url)
         }
       case "probe-time":
@@ -94,16 +103,25 @@ struct Host {
       result["phase"] = stored.phase.rawValue
       result["storedCount"] = stored.sessions.count
       result["pending"] = stored.pending.count
+      if let interrupted = stored.interrupted {
+        result["interruptedUntil"] = interrupted.endTime.timeIntervalSince1970
+        result["interruptedTokens"] = interrupted.allowedApplications.count
+      }
       result["events"] = stored.events.suffix(5).map(\.message)
       if let first = stored.sessions.first {
         let windows = DeviceActivityScheduler.windows(for: first)
         result["primaryDuration"] = windows.primary.duration
+        result["strict"] = first.isStrict
         result["backupOffset"] = windows.recovery.start.timeIntervalSince(first.endTime)
         result["deadline"] = first.endTime.timeIntervalSince1970
         result["remaining"] = first.timing().remaining
       }
     }
     result["registered"] = DeviceActivityCenter().activities.count
+    let store = ManagedSettingsStore(named: .init("zen.sessions"))
+    result["denyRemoval"] = store.application.denyAppRemoval == true
+    result["automaticTime"] = store.dateAndTime.requireAutomaticDateAndTime == true
+    result["storeActive"] = store.isActive
     if case .all(let exceptions)? = ManagedSettingsStore(named: .init("zen.sessions")).shield
       .applicationCategories
     {

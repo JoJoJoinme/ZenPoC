@@ -33,8 +33,9 @@ private final class WriteWindow {
 private actor SessionClient {
     func read() throws -> ZenSnapshot { try ZenEngine.snapshot() }
 
-    func start(seconds: Int, exceptions: Set<ApplicationToken>) async throws -> ZenSnapshot {
-        try await ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions)
+    func start(seconds: Int, exceptions: Set<ApplicationToken>, strict: Bool, resuming: UUID?) async throws -> ZenSnapshot {
+        try await ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions,
+                                  strict: strict, resuming: resuming)
     }
 
     func recover(source: String, revoked: Bool) async throws -> ZenSnapshot {
@@ -91,7 +92,12 @@ final class SessionModel: ObservableObject {
             }
             let active = !value.sessions.isEmpty || !value.pending.isEmpty
             let periodic = (ZenPolicy.continuousTime() ?? 0) - (lastCheck ?? -30) >= 30
-            if value.phase == .recovering || staleAdmission ||
+            // The monitor clears settings without synchronously calling
+            // back into DeviceActivityCenter. Retire any surviving backup
+            // registrations on the next authorized foreground entry.
+            let retireMonitors = foregroundEntry && !active && value.phase != .idle &&
+                AuthorizationCenter.shared.authorizationStatus.permitsZenSessions
+            if value.phase == .recovering || staleAdmission || retireMonitors ||
                 (active && (foregroundEntry || revocationPending || periodic)) {
                 await recover(source: "app.foregroundRecovery")
             } else {
@@ -115,7 +121,7 @@ final class SessionModel: ObservableObject {
         }
     }
 
-    func start(seconds: Int, exceptions: Set<ApplicationToken>) async throws {
+    func start(seconds: Int, exceptions: Set<ApplicationToken>, strict: Bool = false, resuming: UUID? = nil) async throws {
         guard !busy, !revocationPending else { throw ZenError("正在核对专注状态，请稍后重试。") }
         revision += 1
         busy = true
@@ -125,7 +131,7 @@ final class SessionModel: ObservableObject {
             busy = false
         }
         do {
-            snapshot = try await client.start(seconds: seconds, exceptions: exceptions)
+            snapshot = try await client.start(seconds: seconds, exceptions: exceptions, strict: strict, resuming: resuming)
             lastCheck = ZenPolicy.continuousTime()
             readError = nil
         } catch {

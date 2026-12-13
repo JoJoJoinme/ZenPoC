@@ -35,7 +35,13 @@ enum SessionPersistence {
             let state = try JSONDecoder().decode(ZenSnapshot.self, from: Data(contentsOf: url))
             // Valid JSON can still contain an impossible interval or two
             // competing records for one monitor name. Do not enforce it.
-            let items = state.sessions + state.pending
+            var items = state.sessions + state.pending
+            if let interrupted = state.interrupted {
+                guard interrupted.isStrict, interrupted.allowedApplications.isEmpty else {
+                    throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Invalid interrupted timer"))
+                }
+                items.append(interrupted)
+            }
             guard Set(items.map(\.id)).count == items.count, items.allSatisfy({ item in
                 let duration = item.endTime.timeIntervalSince(item.startTime)
                 return (30...7201).contains(duration) && item.startTime >= .distantPast &&
@@ -47,6 +53,16 @@ enum SessionPersistence {
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
             return ZenSnapshot()
         }
+    }
+
+    // File protection may still be in effect after a restart. A permission
+    // error is neither proof of an empty ledger nor a user revocation.
+    static func awaitingUnlock(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSPOSIXErrorDomain {
+            return ns.code == Int(EACCES) || ns.code == Int(EPERM)
+        }
+        return ns.domain == NSCocoaErrorDomain && ns.code == CocoaError.fileReadNoPermission.rawValue
     }
 
     static func save(_ state: ZenSnapshot, to url: URL) throws {

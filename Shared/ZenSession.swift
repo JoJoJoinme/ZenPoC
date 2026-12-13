@@ -5,6 +5,7 @@ enum ZenPhase: String, Codable {
     case idle = "IDLE"
     case arming = "ARMING"
     case locked = "LOCKED"
+    case interrupted = "INTERRUPTED"
     case recovering = "RECOVERING"
     case expired = "EXPIRED"
     case unlocked = "UNLOCKED"
@@ -15,15 +16,20 @@ struct ZenSession: Codable, Identifiable {
     let id: UUID
     let startTime: Date
     let endTime: Date
-    let allowedApplications: Set<ApplicationToken>
+    private(set) var allowedApplications: Set<ApplicationToken>
     let recoverySchedule: Bool?
+    // A missing key is an old, app-only commitment. Never opt an existing
+    // session into device-wide changes during an update.
+    private let strictProtection: Bool?
+    var isStrict: Bool { strictProtection == true }
     private(set) var continuousStart: TimeInterval?
     private var anchorRemaining: TimeInterval?
     private var lastContinuousObservation: TimeInterval?
 
     init(
         id: UUID, startTime: Date, endTime: Date, allowedApplications: Set<ApplicationToken>,
-        continuousStart: TimeInterval? = ZenPolicy.continuousTime(), recoverySchedule: Bool? = true
+        continuousStart: TimeInterval? = ZenPolicy.continuousTime(), recoverySchedule: Bool? = true,
+        strict: Bool = false
     ) {
         self.id = id
         self.startTime = startTime
@@ -31,6 +37,15 @@ struct ZenSession: Codable, Identifiable {
         self.allowedApplications = allowedApplications
         self.continuousStart = continuousStart
         self.recoverySchedule = recoverySchedule
+        self.strictProtection = strict
+    }
+
+    // Revocation invalidates every token. A reminder of an interrupted
+    // commitment never participates in the policy or monitor registration.
+    func withoutSelection() -> Self {
+        var copy = self
+        copy.allowedApplications.removeAll()
+        return copy
     }
 
     struct Timing {
@@ -94,9 +109,10 @@ struct ZenSnapshot: Codable {
     var phase: ZenPhase = .idle
     var events: [ZenEvent] = []
     fileprivate(set) var pending: [ZenSession] = []
+    var interrupted: ZenSession?
 
     var isReady: Bool {
-        sessions.isEmpty && pending.isEmpty &&
+        sessions.isEmpty && pending.isEmpty && interrupted == nil &&
             (phase == .idle || phase == .unlocked || phase == .failedSafe)
     }
 
@@ -107,6 +123,7 @@ struct ZenSnapshot: Codable {
         for i in pending.indices {
             if let event = pending[i].refreshClockAnchor(at: now, continuous: continuous) { record(event) }
         }
+        if let event = interrupted?.refreshClockAnchor(at: now, continuous: continuous) { record(event) }
     }
 
     mutating func prepare(_ session: ZenSession) {
@@ -124,6 +141,8 @@ struct ZenSnapshot: Codable {
             phase = .locked
         } else if !pending.isEmpty {
             phase = .arming
+        } else if interrupted != nil {
+            phase = .interrupted
         } else {
             phase = empty
         }

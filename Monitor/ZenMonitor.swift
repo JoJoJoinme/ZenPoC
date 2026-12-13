@@ -19,6 +19,20 @@ final class ZenMonitor: DeviceActivityMonitor {
         }
     }
 
+    override func intervalWillStartWarning(for activity: DeviceActivityName) {
+        super.intervalWillStartWarning(for: activity)
+        logCallback(activity, event: "willStart") {
+            _ = try ZenEngine.monitorWarning(activity, starting: true)
+        }
+    }
+
+    override func intervalWillEndWarning(for activity: DeviceActivityName) {
+        super.intervalWillEndWarning(for: activity)
+        logCallback(activity, event: "willEnd") {
+            _ = try ZenEngine.monitorWarning(activity, starting: false)
+        }
+    }
+
     private func logCallback(_ activity: DeviceActivityName, event: String, reconcile: () throws -> Void) {
         let source = "monitor.\(event).\(activity.rawValue)"
         logger.notice("Received \(source, privacy: .private)")

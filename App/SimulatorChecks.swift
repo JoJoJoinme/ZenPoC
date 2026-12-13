@@ -6,13 +6,16 @@ private struct IntervalObservation: Encodable {
     let kind: String
     let startUTCSeconds: Double
     let endUTCSeconds: Double
+    let warningSeconds: Int?
     let returnedStartUTCSeconds: Double?
     let returnedEndUTCSeconds: Double?
     let matches: Bool
 
     init(kind: String, window: DateInterval) {
         self.kind = kind
-        let result = DeviceActivityScheduler.makeSchedule(window).nextInterval
+        let schedule = DeviceActivityScheduler.makeSchedule(window)
+        let result = schedule.nextInterval
+        warningSeconds = schedule.warningTime?.second
         startUTCSeconds = window.start.timeIntervalSince1970
         endUTCSeconds = window.end.timeIntervalSince1970
         returnedStartUTCSeconds = result?.start.timeIntervalSince1970

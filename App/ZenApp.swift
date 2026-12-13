@@ -14,7 +14,7 @@ struct ZenApp: App {
 }
 
 private enum Panel: String, Identifiable {
-    case start, help, privacy
+    case start, resume, help, privacy
     #if DEBUG
     case overlap
     #endif
@@ -46,6 +46,14 @@ private enum ZenColor {
     static let lake = Color(red: 0.085, green: 0.09, blue: 0.19)
     static let moon = Color(red: 1.0, green: 0.96, blue: 0.84)
     static let mist = Color(red: 0.82, green: 0.83, blue: 0.96)
+}
+
+private struct ScreenTimePasscodeHelp: View {
+    var body: some View {
+        Text("在 iOS 27 的「设置 → 屏幕时间 → 密码与管理」中锁定屏幕时间设置。请自行保管密码，保留恢复方式。")
+        Text("这可以为部分修改增加验证。Zen 无法设置或读取密码，也无法确保撤权入口会要求密码。")
+        Link("查看 Apple 的设置步骤", destination: URL(string: "https://support.apple.com/zh-cn/guide/iphone/create-change-remove-a-screen-time-passcode-iph272b4c4bd/ios")!)
+    }
 }
 
 // The same crescent and ink colours as the app icon. All content, including
@@ -153,6 +161,8 @@ private struct SessionView: View {
                             ready(state)
                         } else if state.phase == .locked && !state.sessions.isEmpty {
                             locked(state)
+                        } else if state.phase == .interrupted, let timer = state.interrupted {
+                            interrupted(timer)
                         } else {
                             recovery("正在核对系统限制与结束时间。到期后仍无法打开 App 时，请重试。")
                         }
@@ -177,6 +187,15 @@ private struct SessionView: View {
             Group {
                 switch item {
                 case .start: RuleEditor(model: model, seconds: seconds, isOverlap: false)
+                case .resume:
+                    if let timer = model.snapshot?.interrupted {
+                        RuleEditor(model: model, seconds: seconds, isOverlap: false, resume: timer)
+                    } else {
+                        VStack(spacing: 18) {
+                            Text("请返回首页核对当前专注状态。")
+                            Button("返回首页") { panel = nil }
+                        }.padding()
+                    }
                 case .help: HelpView(model: model, privacyOnly: false)
                 case .privacy: HelpView(model: model, privacyOnly: true)
                 #if DEBUG
@@ -262,6 +281,26 @@ private struct SessionView: View {
         .font(.callout).foregroundStyle(ZenColor.mist)
     }
 
+    @ViewBuilder private func interrupted(_ timer: ZenSession) -> some View {
+        Text("严格专注已中断").font(.title2.bold())
+        TimelineView(.periodic(from: .now, by: 1)) { clock in
+            let remaining = timer.timing(at: clock.date).remaining
+            let total = max(1, timer.endTime.timeIntervalSince(timer.startTime))
+            FocusDial(seconds: Int(ceil(remaining)), progress: remaining / total, caption: "原计划剩余")
+        }
+        VStack(alignment: .leading, spacing: 14) {
+            information("exclamationmark.triangle", "已检测到撤权。Zen 已停止施加限制，旧的 App 选择已清除。")
+            information("clock", "原定 \(timer.endTime.formatted(date: .omitted, time: .standard)) 结束。重新授权并选择 App 后可继续，不会重新计满整段。")
+        }
+        if timer.timing().remaining >= 30 {
+            Button("重新设置并继续") { panel = .resume }
+                .buttonStyle(MoonButton()).disabled(model.busy)
+        } else {
+            Text("剩余不足 30 秒，不再重新限制。结束后可开始新的专注。")
+                .font(.callout).foregroundStyle(ZenColor.mist)
+        }
+    }
+
     @ViewBuilder private func locked(_ state: ZenSnapshot) -> some View {
         ForEach(state.sessions.sorted { $0.endTime < $1.endTime }) { session in
             TimelineView(.periodic(from: .now, by: 1)) { clock in
@@ -279,6 +318,9 @@ private struct SessionView: View {
             if let message = model.authorizationError { Text(message).font(.callout) }
         }
         VStack(alignment: .leading, spacing: 14) {
+            if state.sessions.contains(where: \.isStrict) {
+                information("shield.lefthalf.filled", "严格保护已请求。删除 App 和手动调时可能暂时不可用。")
+            }
             Text("允许使用").font(.headline)
             let exceptions = ZenPolicy.allowedApplications(state.sessions.map(\.allowedApplications)) ?? []
             ForEach(Array(exceptions), id: \.self) { token in Label(token) }
@@ -319,19 +361,46 @@ private struct RuleEditor: View {
     @ObservedObject var model: SessionModel
     let seconds: Int
     let isOverlap: Bool
+    var resume: ZenSession? = nil
     @ObservedObject private var authorization = AuthorizationCenter.shared
     @State private var selection = FamilyActivitySelection()
     @State private var showPicker = false
     @State private var confirm = false
     @State private var errorMessage: String?
     @State private var starting = false
+    @State private var strict = true
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("专注时长", value: FocusDuration.label(seconds))
+                    if let resume {
+                        LabeledContent("仍按原定时间结束", value: resume.endTime.formatted(date: .omitted, time: .standard))
+                    } else {
+                        LabeledContent("专注时长", value: FocusDuration.label(seconds))
+                    }
                     Label("开始后，Zen 内不能提前结束。", systemImage: "lock")
+                }
+                Section {
+                    if resume == nil {
+                        Toggle("严格保护", isOn: $strict)
+                            .accessibilityIdentifier("strictProtection")
+                    } else {
+                        Label("继续严格保护", systemImage: "shield.lefthalf.filled")
+                    }
+                    if useStrict {
+                        Text("本次会请求禁止删除这台 iPhone 上的所有 App，并要求自动设置日期与时间。结束时一并解除 Zen 的设置。")
+                            .font(.callout)
+                        DisclosureGroup("怎样减少随手撤权？") {
+                            ScreenTimePasscodeHelp().font(.callout)
+                        }
+                    }
+                } footer: {
+                    if useStrict {
+                        Text("实际效果由 iOS 决定。机主仍可在系统设置中撤权。")
+                    } else {
+                        Text("仅限制其他受支持的 App，不请求防删除或自动校时。")
+                    }
                 }
                 Section {
                     if authorization.authorizationStatus.permitsZenSessions {
@@ -369,7 +438,7 @@ private struct RuleEditor: View {
                         if starting {
                             ProgressView("正在确认到期恢复和屏蔽设置…")
                         } else {
-                            Text("开始 \(FocusDuration.label(seconds))专注").fontWeight(.semibold)
+                            Text(startLabel).fontWeight(.semibold)
                         }
                     }
                     .disabled(!canStart)
@@ -380,12 +449,12 @@ private struct RuleEditor: View {
                 } footer: {
                     if isOverlap { Text("重叠时只保留两次选择中共同的 App。") }
                     #if DEBUG || ZEN_ACCEPTANCE
-                    if seconds < 900 { Text("短时试验使用已开始的监控区间，请与 16 分钟组对照。") }
+                    if resume == nil && seconds < 900 { Text("短时试验使用已开始的监控区间，请与 16 分钟组对照。") }
                     #endif
                 }
             }
             .disabled(starting)
-            .navigationTitle("设置专注")
+            .navigationTitle(resume == nil ? "设置专注" : "恢复专注")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("返回") { dismiss() }.disabled(starting)
@@ -399,18 +468,39 @@ private struct RuleEditor: View {
                 selection = FamilyActivitySelection()
                 errorMessage = nil
             }
-            .confirmationDialog("已确认需要使用的 App 吗？", isPresented: $confirm, titleVisibility: .visible) {
-                Button("已确认，开始 \(FocusDuration.label(seconds))") { begin() }
+            .confirmationDialog(useStrict ? "确认开启严格保护？" : "已确认需要使用的 App 吗？",
+                                isPresented: $confirm, titleVisibility: .visible) {
+                Button(confirmLabel) { begin() }
                 Button("再检查一下", role: .cancel) {}
             } message: {
-                Text("已选 \(selection.applicationTokens.count) 个 App。请确保需要的通信和出行功能可用。开始后无法在 Zen 内提前结束。")
+                Text(confirmation)
             }
         }
         .interactiveDismissDisabled(starting)
     }
 
+    private var useStrict: Bool { resume != nil || strict }
+    private var startLabel: String {
+        resume == nil ? "开始 \(FocusDuration.label(seconds))专注" : "恢复剩余时段"
+    }
+    private var confirmLabel: String {
+        useStrict ? "同意严格保护，\(resume == nil ? "开始" : "继续")专注" : "已确认，开始 \(FocusDuration.label(seconds))"
+    }
+    private var confirmation: String {
+        let change = useStrict ? "请求禁止删除所有 App 和手动调整日期与时间。个人授权仍可撤回。" : ""
+        let length = resume.map { "继续到原定 \($0.endTime.formatted(date: .omitted, time: .standard))。" } ??
+            "时长 \(FocusDuration.label(seconds))。"
+        return "\(length)\(change)已选 \(selection.applicationTokens.count) 个 App。请核对通信和出行功能。开始后无法在 Zen 内提前结束。"
+    }
+
     private var canStart: Bool {
-        let ready = isOverlap ? model.snapshot?.phase == .locked : model.snapshot?.isReady == true
+        let ready: Bool
+        if let resume {
+            ready = model.snapshot?.phase == .interrupted &&
+                model.snapshot?.interrupted?.id == resume.id && resume.timing().remaining >= 30
+        } else {
+            ready = isOverlap ? model.snapshot?.phase == .locked : model.snapshot?.isReady == true
+        }
         return ready && !starting && !model.busy && !model.requestingAccess &&
             !selection.applicationTokens.isEmpty && selectionIssue == nil &&
             authorization.authorizationStatus.permitsZenSessions
@@ -431,7 +521,7 @@ private struct RuleEditor: View {
         Task {
             defer { starting = false }
             do {
-                try await model.start(seconds: seconds, exceptions: tokens)
+                try await model.start(seconds: seconds, exceptions: tokens, strict: useStrict, resuming: resume?.id)
                 dismiss()
             } catch {
                 errorMessage = (error as? ZenError)?.message ?? "未能开始专注，请返回首页核对状态。"
@@ -456,19 +546,25 @@ private struct HelpView: View {
                         Label("允许访问屏幕使用时间。展开分类，逐个选择要保留的 App。", systemImage: "checkmark.circle")
                         Label("确认必要功能可用后开始。Zen 内没有提前结束按钮。", systemImage: "lock")
                     }
+                    Section("严格保护和撤权") {
+                        Text("严格保护会请求暂时禁止删除所有 App、启用自动日期与时间。实际执行由系统决定。只想限制 App 时，请在开始前关闭严格保护。")
+                        ScreenTimePasscodeHelp()
+                        Text("确认撤权后，严格专注会中断。原计划结束前，重新授权、重新选择 App 并确认后可继续剩余时段。未恢复期间不受 Zen 限制。")
+                    }
                     Section("到期仍无法打开 App") {
                         Text("1. 在屏蔽页点「核对结束时间」，再打开受限的 App。")
                         Text("2. 打开 Zen 并稍候。若出现「重新核对」，请点它。其他屏幕使用时间规则可能仍然生效。")
                         Text("3. 如需紧急恢复，可到 iPhone「设置」的「屏幕使用时间」关闭 Zen 的访问权限。再次授权后请重新选择 App。")
                     }
                     Section("系统限制") {
-                        Text("授权可在系统设置中关闭。删除 Zen、手动改时间或系统异常，都可能提前结束。锁屏或重启后，系统处理到期恢复可能有延迟。")
+                        Text("设备重启后请完成首次解锁。系统若保留规则，专注会沿用原定结束时间。重启可能中断限制，锁屏或调度可能延迟恢复。删除 Zen 或改快时间也可能提前结束。")
                         Text("限制仅针对系统支持的 App。Zen 不单独过滤网站。请避免在需要关键通信或导航时首次尝试。")
                     }
                 }
                 Section("隐私政策") {
                     Text("Zen 不要求注册，不含广告、追踪或第三方分析服务。Zen 不向开发者上传你选择的 App、专注时段或使用记录。")
                     Text("为执行专注和到期恢复，Zen 及相关扩展在本机共享系统提供的 App 标识、时间和状态。结束并完成清理后移除本次选择。")
+                    Text("严格专注中撤权时，检测后会移除原选择。仅在本机保留不含 App 选择的中断计时，恢复或到期核对后移除。")
                     Text("本地诊断记录最多 256 条，包含时间、随机会话编号和处理结果。新记录会替换旧记录。清除记录不会提前结束专注。")
                     Button("清除本机诊断记录", role: .destructive) { confirmDelete = true }
                         .disabled(model.busy)

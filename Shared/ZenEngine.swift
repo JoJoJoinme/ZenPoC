@@ -21,20 +21,33 @@ extension AuthorizationStatus {
 private enum ManagedSettingsController {
     private static let name = ManagedSettingsStore.Name("zen.sessions")
 
-    static func policy(for sessions: [ZenSession], at now: Date) -> Set<ApplicationToken>? {
+    struct Policy {
+        let allowed: Set<ApplicationToken>?
+        let strict: Bool
+    }
+
+    static func policy(for sessions: [ZenSession], at now: Date) -> Policy {
         let active = sessions.filter { !$0.timing(at: now).isExpired }
-        return ZenPolicy.allowedApplications(active.map(\.allowedApplications))
+        return Policy(allowed: ZenPolicy.allowedApplications(active.map(\.allowedApplications)),
+                      strict: active.contains(where: \.isStrict))
     }
 
     // This only checks our named store. iOS decides effective restrictions.
-    static func isConfigured(for desired: Set<ApplicationToken>?) -> Bool {
+    static func isConfigured(for desired: Policy) -> Bool {
         let store = ManagedSettingsStore(named: name)
         #if compiler(>=6.3) || os(Linux)
-        if #available(iOS 26.5, *), desired != nil && !store.isActive { return false }
+        if #available(iOS 26.5, *), desired.allowed != nil && !store.isActive { return false }
         #endif
+        return contentsMatch(store, desired)
+    }
+
+    private static func contentsMatch(_ store: ManagedSettingsStore, _ desired: Policy) -> Bool {
+        let requested: Bool? = desired.strict ? true : nil
+        guard store.application.denyAppRemoval == requested,
+              store.dateAndTime.requireAutomaticDateAndTime == requested else { return false }
         switch store.shield.applicationCategories {
-        case nil: return desired == nil
-        case .all(let configured)?: return configured == desired
+        case nil: return desired.allowed == nil
+        case .all(let configured)?: return configured == desired.allowed
         default: return false
         }
     }
@@ -46,7 +59,12 @@ private enum ManagedSettingsController {
         let desired = policy(for: sessions, at: Date())
         if !force && isConfigured(for: desired) { return true }
         let store = ManagedSettingsStore(named: name)
-        if let allowed = desired {
+        if let allowed = desired.allowed {
+            // Both constraints are device-wide. Write nil when the last
+            // strict rule ends, even if an app-only rule remains active.
+            let requested: Bool? = desired.strict ? true : nil
+            store.application.denyAppRemoval = requested
+            store.dateAndTime.requireAutomaticDateAndTime = requested
             store.shield.applicationCategories = .all(except: allowed)
         } else {
             // Disable the store independently of deleting its stale policy.
@@ -60,12 +78,23 @@ private enum ManagedSettingsController {
         for delay in [0.0, 0.02, 0.05, 0.10] {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
             #if compiler(>=6.3) || os(Linux)
-            if #available(iOS 26.5, *), let desired, !store.isActive,
-               case .all(let configured)? = store.shield.applicationCategories, configured == desired {
+            if #available(iOS 26.5, *), desired.allowed != nil, !store.isActive,
+               contentsMatch(store, desired) {
                 store.isActive = true
             }
             #endif
             if isConfigured(for: desired) { return true }
+        }
+        // A shorter strict rule can expire while another rule is still
+        // running. Never keep stale device-wide constraints active just
+        // to preserve the surviving ordinary shield. A later pass can
+        // restore that shield once the two wider requests are gone.
+        if !desired.strict, desired.allowed != nil,
+           store.application.denyAppRemoval == true || store.dateAndTime.requireAutomaticDateAndTime == true {
+            #if compiler(>=6.3) || os(Linux)
+            if #available(iOS 26.5, *), store.isActive { store.isActive = false }
+            #endif
+            store.clearAllSettings()
         }
         return false
     }
@@ -82,7 +111,8 @@ enum ZenEngine {
 
     private static func observed(_ stored: ZenSnapshot) -> ZenSnapshot {
         let now = Date()
-        let expired = stored.sessions.contains { $0.timing(at: now).isExpired }
+        let expired = stored.sessions.contains { $0.timing(at: now).isExpired } ||
+            stored.interrupted?.timing(at: now).isExpired == true
         let policy = ManagedSettingsController.policy(for: stored.sessions, at: now)
         let configured = ManagedSettingsController.isConfigured(for: policy)
         guard expired || !configured else { return stored }
@@ -99,7 +129,8 @@ enum ZenEngine {
         AuthorizationCenter.shared.authorizationStatus
     }
 
-    static func start(duration: TimeInterval, allowedApplications: Set<ApplicationToken>) async throws -> ZenSnapshot {
+    static func start(duration: TimeInterval, allowedApplications: Set<ApplicationToken>,
+                      strict: Bool = false, resuming: UUID? = nil) async throws -> ZenSnapshot {
         guard duration.isFinite, (30...7200).contains(duration) else {
             throw ZenError("请选择有效的专注时长。")
         }
@@ -114,13 +145,28 @@ enum ZenEngine {
             throw ZenError("请先允许访问屏幕使用时间。")
         }
         let now = Date()
+        let end: Date
+        if let original = previous.interrupted {
+            guard resuming == original.id, strict else {
+                throw ZenError("严格专注已中断。请重新选择 App 并按原定时间继续。")
+            }
+            // A stale sheet or a different chosen duration cannot renew,
+            // shorten or downgrade an interrupted commitment.
+            let remaining = original.timing(at: now).remaining
+            end = min(original.endTime, ZenPolicy.deadline(start: now, duration: remaining))
+            guard end.timeIntervalSince(now) >= 30 else {
+                throw ZenError("剩余不足 30 秒，请等待原定时段结束。本次不会重新施加限制。")
+            }
+        } else {
+            guard resuming == nil else { throw ZenError("原定时段已结束，无需恢复。") }
+            end = ZenPolicy.deadline(start: now, duration: duration)
+        }
         let session = ZenSession(
             id: UUID(), startTime: now,
-            endTime: ZenPolicy.deadline(start: now, duration: duration),
-            allowedApplications: allowedApplications
+            endTime: end, allowedApplications: allowedApplications, strict: strict
         )
         _ = try transaction { state in
-            guard state.pending.isEmpty, state.sessions.count < maximumSessions else {
+            guard state.interrupted?.id == resuming, state.pending.isEmpty, state.sessions.count < maximumSessions else {
                 throw ZenError("暂时无法添加专注，请稍后再试。")
             }
             try checkOverlap(session, state: state)
@@ -133,12 +179,14 @@ enum ZenEngine {
                 throw ZenError("权限已变化，请重新授权并选择 App。")
             }
             let result = try transaction(admitting: session.id) { state in
-                guard let pending = state.pending.first(where: { $0.id == session.id }),
+                guard state.interrupted?.id == resuming,
+                      let pending = state.pending.first(where: { $0.id == session.id }),
                       !pending.timing().isExpired else {
                     throw ZenError("本次专注已过期，请重新开始。")
                 }
                 try checkOverlap(pending, state: state)
                 state.withdraw(session.id)
+                state.interrupted = nil
                 state.sessions.append(pending)
                 state.updatePhase()
                 state.record("COMMIT \(session.id) primary and backup confirmed")
@@ -168,7 +216,7 @@ enum ZenEngine {
     }
 
     private static func checkOverlap(_ session: ZenSession, state: ZenSnapshot) throws {
-        if let shared = ManagedSettingsController.policy(for: state.sessions + [session], at: Date()),
+        if let shared = ManagedSettingsController.policy(for: state.sessions + [session], at: Date()).allowed,
            shared.isEmpty {
             throw ZenError("专注时段重叠时，至少要保留一个共同允许的 App。")
         }
@@ -215,8 +263,26 @@ enum ZenEngine {
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {
-                    if !expected.isSubset(of: DeviceActivityScheduler.registered()) {
+                    // After a reboot, the daemon can report a partial registry
+                    // before it accepts registrations. An existing strict rule
+                    // gets one bounded retry outside the ledger lock. New
+                    // commitments still require both wakes before any write.
+                    var current = DeviceActivityScheduler.registered()
+                    if session.isStrict && !expected.isSubset(of: current) &&
+                        session.timing().remaining > 3 {
+                        try await Task.sleep(nanoseconds: 1_500_000_000)
+                        current = DeviceActivityScheduler.registered()
+                        if !expected.isSubset(of: current), !session.timing().isExpired,
+                           await authorization.permitsZenSessions {
+                            _ = try? await DeviceActivityScheduler.ensureRegistered(session, known: current)
+                            try Task.checkCancellation()
+                            current = DeviceActivityScheduler.registered()
+                        }
+                    }
+                    if !expected.isSubset(of: current) {
                         missing.insert(session.id)
+                    } else {
+                        repaired.insert(session.id)
                     }
                 }
             }
@@ -259,6 +325,14 @@ enum ZenEngine {
         try recover(source: "monitor.end.\(activity.rawValue)", ended: activity)
     }
 
+    @discardableResult
+    static func monitorWarning(_ activity: DeviceActivityName, starting: Bool) throws -> ZenSnapshot {
+        // The primary ending warning may arrive before expiry. Verify the
+        // ledger clock instead of treating any warning as an end signal.
+        let kind = starting ? "willStart" : "willEnd"
+        return try recover(source: "monitor.\(kind).\(activity.rawValue)", ended: nil)
+    }
+
     static func reconcileFromShield() throws -> ZenSnapshot {
         try recover(source: "shield.checkDeadline", ended: nil)
     }
@@ -273,6 +347,11 @@ enum ZenEngine {
             state.phase = .recovering
             state.record("RECOVERING \(source)")
             var failed = false
+            if let timer = state.interrupted, timer.timing(at: now).isExpired {
+                state.interrupted = nil
+                state.record("INTERRUPTED_END \(timer.id) no active restrictions")
+                failed = true
+            }
             for session in state.sessions + state.pending {
                 let reason: String
                 let timing = session.timing(at: now)
@@ -282,8 +361,15 @@ enum ZenEngine {
                 if timing.isExpired {
                     state.phase = .expired
                     reason = "EXPIRED clock=\(timing.basis)"
-                } else if revoked || missing.contains(session.id) || !(1...50).contains(session.allowedApplications.count) {
-                    reason = "FAILED_SAFE invalid allowlist, revoked access or unrepairable registration"
+                } else if revoked {
+                    if session.isStrict && !isPending &&
+                        timing.remaining > (state.interrupted?.timing(at: now).remaining ?? 0) {
+                        state.interrupted = session.withoutSelection()
+                    }
+                    reason = "INTERRUPTED revoked access, discarded selection"
+                    failed = true
+                } else if missing.contains(session.id) || !(1...50).contains(session.allowedApplications.count) {
+                    reason = "FAILED_SAFE invalid allowlist or unrepairable registration"
                     failed = true
                 } else if recoveryEnded || (primaryEnded && (isPending || session.recoverySchedule != true)) {
                     reason = "FAILED_SAFE early terminal callback without confirmed future wake"
@@ -324,6 +410,7 @@ enum ZenEngine {
                 do {
                     state = try SessionPersistence.load(url)
                 } catch {
+                    if SessionPersistence.awaitingUnlock(error) { throw error }
                     ManagedSettingsController.apply([], force: true)
                     if error is DecodingError {
                         try? SessionPersistence.save(failedLedger("unreadable ledger"), to: url)
@@ -332,6 +419,7 @@ enum ZenEngine {
                 }
                 let originalIDs = Set(state.sessions.map(\.id))
                 state.refreshClockAnchors(at: Date())
+                let originalInterruption = state.interrupted
                 try change(&state)
                 let now = Date()
                 let expired = state.sessions.filter { $0.timing(at: now).isExpired }
@@ -350,13 +438,18 @@ enum ZenEngine {
                     // Undo this admission while the original lock is still held.
                     let confirmed = ManagedSettingsController.apply(state.sessions)
                     if !confirmed || observed(state).phase != .locked {
+                        let strict = state.sessions.contains { $0.id == id && $0.isStrict }
                         state.sessions.removeAll { $0.id == id }
+                        state.interrupted = originalInterruption
                         state.updatePhase(empty: .failedSafe)
                         state.record("FAILED_SAFE \(id) unconfirmed store write")
                         // A delayed write can still be in flight even when a
                         // read currently looks identical to the previous rule.
                         ManagedSettingsController.apply(state.sessions, force: true)
                         try saveOrRelease(state, to: url)
+                        if strict {
+                            throw ZenError("未能确认屏蔽、防删除或自动时间设置，严格专注没有开始。请返回首页核对。")
+                        }
                         throw ZenError("未能确认屏蔽设置，本次专注没有开始。请检查权限后重试。")
                     }
                 } else if canImpose && !removing && !state.sessions.isEmpty {
