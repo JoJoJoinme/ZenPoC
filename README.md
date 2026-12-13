@@ -14,7 +14,7 @@
 
 仅仓库所有者从 master 手动选择上传操作时才会使用 testflight 环境的 Apple 配置。签名要求有效会员、四个显式 App ID 的 Family Controls 分发批准、正确的 App Group、App Store Connect 项目和可用的签名权限。公开的源码、无签名归档和模拟器截图不能安装到 iPhone。
 
-[商店描述、审核备注与合规清单](distribution/app-store.md) · [真机验收方法](distribution/device-tests.md) · [下载验收表](distribution/Zen-Device-Checks.xlsx) · [隐私政策](PRIVACY.md) · [支持](SUPPORT.md)
+[商店描述、审核备注与合规清单](distribution/app-store.md) · [两种尺寸的截图](distribution/screenshots/README.md) · [真机验收方法](distribution/device-tests.md) · [下载验收表](distribution/Zen-Device-Checks.xlsx) · [隐私政策](PRIVACY.md) · [支持](SUPPORT.md)
 
 ## 能力与限制
 
@@ -25,7 +25,9 @@
 
 ## 验证范围
 
-[主机回归与计时复现](validation/host/README.md) 用 Linux Swift 和独立进程检查会话、时钟、文件锁及扩展代码。授权、设置、监控登记和回调均为可控测试替身。iOS 27 原生验证另由 [Apple 平台工作流](https://github.com/JoJoJoinme/ZenPoC/actions/workflows/ios-acceptance.yml) 执行。模拟器的时间窗口计算只验证 DeviceActivitySchedule.nextInterval，不代表系统一定登记或按时唤醒扩展。
+[查看 12 月 13 日的修复与验证记录](validation/RESULTS.md) · [手机下载验收报告](distribution/Zen-Verification.pdf)
+
+[主机回归与计时复现](validation/host/README.md) 用 Linux Swift 和独立进程检查会话、时钟、文件锁及扩展代码。授权、设置、监控登记和回调均为可控测试替身。[Xcode 27.1 检查](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49051259710)已通过两个版本的归档和 iOS 27.2 模拟器的 [12 个主备窗口检查](validation/apple/results/next-interval-ios-27.2.json)。模拟器的时间窗口计算只验证 DeviceActivitySchedule.nextInterval，不代表系统一定登记或按时唤醒扩展。
 
 [早期模拟器授权记录](validation/apple/results/consent/README.md) 停在系统要求设备认证的界面。新版本启动会话还必须由用户在系统选择器选择具体 App。真正的屏蔽、电话与信息可用性、离线重启和自动解除需要签名构建及 iPhone 实测。
 

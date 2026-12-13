@@ -1,0 +1,147 @@
+{
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+  "framework": "DeviceActivity",
+  "api": "DeviceActivitySchedule.nextInterval",
+  "registration": "notRequested",
+  "trials": [
+    {
+      "durationSeconds": 300,
+      "clickUTCSeconds": 1797125816.1601238,
+      "windows": [
+        {
+          "returnedEndUTCSeconds": 1797126117,
+          "endUTCSeconds": 1797126117,
+          "matches": true,
+          "kind": "primary",
+          "returnedStartUTCSeconds": 1797125157,
+          "startUTCSeconds": 1797125157
+        },
+        {
+          "returnedEndUTCSeconds": 1797127137,
+          "startUTCSeconds": 1797126177,
+          "matches": true,
+          "kind": "recovery",
+          "endUTCSeconds": 1797127137,
+          "returnedStartUTCSeconds": 1797126177
+        }
+      ],
+      "deadlineUTCSeconds": 1797126117
+    },
+    {
+      "durationSeconds": 960,
+      "clickUTCSeconds": 1797125816.192564,
+      "windows": [
+        {
+          "matches": true,
+          "kind": "primary",
+          "returnedEndUTCSeconds": 1797126777,
+          "startUTCSeconds": 1797125816.192564,
+          "returnedStartUTCSeconds": 1797125816,
+          "endUTCSeconds": 1797126777
+        },
+        {
+          "matches": true,
+          "kind": "recovery",
+          "returnedEndUTCSeconds": 1797127797,
+          "startUTCSeconds": 1797126837,
+          "returnedStartUTCSeconds": 1797126837,
+          "endUTCSeconds": 1797127797
+        }
+      ],
+      "deadlineUTCSeconds": 1797126777
+    },
+    {
+      "deadlineUTCSeconds": 1797127617,
+      "windows": [
+        {
+          "returnedEndUTCSeconds": 1797127617,
+          "endUTCSeconds": 1797127617,
+          "kind": "primary",
+          "returnedStartUTCSeconds": 1797125816,
+          "matches": true,
+          "startUTCSeconds": 1797125816.216542
+        },
+        {
+          "returnedEndUTCSeconds": 1797128637,
+          "endUTCSeconds": 1797128637,
+          "kind": "recovery",
+          "returnedStartUTCSeconds": 1797127677,
+          "matches": true,
+          "startUTCSeconds": 1797127677
+        }
+      ],
+      "clickUTCSeconds": 1797125816.216542,
+      "durationSeconds": 1800
+    },
+    {
+      "deadlineUTCSeconds": 1797129417,
+      "windows": [
+        {
+          "kind": "primary",
+          "returnedStartUTCSeconds": 1797125816,
+          "returnedEndUTCSeconds": 1797129417,
+          "matches": true,
+          "startUTCSeconds": 1797125816.237265,
+          "endUTCSeconds": 1797129417
+        },
+        {
+          "kind": "recovery",
+          "returnedStartUTCSeconds": 1797129477,
+          "returnedEndUTCSeconds": 1797130437,
+          "matches": true,
+          "startUTCSeconds": 1797129477,
+          "endUTCSeconds": 1797130437
+        }
+      ],
+      "clickUTCSeconds": 1797125816.237265,
+      "durationSeconds": 3600
+    },
+    {
+      "deadlineUTCSeconds": 1797131217,
+      "windows": [
+        {
+          "kind": "primary",
+          "endUTCSeconds": 1797131217,
+          "returnedStartUTCSeconds": 1797125816,
+          "returnedEndUTCSeconds": 1797131217,
+          "matches": true,
+          "startUTCSeconds": 1797125816.271058
+        },
+        {
+          "kind": "recovery",
+          "endUTCSeconds": 1797132237,
+          "returnedStartUTCSeconds": 1797131277,
+          "returnedEndUTCSeconds": 1797132237,
+          "matches": true,
+          "startUTCSeconds": 1797131277
+        }
+      ],
+      "clickUTCSeconds": 1797125816.271058,
+      "durationSeconds": 5400
+    },
+    {
+      "deadlineUTCSeconds": 1797133017,
+      "windows": [
+        {
+          "returnedStartUTCSeconds": 1797125816,
+          "matches": true,
+          "kind": "primary",
+          "startUTCSeconds": 1797125816.289662,
+          "endUTCSeconds": 1797133017,
+          "returnedEndUTCSeconds": 1797133017
+        },
+        {
+          "returnedStartUTCSeconds": 1797133077,
+          "matches": true,
+          "kind": "recovery",
+          "startUTCSeconds": 1797133077,
+          "endUTCSeconds": 1797134037,
+          "returnedEndUTCSeconds": 1797134037
+        }
+      ],
+      "clickUTCSeconds": 1797125816.289662,
+      "durationSeconds": 7200
+    }
+  ],
+  "status": "matched"
+}
