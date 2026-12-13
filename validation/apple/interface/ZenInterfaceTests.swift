@@ -231,7 +231,7 @@ final class ZenPermissionTests: XCTestCase {
         let granted = app.staticTexts["已允许访问屏幕使用时间"].firstMatch
         let chooser = app.buttons["选择允许的 App"].firstMatch
         for (index, action) in ["Continue", "Allow with Passcode"].enumerated() {
-            let deadline = Date().addingTimeInterval(105)
+            let deadline = Date().addingTimeInterval(index == 0 ? 235 : 65)
             var tapped = false
             repeat {
                 if granted.exists && chooser.exists && chooser.isEnabled { break }

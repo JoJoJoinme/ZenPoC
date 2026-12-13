@@ -30,6 +30,7 @@ on:
           - interface-pending
           - shared-storage
           - timer-unapproved
+          - timer-unapproved-ios-27-0
           - flow-internal
           - flow-release
           - process-primary
@@ -102,6 +103,8 @@ jobs:
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#flow-}" --lab
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
+          elif [[ "$MODE" == timer-unapproved-ios-27-0 ]]; then
+            ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/storage/timers.py "$results"
           elif [[ "$MODE" == timer-unapproved ]]; then
             python3 -u -B validation/apple/storage/timers.py "$results"
           elif [[ "$MODE" == shared-storage ]]; then
