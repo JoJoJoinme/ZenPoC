@@ -17,6 +17,7 @@ on:
           - store-screenshots
           - interface-internal
           - interface-release
+          - shared-storage
           - authorization
           - authorization-consent
           - authorization-passcode
@@ -59,7 +60,9 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
+          if [[ "$MODE" == shared-storage ]]; then
+            python3 -u -B validation/apple/storage/verify.py "$results"
+          elif [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#interface-}"
           elif [[ "$MODE" == release-simulator || "$MODE" == store-screenshots ]]; then
             python3 -B -m unittest discover -s distribution -v
