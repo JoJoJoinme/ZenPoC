@@ -22,13 +22,27 @@ final class FlowTests: XCTestCase {
         return app
     }
 
+    @MainActor private func visible(_ item: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard item.exists else { return false }
+        // A SwiftUI Form can briefly expose a matching element with a
+        // zero-size frame at infinity. Asking XCTest for a hit point then
+        // raises a test failure, even if the next snapshot is already valid.
+        let rect = item.frame
+        guard !rect.isEmpty, rect.minX.isFinite, rect.minY.isFinite,
+              app.frame.contains(CGPoint(x: rect.midX, y: rect.midY)) else { return false }
+        return item.isHittable
+    }
+
     @MainActor private func see(_ element: XCUIElement, in app: XCUIApplication, scroll: Bool = true) {
-        if element.waitForExistence(timeout: 4) && element.isHittable { return }
-        for _ in 0..<5 where scroll {
-            app.swipeUp()
-            if element.exists && element.isHittable { return }
+        _ = element.waitForExistence(timeout: 4)
+        for attempt in 0..<6 {
+            for _ in 0..<3 {
+                if visible(element, in: app) { return }
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            if scroll && attempt < 5 { app.swipeUp() }
         }
-        XCTAssertTrue(element.waitForExistence(timeout: 10) && element.isHittable, app.debugDescription)
+        XCTFail("Element has no usable frame after settling. " + app.debugDescription)
     }
 
     @MainActor private func stage(_ label: String, in app: XCUIApplication) {
@@ -54,7 +68,7 @@ final class FlowTests: XCTestCase {
 
     @MainActor private func choose(_ item: String, in app: XCUIApplication, change: Bool = false) {
         let picker = app.buttons[change ? "修改选择" : "选择允许的 App"].firstMatch
-        if !picker.isHittable { app.swipeDown() }
+        if !visible(picker, in: app) { app.swipeDown() }
         see(picker, in: app)
         XCTAssertTrue(picker.isEnabled)
         picker.tap()
