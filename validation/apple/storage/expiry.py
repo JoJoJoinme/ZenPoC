@@ -85,7 +85,7 @@ def perform(out, scratch, route):
         seed = launch("seed")
         assert seed["tokens"] == 0 and seed["after"] == REQUEST
         assert 300 <= seed["deadline"] - seed["start"] < 301
-        ctl("terminate", device, bundle)
+        ctl("terminate", device, bundle, timeout=135)
         log("terminated", pid=seed["pid"])
         ctl("shutdown", device, timeout=105)
         log("stopped")
@@ -94,7 +94,7 @@ def perform(out, scratch, route):
         inspect = launch("inspect")
         assert inspect["id"] == seed["id"] and inspect["finished"] < seed["deadline"]
         assert inspect["before"] == inspect["after"] == REQUEST
-        ctl("terminate", device, bundle)
+        ctl("terminate", device, bundle, timeout=135)
         target = seed["deadline"] + OFFSETS[route]
         log("waiting", target=target)
         while time.time() < target:
