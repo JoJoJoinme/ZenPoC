@@ -130,35 +130,55 @@ def main():
         subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=280)
         if args.lab:
             ctl("install", device, str(lab_app), timeout=300)
+        receipt = None
+        if args.diagnostic:
+            from storage.verify import ctl
+            # Resolve the container while the simulator is known to be booted.
+            ctl("install", device, str(app), timeout=205)
+            container = Path(ctl("get_app_container", device, bundle, "data", timeout=185))
+            receipt = container / "Documents/zen-authorization-error.json"
+            if receipt.exists():
+                raise RuntimeError("Use a clean simulator without a previous error observation")
         xcresult = root / "UI.xcresult"
         status("testing")
         command = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",
                    "-destination-timeout", "100", "-resultBundlePath", str(xcresult),
                    "-parallel-testing-enabled", "NO", f"-only-testing:ZenConsentUITests/{test_class}",
                    "test-without-building"]
-        testing = subprocess.run(command, timeout=740)
-        status("collecting", exitCode=testing.returncode)
-        if xcresult.is_dir():
-            subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(xcresult),
-                            "--output-path", str(out / "interface-attachments")], timeout=45)
-            # Retain test screenshots and textual evidence only, no recordings.
-            for item in (out / "interface-attachments").rglob("*"):
-                if item.is_file() and item.suffix.lower() in (".mp4", ".mov", ".m4v"):
-                    item.unlink()
-            data = json.loads(subprocess.check_output(
-                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(xcresult)],
-                text=True, timeout=30))
-            (out / "interface-summary.json").write_text(json.dumps(data, indent=2) + "\n")
-            status("checked", passed=data.get("passedTests"), failed=data.get("failedTests"),
-                   total=data.get("totalTestCount"), skipped=data.get("skippedTests"))
-        if args.diagnostic:
-            from storage.verify import ctl
-            container = Path(ctl("get_app_container", device, bundle, "data", timeout=100))
-            receipt = container / "Documents/zen-authorization-error.json"
-            if receipt.is_file():
+        try:
+            testing = subprocess.run(command, timeout=740)
+        except subprocess.TimeoutExpired:
+            status("timedOut")
+            raise
+        finally:
+            if receipt and receipt.is_file():
                 record = json.loads(receipt.read_text())
                 (out / "authorization-error.json").write_text(json.dumps(record, indent=2) + "\n")
                 print("Observation of the thrown authorization error", record, flush=True)
+        status("collecting", exitCode=testing.returncode)
+        if xcresult.is_dir():
+            # The XCTest counts decide the result. Don't lose them to a slow
+            # optional attachment export, especially on a cold simulator.
+            data = json.loads(subprocess.check_output(
+                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(xcresult)],
+                text=True, timeout=105))
+            (out / "interface-summary.json").write_text(json.dumps(data, indent=2) + "\n")
+            status("checked", passed=data.get("passedTests"), failed=data.get("failedTests"),
+                   total=data.get("totalTestCount"), skipped=data.get("skippedTests"))
+            if requesting or testing.returncode:
+                attachments = out / "interface-attachments"
+                try:
+                    export = subprocess.run(
+                        ["xcrun", "xcresulttool", "export", "attachments", "--path", str(xcresult),
+                         "--output-path", str(attachments)], timeout=100)
+                    result["attachmentExport"] = export.returncode
+                except subprocess.TimeoutExpired:
+                    result["attachmentExport"] = "timedOut"
+                finally:
+                    for item in attachments.rglob("*"):
+                        if item.is_file() and item.suffix.lower() in (".mp4", ".mov", ".m4v"):
+                            item.unlink()
+                    status("checked")
         testing.check_returncode()
         if not (result.get("passed") == result["expectedTests"] == result.get("total") and
                 result.get("failed") == 0 and result.get("skipped") == 0):
