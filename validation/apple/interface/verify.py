@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parent))
 from check import CHANNELS, ROOT, check_bundle, sdk_details
 from ci_simulator import destination
 from live_probe.consent import driver
+from uuid import uuid4
 
 
 def copy_project(workspace, channel):
@@ -34,6 +35,7 @@ def main():
     prompt.add_argument("--pending", action="store_true", help="Test recovery when the simulator never surfaces a dialog")
     prompt.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
     prompt.add_argument("--approval", action="store_true", help="Observe a fresh simulator up to device authentication")
+    prompt.add_argument("--lab", action="store_true", help="Separately identified lab app with three replacement services")
     args = parser.parse_args()
     test_class = "ZenInterfaceTests"
     if args.denial:
@@ -42,11 +44,13 @@ def main():
         test_class = "ZenPermissionTests/testUnansweredRequest"
     if args.approval:
         test_class = "ZenPermissionTests/testRequestAndCheckApproval"
+    if args.lab:
+        test_class = "FlowTests/testSessionFlow"
     requesting = args.denial or args.pending or args.approval
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     result = {"channel": args.channel, "requestScreenTime": requesting, "test": test_class,
-              "expectedTests": 1 if requesting else 3,
+              "expectedTests": 1 if requesting or args.lab else 3,
               "sdk": sdk_details("iphonesimulator", 27)}
     _, config = CHANNELS[args.channel]
 
@@ -58,6 +62,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix="zen-interface-") as scratch:
         root = Path(scratch)
         project, scheme, digest = copy_project(root, args.channel)
+        if args.lab:
+            from process.verify import compile_lab
+            folder = root / "Lab"
+            folder.mkdir()
+            group = "group.dev.zenpoc.lab.x" + uuid4().hex[:12]
+            status("buildingLab", scope="Simulated permission, picker, monitoring and settings. No device restrictions.",
+                   actualScreenTime=False, entrySHA256=digest)
+            lab_bundle, lab_app = compile_lab(folder, result["sdk"]["sdkPath"], group, channel=args.channel)["UI"]
+            runner = (HERE.parent / "process" / "FlowTests.swift").read_text()
+            if runner.count("__LAB_BUNDLE__") != 1:
+                raise ValueError("Missing lab bundle placeholder")
+            (project.parent / "ZenConsentUITests.swift").write_text(runner.replace("__LAB_BUNDLE__", lab_bundle))
         derived = root / "DerivedData"
         status("building", entrySHA256=digest)
         subprocess.run(["xcodebuild", "-project", str(project), "-scheme", scheme,
@@ -72,8 +88,16 @@ def main():
         plans = list(products.glob("*.xctestrun"))
         if len(plans) != 1:
             raise ValueError("Expected one compiled test plan")
-        status("booting", runtime=runtime, bundle=bundle)
+        if args.lab:
+            from storage.verify import ctl
+            from ci_simulator import MODEL
+            device = ctl("create", "ZenFlowLab-" + group[-6:], MODEL, runtime)
+            status("booting", runtime=runtime, bundle=lab_bundle, runnerHost=bundle)
+        else:
+            status("booting", runtime=runtime, bundle=bundle)
         subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=280)
+        if args.lab:
+            ctl("install", device, str(lab_app), timeout=300)
         xcresult = root / "UI.xcresult"
         status("testing")
         command = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",

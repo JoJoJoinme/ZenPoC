@@ -24,27 +24,40 @@ def checked(*cmd):
     subprocess.run(cmd, check=True, timeout=120)
 
 
-def compile_lab(work, sdk, group):
+def compile_lab(work, sdk, group, channel=None):
+    if channel not in (None, "release", "internal") or not group.startswith("group.dev.zenpoc.lab.x"):
+        raise ValueError("Invalid simulator lab configuration")
     base = ["xcrun", "--sdk", "iphonesimulator", "swiftc", "-target", "arm64-apple-ios16.0-simulator",
             "-swift-version", "5", "-sdk", sdk, "-I", str(work), "-parse-as-library"]
     objects = []
     for source, module in {"AuditIO": "AuditIO", **MODULES}.items():
+        source_path = FAKES / (source + ".swift")
+        if channel and module == "LabPermission":
+            source_path = HERE / "PickerFixture.swift"
         obj = work / (module + ".o")
         checked(*base, "-module-name", module, "-emit-module", "-emit-module-path",
-                str(work / (module + ".swiftmodule")), "-emit-object", str(FAKES / (source + ".swift")), "-o", str(obj))
+                str(work / (module + ".swiftmodule")), "-emit-object", str(source_path), "-o", str(obj))
         objects.append(str(obj))
     substitutions = [flag for name, module in MODULES.items() for flag in ("-module-alias", f"{name}={module}")]
     apps = {}
     entitlements = work / "Lab.entitlements"
     entitlements.write_bytes(plistlib.dumps({"com.apple.security.application-groups": [group]}))
-    for role, entry in (("Writer", "App/SessionModel.swift"), ("Reader", "Monitor/ZenMonitor.swift")):
+    targets = [("Writer", "App/SessionModel.swift"), ("Reader", "Monitor/ZenMonitor.swift")]
+    if channel:
+        targets = [("UI", "App/SessionModel.swift")]
+    for role, entry in targets:
         binary = "ZenLab" + role
         bundle = group.removeprefix("group.") + "." + role.lower()
         path = work / (binary + ".app")
         path.mkdir()
         options = ["-D", "ZEN_MONITOR"] if role == "Reader" else []
+        additional = [HERE / "Replay.swift"]
+        if channel:
+            additional = [ROOT / "App/SimulatorChecks.swift", ROOT / "App/ZenApp.swift"]
+            if channel == "internal":
+                options = ["-D", "ZEN_ACCEPTANCE"]
         checked(*base, *substitutions, "-D", "ZEN_LAB", *options, "-module-name", binary,
-                *map(str, sorted((ROOT / "Shared").glob("*.swift"))), str(ROOT / entry), str(HERE / "Replay.swift"),
+                *map(str, sorted((ROOT / "Shared").glob("*.swift"))), str(ROOT / entry), *map(str, additional),
                 *objects, "-o", str(path / binary))
         links = subprocess.check_output(["xcrun", "otool", "-L", str(path / binary)], text=True, timeout=40)
         if any(name + ".framework/" in links for name in MODULES):
