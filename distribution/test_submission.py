@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class SubmissionChecks(unittest.TestCase):
     def test_private_controls_not_in_distribution_project(self):
         project = (ROOT / "ZenPoC.xcodeproj/project.pbxproj").read_text()
-        for extra in ("validation/host", "AuditIO", "ProbeApp.swift", "ZenConsentUITests"):
+        for extra in ("validation/host", "validation/apple", "AuditIO", "ProbeApp.swift", "ZenConsentUITests",
+                      "ZEN_LAB", "Replay.swift", "LabPermission", "StorageProbe.swift", "CalendarProbe.swift",
+                      "TimerProbe.swift", "TimerMonitor.swift", "FlowTests.swift", "PickerFixture.swift"):
             self.assertNotIn(extra, project)
         for scheme, config in package.CHANNELS.values():
             source = ROOT / "ZenPoC.xcodeproj/xcshareddata/xcschemes" / f"{scheme}.xcscheme"

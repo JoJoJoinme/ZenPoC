@@ -1,14 +1,14 @@
 # Zen 专注 1.0 截图
 
-**以下是加入严格保护前的历史界面。** 设置页和使用说明已经更新，旧的 02、03 号图不适合当前版本送审。首页需与当前候选版逐项核对。请用实际候选版截取首页、严格保护设置、授权后选择界面和正在专注的画面。确保没有私人信息、通知和测试日志。
-
-以下是 Xcode 27.1 在 iOS 27.2 模拟器运行 Release 后的真实截屏。设备没有个人授权，截图显示首次设置状态。界面没有植入虚构的允许名单或锁定记录。源文件完全不透明，转存为 8 位 RGB PNG 时逐像素比对，未改变宽高或可见像素。
+两套均为 Xcode 27.1 启动 Release 后的模拟器截图。设置页展示默认开启的严格保护、影响范围与授权入口。系统尚未授权，画面里没有虚构的名单、锁定记录或计时结果。
 
 | 首页 | 设置专注 | 使用说明 |
 | --- | --- | --- |
 | ![iPhone 16 Pro Max 首页](iPhone-16-Pro-Max/01-Focus.png) | ![iPhone 16 Pro Max 设置专注](iPhone-16-Pro-Max/02-Setup.png) | ![iPhone 16 Pro Max 使用说明](iPhone-16-Pro-Max/03-Instructions.png) |
 
-- [iPhone 16 Pro Max · 1320 × 2868](iPhone-16-Pro-Max/) 保留作大屏尺寸参考。来源为 [构建 c3f6f21](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49050355093)。
-- [iPhone 16 Pro · 1206 × 2622](iPhone-16-Pro/) 是默认目标机型的参考截屏。来源为 [构建 96e02ef](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49049246922)。
+- [iPhone 16 Pro Max · 1320 × 2868](iPhone-16-Pro-Max/)　[iOS 27.2 运行记录](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063240212)
+- [iPhone 16 Pro · 1206 × 2622](iPhone-16-Pro/)　[iOS 27.0 运行记录](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063233241)
 
-两次运行均已保存实际画面，后续独立的窗口检查超时。将这项检查移入模拟器 App 后，[最后一轮](https://github.com/JoJoJoinme/ZenPoC/actions/runs/49051259710)成功启动并核对了全部 12 个时间窗口。提交前请核对界面与候选版一致，另补本人在真机授权后专注中的画面，展示实际用途并避开任何私人信息。[Apple 截图规范](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+两台模拟器各核对了 12 个即时监控窗口。截图时使用了模拟器的标准状态栏。源文件为完全不透明的 8 位 RGBA PNG，打包成 RGB PNG 后重新解码，六张图的全部 RGBA 像素均与各自原图一致。[尺寸和文件校验值](checksums.tsv)
+
+**提交前还差授权后的画面。** 用签名的正式候选版核对界面，补拍允许项选择和专注中的实际画面。避开第三方个人信息和私人通知。切勿用 5 分钟内部验收界面宣传正式版。[Apple 截图规范](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
