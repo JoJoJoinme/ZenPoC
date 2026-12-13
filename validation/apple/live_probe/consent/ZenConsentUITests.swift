@@ -77,10 +77,10 @@ final class ScreenTimeConsentTests: XCTestCase {
     }
 
     @MainActor
-    private func exerciseConsent(deviceAuthentication: Bool) {
+    private func exerciseConsent(deviceAuthentication: Bool, minimal: Bool = false) {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["--consent-start-if-authorized"]
+        app.launchArguments = [minimal ? "--authorization-only" : "--consent-start-if-authorized"]
         app.launch()
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         guard tapPrompt(app: app, system: system, deviceAuthentication: false) else { return }
@@ -94,6 +94,9 @@ final class ScreenTimeConsentTests: XCTestCase {
         Thread.sleep(forTimeInterval: 6)
         evidence("last-observation", app: app, system: system)
     }
+
+    @MainActor
+    func testMinimalRequest() { exerciseConsent(deviceAuthentication: true, minimal: true) }
 
     @MainActor
     func testVisibleConsent() { exerciseConsent(deviceAuthentication: false) }

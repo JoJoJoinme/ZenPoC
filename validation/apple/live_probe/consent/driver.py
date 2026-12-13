@@ -62,8 +62,10 @@ def prepare(project, *, interface=None):
     return SCHEME
 
 
-def start(derived, device, out, request_passcode=False):
+def start(derived, device, out, request_passcode=False, minimal=False):
     method = "testRequestDeviceAuthentication" if request_passcode else "testVisibleConsent"
+    if minimal:
+        method = "testMinimalRequest"
     products = Path(derived) / "Build/Products"
     plans = sorted(products.glob("*.xctestrun"))
     if len(plans) != 1:

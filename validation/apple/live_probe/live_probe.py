@@ -130,14 +130,14 @@ def launch_and_sample(evidence, device, bundle, documents, filename, stages, arg
     return last, pid
 
 
-def sample_consent(evidence, driver, derived, device, bundle, request_passcode):
+def sample_consent(evidence, driver, derived, device, bundle, request_passcode, minimal=False):
     """XCTest owns the single launch. Observe the app's real API results independently."""
     auth_file = "zen-authorization.json"
     session_file = "zen-session.json"
     result = {}
     documents = None
     locate_error = None
-    runner = driver.start(derived, device, evidence.out, request_passcode=request_passcode)
+    runner = driver.start(derived, device, evidence.out, request_passcode=request_passcode, minimal=minimal)
     evidence.note("screenTimeConsentTestStarted")
     finished_at = None
     approved_at = None
@@ -215,7 +215,7 @@ def terminate_host(evidence, device, bundle, pid):
     raise RuntimeError(f"Could not verify termination of the host: {stopped.stderr.strip()}")
 
 
-def perform(evidence, reboot, screen_time_continue=False, request_passcode=False):
+def perform(evidence, reboot, screen_time_continue=False, request_passcode=False, minimal=False):
     out = evidence.out
     note = evidence.note
     remaining = evidence.remaining
@@ -280,9 +280,9 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
 
         session = None
         if screen_time_continue:
-            if request_passcode:
+            if request_passcode and not minimal:
                 inspect_device_owner(evidence, tmp, device)
-            record, session, documents = sample_consent(evidence, driver, derived, device, bundle, request_passcode)
+            record, session, documents = sample_consent(evidence, driver, derived, device, bundle, request_passcode, minimal)
             pid = record.get("pid") if record else None
         else:
             note("installingAuthorizationProbe")
@@ -302,6 +302,8 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
             return
 
         note("authorizationApproved")
+        if minimal:
+            return
         if not screen_time_continue:
             screenshot("authorization-result")
         if screen_time_continue and (not session or session["stage"] != "sessionStarted"):
@@ -370,11 +372,13 @@ def main():
                         help="Use the simulator UI test to tap Continue once on the Zen Screen Time prompt")
     parser.add_argument("--request-passcode", action="store_true",
                         help="Also tap Allow with Passcode on the identified Screen Time page of the disposable simulator")
+    parser.add_argument("--minimal", action="store_true", help="Isolate Screen Time from the picker and LocalAuthentication")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = Evidence(args.output)
     try:
-        perform(evidence, args.reboot, args.screen_time_continue or args.request_passcode, args.request_passcode)
+        perform(evidence, args.reboot, args.screen_time_continue or args.request_passcode or args.minimal,
+                args.request_passcode or args.minimal, args.minimal)
     except Exception as error:
         evidence.note("error", during=evidence.report["phase"], error=str(error))
         raise

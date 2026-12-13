@@ -18,6 +18,7 @@ private struct ProbeView: View {
     @State private var picker = false
     @State private var selection = FamilyActivitySelection()
     @State private var displayed = "Waiting for foreground"
+    private let minimal = CommandLine.arguments.contains("--authorization-only")
     private let readOnly = CommandLine.arguments.contains("--read-only")
     private let startRequested = CommandLine.arguments.contains("--start")
     private let startUponApproval = CommandLine.arguments.contains("--consent-start-if-authorized")
@@ -28,8 +29,16 @@ private struct ProbeView: View {
     }
 
     var body: some View {
-        VStack { Text("Zen simulator probe").font(.headline); Text(displayed) }
-            .familyActivityPicker(isPresented: $picker, selection: $selection)
+        Group {
+            if minimal {
+                // Control experiment without a picker or a capability check
+                // before the Screen Time request. No session is started.
+                Text(displayed)
+            } else {
+                VStack { Text("Zen simulator probe").font(.headline); Text(displayed) }
+                    .familyActivityPicker(isPresented: $picker, selection: $selection)
+            }
+        }
             .task { @MainActor in
                 guard !started else { return }
                 started = true
@@ -44,7 +53,7 @@ private struct ProbeView: View {
                             try await startSession()
                         } else {
                             let approved = try await authorize()
-                            if approved && startUponApproval { try await startSession() }
+                            if approved && startUponApproval && !minimal { try await startSession() }
                         }
                     }
                 } catch {
@@ -107,7 +116,7 @@ private struct ProbeView: View {
         let center = AuthorizationCenter.shared
         let before = String(describing: center.authorizationStatus)
         let start = ProcessInfo.processInfo.systemUptime
-        let deviceAuth = deviceCapability()
+        let deviceAuth = minimal ? ["checked": false] as [String: Any] : deviceCapability()
         try write("requesting", ["before": before, "deviceOwnerAuthentication": deviceAuth])
         do {
             try await center.requestAuthorization(for: .individual)
