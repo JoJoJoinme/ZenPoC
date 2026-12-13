@@ -1,0 +1,86 @@
+#if targetEnvironment(simulator)
+import XCTest
+
+// Inspect the test icon's context menu. Never tap Delete, Offload, Remove
+// from Home Screen, or any confirmation that removes an app or user data.
+final class RemovalTests: XCTestCase {
+    @MainActor private func capture(_ name: String, board: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        let tree = XCTAttachment(string: board.debugDescription)
+        for (kind, a) in [("screen", shot), ("tree", tree)] {
+            a.name = name + "-" + kind
+            a.lifetime = .keepAlways
+            add(a)
+        }
+    }
+
+    @MainActor private func observe(_ tag: String) {
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.6)
+        let icon = board.icons["Zen 专注"].firstMatch
+        for _ in 0..<3 {
+            if icon.waitForExistence(timeout: 2) && icon.isHittable { break }
+            board.swipeLeft()
+            Thread.sleep(forTimeInterval: 0.9)
+        }
+        capture(tag + "-home", board: board)
+        guard icon.exists && icon.isHittable && icon.label == "Zen 专注" else {
+            XCTFail("Missing hittable Zen test icon")
+            return
+        }
+        icon.press(forDuration: 0.86)
+        Thread.sleep(forTimeInterval: 1.7)
+        capture(tag + "-menu", board: board)
+        let buttons = board.buttons.allElementsBoundByIndex.filter { $0.isHittable }
+        let labels = buttons.map(\.label)
+        print("ZEN_MENU " + tag + " context " + labels.joined(separator: "|"))
+        let removal = buttons.filter { $0.label == "Remove App" || $0.label == "移除 App" }
+        if removal.count == 1 {
+            // This only opens the standard choice sheet. Cancel is the only
+            // action allowed there. No deletion confirmation is ever tapped.
+            removal[0].tap()
+            Thread.sleep(forTimeInterval: 1.4)
+            capture(tag + "-choices", board: board)
+            let options = board.buttons.allElementsBoundByIndex.filter { $0.isHittable }
+            print("ZEN_MENU " + tag + " choices " + options.map(\.label).joined(separator: "|"))
+            let cancel = options.filter { $0.label == "Cancel" || $0.label == "取消" }
+            if cancel.count == 1 { cancel[0].tap() }
+        }
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    @MainActor private func launch(_ step: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["ZEN_MENU_STEP"] = step
+        app.launch()
+        let status = app.staticTexts["probeStatus"].firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 45))
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Recorded '"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
+        print("ZEN_RECORD " + status.label)
+        XCTAssertTrue(status.label.hasPrefix("Recorded " + step + " "))
+        app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
+    }
+
+    @MainActor func testBeforeReboot() {
+        continueAfterFailure = false
+        launch("baseline")
+        observe("baseline")
+        launch("request")
+        observe("terminated")
+    }
+
+    @MainActor func testAfterReboot() {
+        continueAfterFailure = false
+        observe("afterBoot")
+        launch("reopen")
+        launch("clear")
+        observe("cleared")
+    }
+}
+#else
+#error("Disposable simulator only")
+#endif

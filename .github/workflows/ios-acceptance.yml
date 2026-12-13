@@ -29,6 +29,8 @@ on:
           - permission-diagnostic-ios-27-0
           - interface-pending
           - shared-storage
+          - settings-menu
+          - settings-menu-ios-27-0
           - settings-readback
           - settings-readback-ios-27-0
           - timer-unapproved
@@ -105,6 +107,11 @@ jobs:
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#flow-}" --lab
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
+          elif [[ "$MODE" == settings-menu || "$MODE" == settings-menu-ios-27-0 ]]; then
+            if [[ "$MODE" == settings-menu-ios-27-0 ]]; then
+              export ZEN_SIM_RUNTIME=27.0
+            fi
+            python3 -u -B validation/apple/storage/removal.py "$results"
           elif [[ "$MODE" == settings-readback || "$MODE" == settings-readback-ios-27-0 ]]; then
             if [[ "$MODE" == settings-readback-ios-27-0 ]]; then
               export ZEN_SIM_RUNTIME=27.0
