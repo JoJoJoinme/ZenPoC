@@ -29,6 +29,7 @@ on:
           - permission-diagnostic-ios-27-0
           - interface-pending
           - shared-storage
+          - settings-visibility
           - settings-discard
           - settings-discard-ios-27-0
           - settings-menu
@@ -109,6 +110,8 @@ jobs:
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#flow-}" --lab
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
+          elif [[ "$MODE" == settings-visibility ]]; then
+            python3 -u -B validation/apple/storage/removal.py "$results" --preferences
           elif [[ "$MODE" == settings-discard || "$MODE" == settings-discard-ios-27-0 ]]; then
             if [[ "$MODE" == settings-discard-ios-27-0 ]]; then
               export ZEN_SIM_RUNTIME=27.0

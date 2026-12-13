@@ -14,12 +14,15 @@ from interface.verify import copy_project
 HERE = Path(__file__).resolve().parent
 
 
-def perform(out, root):
+def perform(out, root, preferences=False):
     trial = uuid4().hex[:10]
     out.mkdir(parents=True, exist_ok=True)
     report = {"trial": trial, "hardware": False, "authorizationRequested": False,
               "scope": "SpringBoard menu observation only. No session or delete confirmation.",
               "sdk": sdk_details("iphonesimulator", 27), "events": []}
+
+    if preferences:
+        report["scope"] = "General settings visibility only on an unapproved empty simulator"
 
     def note(stage, **data):
         row = {"stage": stage, "time": time.time(), **data}
@@ -80,6 +83,10 @@ def perform(out, root):
     try:
         note("boot", model=MODEL, runtime=runtime)
         ctl("bootstatus", device, "-b", timeout=240)
+        if preferences:
+            exercise("testSettingsAvailability", ["baseline", "request", "clear"])
+            note("settingsExamined")
+            return
         exercise("testBeforeReboot", ["baseline", "request"])
         ctl("shutdown", device, timeout=135)
         note("stopped")
@@ -98,5 +105,7 @@ if __name__ == "__main__":
         raise SystemExit("Enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--preferences", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zen-menu-") as folder:
-        perform(parser.parse_args().out, Path(folder))
+        perform(args.out, Path(folder), args.preferences)

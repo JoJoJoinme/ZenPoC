@@ -65,6 +65,59 @@ final class RemovalTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
     }
 
+    // Look only. Navigate to General and Date & Time if present. Never change
+    // Settings, sign into an account, or manipulate a device's clock.
+    @MainActor private func inspectSettings(_ stage: String) {
+        let prefs = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        prefs.launch()
+        defer { prefs.terminate() }
+        let general = prefs.staticTexts["General"].firstMatch
+        for _ in 0..<3 {
+            if general.waitForExistence(timeout: 4) && general.isHittable { break }
+            prefs.swipeUp()
+        }
+        capture(stage + "-settings", board: prefs)
+        print("ZEN_SETTINGS " + stage + " root screenTime=\(prefs.staticTexts["Screen Time"].firstMatch.exists) battery=\(prefs.staticTexts["Battery"].firstMatch.exists)")
+        guard general.exists && general.isHittable && general.label == "General" else {
+            print("ZEN_SETTINGS " + stage + " generalUnavailable")
+            return
+        }
+        general.tap()
+        let about = prefs.staticTexts["About"].firstMatch
+        guard about.waitForExistence(timeout: 18) else {
+            capture(stage + "-unexpected", board: prefs)
+            print("ZEN_SETTINGS " + stage + " noAbout")
+            return
+        }
+        let clock = prefs.staticTexts["Date & Time"].firstMatch
+        let disk = prefs.staticTexts["iPhone Storage"].firstMatch
+        for pass in 0...2 {
+            capture(stage + "-general-" + String(pass), board: prefs)
+            print("ZEN_SETTINGS " + stage + " general pass=\(pass) dateAndTime=\(clock.exists) storage=\(disk.exists)")
+            if clock.exists && clock.isHittable && clock.label == "Date & Time" {
+                clock.tap()
+                Thread.sleep(forTimeInterval: 2)
+                capture(stage + "-clock", board: prefs)
+                let toggle = prefs.switches["Set Automatically"].firstMatch
+                print("ZEN_SETTINGS " + stage + " automatic found=\(toggle.exists)")
+                if toggle.exists {
+                    print("ZEN_SETTINGS " + stage + " automatic enabled=\(toggle.isEnabled) state=\(String(describing: toggle.value))")
+                }
+                return
+            }
+            if pass != 2 { prefs.swipeUp() }
+        }
+    }
+
+    @MainActor func testSettingsAvailability() {
+        continueAfterFailure = false
+        launch("baseline")
+        inspectSettings("baseline")
+        launch("request")
+        inspectSettings("requested")
+        launch("clear")
+    }
+
     @MainActor func testBeforeReboot() {
         continueAfterFailure = false
         launch("baseline")
