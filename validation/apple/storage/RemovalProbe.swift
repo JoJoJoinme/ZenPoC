@@ -35,7 +35,24 @@ private struct Panel: View {
         let dir = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
                                               appropriateFor: nil, create: true)
         let file = dir.appendingPathComponent("menu-" + trial + "-" + action + ".json")
-        let store = ManagedSettingsStore(named: .init("lab.removal." + trial))
+        let mode = Bundle.main.object(forInfoDictionaryKey: "ZenMeasurementMode") as? String
+        var groupMarker = false
+        if let mode {
+            let expected = "dev.zenpoc.discard.x" + trial
+            guard ["direct", "model"].contains(mode), Bundle.main.bundleIdentifier == expected,
+                  let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group." + expected)
+            else { throw ZenError("Temporary test group unavailable") }
+            let mark = folder.appendingPathComponent("zen-temporary-test.txt")
+            groupMarker = FileManager.default.fileExists(atPath: mark.path)
+            if action == "request" {
+                guard !groupMarker else { throw ZenError("Not a fresh install") }
+                try trial.write(to: mark, atomically: true, encoding: .utf8)
+                guard (try String(contentsOf: mark, encoding: .utf8)) == trial else { throw ZenError("Missing marker") }
+            }
+        }
+        let storeName = mode == "model" ? "zen.sessions" : "lab.removal." + trial
+        let store = ManagedSettingsStore(named: .init(storeName))
+        var checks: [String: Any] = [:]
         let previous = dir.appendingPathComponent("menu-" + trial + "-request.json")
         func sample() -> String {
             let bits = [store.application.denyAppRemoval, store.dateAndTime.requireAutomaticDateAndTime]
@@ -48,6 +65,19 @@ private struct Panel: View {
             guard !marker && before == "--" else { throw ZenError("Unexpected initial store.") }
             store.application.denyAppRemoval = true
             store.dateAndTime.requireAutomaticDateAndTime = true
+        case "clear" where mode == "model":
+            // No direct cleanup here. Let the app's regular foreground read
+            // detect a stale request in the absence of a live session.
+            let initial = try ZenEngine.snapshot()
+            guard initial.sessions.isEmpty && initial.pending.isEmpty && initial.interrupted == nil
+            else { throw ZenError("Unexpected ledger on the new installation") }
+            checks["empty"] = true
+            checks["before"] = initial.phase.rawValue
+            let model = SessionModel()
+            await model.read(foregroundEntry: true, revoked: false)
+            checks["after"] = model.snapshot?.phase.rawValue ?? "noSnapshot"
+            checks["ready"] = model.snapshot?.isReady == true && model.readError == nil
+            if #available(iOS 26.5, *) { checks["activeAfter"] = store.isActive }
         case "clear":
             store.clearAllSettings()
         default:
@@ -57,6 +87,7 @@ private struct Panel: View {
         let after = sample()
         let observation: [String: Any] = [
             "action": action, "trial": trial, "before": before, "after": after, "marker": marker,
+            "model": checks, "groupMarkerAtLaunch": groupMarker,
             "authorization": String(describing: AuthorizationCenter.shared.authorizationStatus),
             "time": Date().timeIntervalSince1970, "pid": ProcessInfo.processInfo.processIdentifier,
             "os": ProcessInfo.processInfo.operatingSystemVersionString

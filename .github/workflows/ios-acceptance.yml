@@ -30,6 +30,8 @@ on:
           - interface-pending
           - shared-storage
           - settings-visibility
+          - settings-reinstall
+          - settings-reinstall-ios-27-0
           - settings-discard
           - settings-discard-ios-27-0
           - settings-menu
@@ -112,6 +114,11 @@ jobs:
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
           elif [[ "$MODE" == settings-visibility ]]; then
             python3 -u -B validation/apple/storage/removal.py "$results" --preferences
+          elif [[ "$MODE" == settings-reinstall || "$MODE" == settings-reinstall-ios-27-0 ]]; then
+            if [[ "$MODE" == settings-reinstall-ios-27-0 ]]; then
+              export ZEN_SIM_RUNTIME=27.0
+            fi
+            python3 -u -B validation/apple/storage/discard.py "$results" --recover
           elif [[ "$MODE" == settings-discard || "$MODE" == settings-discard-ios-27-0 ]]; then
             if [[ "$MODE" == settings-discard-ios-27-0 ]]; then
               export ZEN_SIM_RUNTIME=27.0

@@ -17,7 +17,7 @@ from interface.verify import copy_project
 HERE = Path(__file__).resolve().parent
 
 
-def perform(out, root):
+def perform(out, root, recover=False):
     trial = uuid4().hex[:10]
     label = "Zen" + trial[:7]
     bundle = "dev.zenpoc.discard.x" + trial
@@ -26,6 +26,8 @@ def perform(out, root):
     result = {"trial": trial, "label": label, "bundle": bundle, "authorizationRequested": False,
               "scope": "Unapproved empty disposable simulator fixture, not an actual Zen session",
               "appleDevice": False, "sdk": sdk_details("iphonesimulator", 27), "events": []}
+
+    result["cleanup"] = "model" if recover else "direct"
 
     def note(stage, **row):
         item = {"stage": stage, "time": time.time(), **row}
@@ -38,25 +40,12 @@ def perform(out, root):
     info = project.parent / "Config/ZenApp-Info.plist"
     fields = plistlib.loads(info.read_bytes())
     fields["CFBundleDisplayName"] = label
+    fields["ZenMeasurementMode"] = result["cleanup"]
     info.write_bytes(plistlib.dumps(fields))
     source = (HERE / "RemovalProbe.swift").read_text()
-    anchor = "        let before = sample()"
-    if source.count("__TRIAL__") != 1 or source.count(anchor) != 1:
-        raise ValueError("Unexpected probe template")
-    source = source.replace("__TRIAL__", trial).replace(anchor, '''
-        guard Bundle.main.bundleIdentifier == "dev.zenpoc.discard.x" + trial,
-              let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.dev.zenpoc.discard.x" + trial)
-              else { throw ZenError("Temporary test group unavailable") }
-        let mark = folder.appendingPathComponent("zen-temporary-test.txt")
-        let found = FileManager.default.fileExists(atPath: mark.path)
-        if action == "request" {
-            guard !found else { throw ZenError("Not a fresh install") }
-            try trial.write(to: mark, atomically: true, encoding: .utf8)
-            guard (try String(contentsOf: mark, encoding: .utf8)) == trial else { throw ZenError("Marker missing") }
-        }
-''' + anchor)
-    source = source.replace('"marker": marker,', '"marker": marker, "groupMarkerAtLaunch": found,')
-    (project.parent / "App/ZenApp.swift").write_text(source)
+    if source.count("__TRIAL__") != 1:
+        raise ValueError("Unexpected simulator control source")
+    (project.parent / "App/ZenApp.swift").write_text(source.replace("__TRIAL__", trial))
     template = (HERE / "DiscardTests.swift").read_text()
     (project.parent / "ZenConsentUITests.swift").write_text(template.replace("__TRIAL__", trial))
     derived = root / "DerivedData"
@@ -75,7 +64,7 @@ def perform(out, root):
     assert len(device) == 36
 
     def installed():
-        inventory = ctl("listapps", device, timeout=140)
+        inventory = ctl("listapps", device, timeout=215)
         parsed = plistlib.loads(subprocess.check_output(
             ["plutil", "-convert", "xml1", "-o", "-", "--", "-"], input=inventory.encode(), timeout=20))
         assert isinstance(parsed, dict) and parsed
@@ -89,16 +78,15 @@ def perform(out, root):
     try:
         note("created", model=MODEL, runtime=runtime)
         ctl("bootstatus", device, "-b", timeout=260)
-        assert not installed()
-        old = install()
-        note("installed")
+        # XCTest installs the uniquely named test host as part of its run.
+        # Probe the inventory only after SpringBoard has fully initialized.
+        note("startingTest")
         xcresult = root / "delete.xcresult"
         test = subprocess.run(["xcodebuild", "-xctestrun", str(plan), "-destination", "id=" + device,
                                "-destination-timeout", "85", "-resultBundlePath", str(xcresult),
                                "-parallel-testing-enabled", "NO", "-only-testing:ZenConsentUITests/DiscardTests",
-                               "test-without-building"], timeout=515)
-        still_installed = installed()
-        note("afterTest", exit=test.returncode, installed=still_installed)
+                               "test-without-building"], timeout=660)
+        note("testCompleted", exit=test.returncode)
         if xcresult.is_dir():
             details = json.loads(subprocess.check_output(
                 ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(xcresult)],
@@ -114,10 +102,12 @@ def perform(out, root):
                         f.unlink()
         test.check_returncode()
         assert details["passedTests"] == details["totalTestCount"] == 1 and not details["skippedTests"]
+        still_installed = installed()
+        note("afterTest", exit=test.returncode, installed=still_installed)
         if still_installed:
             raise ValueError("Confirmed absence required before reinstall")
         fresh = install()
-        note("reinstalled", changedContainer=old != fresh)
+        note("reinstalled")
         env = dict(os.environ, SIMCTL_CHILD_ZEN_MENU_STEP="clear")
         launch = ctl("launch", device, bundle, timeout=180, env=env)
         pid = int(launch.split(":")[-1].strip())
@@ -128,8 +118,14 @@ def perform(out, root):
             time.sleep(0.25)
         record = json.loads(target.read_text())
         assert record["trial"] == trial and record["pid"] == pid and record["action"] == "clear"
-        assert record["after"] == "--" and record["authorization"] == "Not Determined"
         note("newLaunch", record=record)
+        assert record["after"] == "--" and record["authorization"] == "Not Determined"
+        if recover:
+            assert record["model"]["empty"] and record["model"]["ready"]
+            assert record["model"]["after"] == "IDLE"
+            if record["before"] != "--":
+                assert record["model"]["before"] == "RECOVERING"
+                assert not record["model"]["activeAfter"]
     finally:
         ctl("delete", device, timeout=120)
 
@@ -139,5 +135,7 @@ if __name__ == "__main__":
         raise SystemExit("Enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--recover", action="store_true", help="Use the original SessionModel foreground path")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zen-discard-") as folder:
-        perform(parser.parse_args().out, Path(folder))
+        perform(args.out, Path(folder), args.recover)
