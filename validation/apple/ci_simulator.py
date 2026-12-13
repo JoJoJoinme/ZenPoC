@@ -107,6 +107,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--channel", choices=CHANNELS, default="internal")
     parser.add_argument("--pro-max", action="store_true")
+    parser.add_argument("--lifecycle", action="store_true",
+                        help="Terminate the app, then restart the disposable simulator. No active session.")
     args = parser.parse_args()
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
@@ -154,6 +156,11 @@ def main():
         subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
     if report["status"] != "matched":
         raise RuntimeError("调度窗口验证失败，请查看 next-interval.json。")
+
+    if args.lifecycle or (os.environ.get("GITHUB_ACTIONS") == "true"
+                          and os.environ.get("GITHUB_REF_NAME") == "ci/zen-lifecycle-20261213"):
+        from lifecycle import verify_lifecycle
+        verify_lifecycle(device, bundle_id, pid, out, validate_windows)
 
 
 if __name__ == "__main__":
