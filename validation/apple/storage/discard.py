@@ -1,5 +1,5 @@
 """Try deleting the current test run's temporary empty app, then inspect a fresh install.
-No signatures, user accounts, phone, session, app tokens or real Zen bundle involved.
+No Apple distribution signatures, user accounts, phone, session, app tokens or real Zen bundle involved.
 """
 import argparse
 import json
@@ -17,7 +17,30 @@ from interface.verify import copy_project
 HERE = Path(__file__).resolve().parent
 
 
-def perform(out, root, recover=False):
+def build_sample(root, trial, sdk):
+    """Build a separate, disposable SwiftUI app with no App Group or Screen Time links."""
+    app = root / "Sample.app"
+    app.mkdir()
+    source = root / "Sample.swift"
+    source.write_text((HERE / "SampleApp.swift").read_text().replace("__TRIAL__", trial))
+    binary = app / "Sample"
+    subprocess.run(["xcrun", "--sdk", "iphonesimulator", "swiftc", "-target", "arm64-apple-ios16.0-simulator",
+                    "-swift-version", "5", "-sdk", sdk, "-parse-as-library", "-module-name", "Sample",
+                    str(source), "-o", str(binary)], check=True, timeout=130)
+    linked = subprocess.check_output(["xcrun", "otool", "-L", str(binary)], text=True, timeout=20)
+    assert not any(k in linked for k in ("FamilyControls.framework", "ManagedSettings.framework", "DeviceActivity.framework"))
+    info = {"CFBundleName": "Sample", "CFBundleDisplayName": "Try" + trial[:7],
+            "CFBundleExecutable": "Sample", "CFBundleIdentifier": "dev.zenpoc.sample.x" + trial,
+            "CFBundlePackageType": "APPL", "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0",
+            "MinimumOSVersion": "16.0", "CFBundleSupportedPlatforms": ["iPhoneSimulator"],
+            "LSRequiresIPhoneOS": True, "UIDeviceFamily": [1], "UILaunchScreen": {},
+            "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False}}
+    (app / "Info.plist").write_bytes(plistlib.dumps(info))
+    subprocess.run(["codesign", "--force", "--sign", "-", str(app)], check=True, timeout=40)
+    return app
+
+
+def perform(out, root, recover=False, category=False):
     trial = uuid4().hex[:10]
     label = "Zen" + trial[:7]
     bundle = "dev.zenpoc.discard.x" + trial
@@ -27,7 +50,10 @@ def perform(out, root, recover=False):
               "scope": "Unapproved empty disposable simulator fixture, not an actual Zen session",
               "appleDevice": False, "sdk": sdk_details("iphonesimulator", 27), "events": []}
 
-    result["cleanup"] = "model" if recover else "direct"
+    result["cleanup"] = "model" if recover or category else "direct"
+    if category:
+        result["category"] = "Requested all with no exception tokens"
+        result["sample"] = "dev.zenpoc.sample.x" + trial
 
     def note(stage, **row):
         item = {"stage": stage, "time": time.time(), **row}
@@ -40,13 +66,14 @@ def perform(out, root, recover=False):
     info = project.parent / "Config/ZenApp-Info.plist"
     fields = plistlib.loads(info.read_bytes())
     fields["CFBundleDisplayName"] = label
-    fields["ZenMeasurementMode"] = result["cleanup"]
+    fields["ZenMeasurementMode"] = "category" if category else result["cleanup"]
     info.write_bytes(plistlib.dumps(fields))
     source = (HERE / "RemovalProbe.swift").read_text()
     if source.count("__TRIAL__") != 1:
         raise ValueError("Unexpected simulator control source")
     (project.parent / "App/ZenApp.swift").write_text(source.replace("__TRIAL__", trial))
     template = (HERE / "DiscardTests.swift").read_text()
+    template = template.replace("__SAMPLE__", "enabled" if category else "disabled")
     (project.parent / "ZenConsentUITests.swift").write_text(template.replace("__TRIAL__", trial))
     derived = root / "DerivedData"
     note("buildingUniqueApp")
@@ -59,6 +86,8 @@ def perform(out, root, recover=False):
     assert check_bundle(app, False, expected_id=bundle, expected_group=group) == bundle
     assert plistlib.loads((app / "Info.plist").read_bytes())["CFBundleDisplayName"] == label
     plan, = list(products.glob("*.xctestrun"))
+    if category:
+        sample = build_sample(root, trial, result["sdk"]["sdkPath"])
     _, runtime = destination()
     device = ctl("create", "ZenMenu-" + trial, MODEL, runtime)
     assert len(device) == 36
@@ -78,6 +107,9 @@ def perform(out, root, recover=False):
     try:
         note("created", model=MODEL, runtime=runtime)
         ctl("bootstatus", device, "-b", timeout=260)
+        if category:
+            ctl("install", device, str(sample), timeout=310)
+            note("installedSample")
         # XCTest installs the uniquely named test host as part of its run.
         # Probe the inventory only after SpringBoard has fully initialized.
         note("startingTest")
@@ -120,7 +152,9 @@ def perform(out, root, recover=False):
         assert record["trial"] == trial and record["pid"] == pid and record["action"] == "clear"
         note("newLaunch", record=record)
         assert record["after"] == "--" and record["authorization"] == "Not Determined"
-        if recover:
+        if category:
+            assert record["categoryAfter"] == "unset"
+        if recover or category:
             assert record["model"]["empty"] and record["model"]["ready"]
             assert record["model"]["after"] == "IDLE"
             if record["before"] != "--":
@@ -136,6 +170,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--recover", action="store_true", help="Use the original SessionModel foreground path")
+    parser.add_argument("--category", action="store_true", help="Compare a separate temporary app before/after a category request")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zen-discard-") as folder:
-        perform(args.out, Path(folder), args.recover)
+        perform(args.out, Path(folder), args.recover, args.category)

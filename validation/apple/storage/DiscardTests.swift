@@ -16,6 +16,47 @@ final class DiscardTests: XCTestCase {
         }
     }
 
+    // Use the home screen and a real state-changing button, not simctl launch.
+    // Never tap an unknown app, shield, authentication prompt or system dialog.
+    @MainActor private func trySample(_ stage: String) {
+        let label = "Try" + String(trial.prefix(7))
+        let target = XCUIApplication(bundleIdentifier: "dev.zenpoc.sample.x" + trial)
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.25)
+        let icon = board.icons[label].firstMatch
+        for _ in 0..<4 {
+            if icon.waitForExistence(timeout: 2) && icon.isHittable { break }
+            board.swipeLeft()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        guard icon.exists && icon.isHittable && icon.label == label else {
+            capture(stage + "-missing", board)
+            XCTFail("Missing this run's second test icon")
+            return
+        }
+        icon.tap()
+        Thread.sleep(forTimeInterval: 2)
+        var usable = false
+        if target.wait(for: .runningForeground, timeout: 12) {
+            let title = target.staticTexts["Sample " + trial].firstMatch
+            let button = target.buttons["changeSample"].firstMatch
+            if title.waitForExistence(timeout: 8), button.exists, button.isHittable,
+               button.label == "Check access" {
+                button.tap()
+                let response = XCTNSPredicateExpectation(
+                    predicate: NSPredicate(format: "label == 'Confirmed'"), object: button)
+                usable = XCTWaiter.wait(for: [response], timeout: 8) == .completed
+            }
+        }
+        print("ZEN_SAMPLE " + stage + " changed=" + String(usable))
+        capture(stage, usable ? target : board)
+        if stage == "before" { XCTAssertTrue(usable, "A usable baseline is required") }
+        if target.state != .notRunning { target.terminate() }
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+
     @MainActor func testDiscardUniqueFixture() {
         continueAfterFailure = false
         guard trial.count == 10, trial.allSatisfy({ $0.isHexDigit }),
@@ -23,6 +64,8 @@ final class DiscardTests: XCTestCase {
             XCTFail("Expected the new simulator created for this trial")
             return
         }
+        let checkCategory = "__SAMPLE__" == "enabled"
+        if checkCategory { trySample("before") }
         let label = "Zen" + String(trial.prefix(7))
         let app = XCUIApplication(bundleIdentifier: "dev.zenpoc.discard.x" + trial)
         app.launchEnvironment["ZEN_MENU_STEP"] = "request"
@@ -32,12 +75,15 @@ final class DiscardTests: XCTestCase {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH 'Recorded '"), object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 40), .completed)
         print("ZEN_DISCARD observed " + status.label)
-        guard status.label == "Recorded request -- 11 new" else {
+        let expected = "Recorded request -- 11 new"
+        let matched = checkCategory ? status.label.hasPrefix(expected + " category=") : status.label == expected
+        guard matched else {
             XCTFail("This control needs both requested values and a new fixture")
             return
         }
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 15))
+        if checkCategory { trySample("whileRequested") }
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 1.5)
@@ -96,6 +142,7 @@ final class DiscardTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 40), .completed)
         capture("after", board)
         print("ZEN_DISCARD disappeared " + label)
+        if checkCategory { trySample("afterDeletion") }
     }
 }
 #else

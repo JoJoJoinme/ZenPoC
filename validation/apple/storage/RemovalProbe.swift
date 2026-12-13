@@ -1,5 +1,6 @@
 // Only built in a separately created disposable simulator. No sessions,
-// tokens, shield or authorization requests. No device credentials.
+// tokens or authorization requests. Only the explicit category probe requests
+// an empty-exception category shield. No device credentials.
 #if targetEnvironment(simulator)
 import FamilyControls
 import Foundation
@@ -39,7 +40,7 @@ private struct Panel: View {
         var groupMarker = false
         if let mode {
             let expected = "dev.zenpoc.discard.x" + trial
-            guard ["direct", "model"].contains(mode), Bundle.main.bundleIdentifier == expected,
+            guard ["direct", "model", "category"].contains(mode), Bundle.main.bundleIdentifier == expected,
                   let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group." + expected)
             else { throw ZenError("Temporary test group unavailable") }
             let mark = folder.appendingPathComponent("zen-temporary-test.txt")
@@ -50,7 +51,8 @@ private struct Panel: View {
                 guard (try String(contentsOf: mark, encoding: .utf8)) == trial else { throw ZenError("Missing marker") }
             }
         }
-        let storeName = mode == "model" ? "zen.sessions" : "lab.removal." + trial
+        let hasShield = mode == "category"
+        let storeName = (mode == "model" || hasShield) ? "zen.sessions" : "lab.removal." + trial
         let store = ManagedSettingsStore(named: .init(storeName))
         var checks: [String: Any] = [:]
         let previous = dir.appendingPathComponent("menu-" + trial + "-request.json")
@@ -58,14 +60,27 @@ private struct Panel: View {
             let bits = [store.application.denyAppRemoval, store.dateAndTime.requireAutomaticDateAndTime]
             return bits.map { $0 == nil ? "-" : $0 == true ? "1" : "0" }.joined()
         }
+        func category() -> String {
+            switch store.shield.applicationCategories {
+            case nil: return "unset"
+            case .all(let allowed)?: return allowed.isEmpty ? "all" : "unexpectedExceptions"
+            default: return "other"
+            }
+        }
         let before = sample()
+        let priorCategory = category()
         let marker = FileManager.default.fileExists(atPath: previous.path)
         switch action {
         case "request":
             guard !marker && before == "--" else { throw ZenError("Unexpected initial store.") }
+            guard priorCategory == "unset" else { throw ZenError("Preexisting shield") }
             store.application.denyAppRemoval = true
             store.dateAndTime.requireAutomaticDateAndTime = true
-        case "clear" where mode == "model":
+            if hasShield {
+                // No picker tokens. This group and bundle exist only in this simulator.
+                store.shield.applicationCategories = .all(except: [])
+            }
+        case "clear" where mode == "model" || hasShield:
             // No direct cleanup here. Let the app's regular foreground read
             // detect a stale request in the absence of a live session.
             let initial = try ZenEngine.snapshot()
@@ -85,7 +100,9 @@ private struct Panel: View {
         }
         try await Task.sleep(nanoseconds: 2_000_000_000)
         let after = sample()
+        let afterCategory = category()
         let observation: [String: Any] = [
+            "categoryBefore": priorCategory, "categoryAfter": afterCategory,
             "action": action, "trial": trial, "before": before, "after": after, "marker": marker,
             "model": checks, "groupMarkerAtLaunch": groupMarker,
             "authorization": String(describing: AuthorizationCenter.shared.authorizationStatus),
@@ -94,6 +111,7 @@ private struct Panel: View {
         ]
         try JSONSerialization.data(withJSONObject: observation, options: [.sortedKeys]).write(to: file, options: .atomic)
         result = "Recorded " + action + " " + before + " " + after + (marker ? " retained" : " new")
+        if hasShield { result += " category=" + afterCategory }
     }
 }
 #else
