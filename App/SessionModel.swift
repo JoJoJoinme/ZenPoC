@@ -30,19 +30,23 @@ private final class WriteWindow {
 }
 
 // Disk work and interaction with the extensions must not block the main actor.
+// The SDK does not declare ApplicationToken Sendable. Separate UI tokens
+// from the worker using the same Codable representation as persistence.
+// The client retains no snapshots, transferring each result exactly once.
 private actor SessionClient {
-    func read() throws -> ZenSnapshot { try ZenEngine.snapshot() }
+    func read() throws -> sending ZenSnapshot { try ZenEngine.snapshot() }
 
-    func start(seconds: Int, exceptions: Set<ApplicationToken>, strict: Bool, resuming: UUID?) async throws -> ZenSnapshot {
-        try await ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions,
-                                  strict: strict, resuming: resuming)
+    func start(seconds: Int, encodedSelection: Data, strict: Bool, resuming: UUID?) async throws -> sending ZenSnapshot {
+        let exceptions = try JSONDecoder().decode(Set<ApplicationToken>.self, from: encodedSelection)
+        return try await ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions,
+                                         strict: strict, resuming: resuming)
     }
 
-    func recover(source: String, revoked: Bool) async throws -> ZenSnapshot {
+    func recover(source: String, revoked: Bool) async throws -> sending ZenSnapshot {
         try await ZenEngine.reconcile(source: source, revoked: revoked)
     }
 
-    func eraseHistory() throws -> ZenSnapshot { try ZenEngine.eraseHistory() }
+    func eraseHistory() throws -> sending ZenSnapshot { try ZenEngine.eraseHistory() }
 }
 
 @MainActor
@@ -131,11 +135,15 @@ final class SessionModel: ObservableObject {
             busy = false
         }
         do {
-            snapshot = try await client.start(seconds: seconds, exceptions: exceptions, strict: strict, resuming: resuming)
+            let selection = try JSONEncoder().encode(exceptions)
+            let committed = try await client.start(seconds: seconds, encodedSelection: selection,
+                                                   strict: strict, resuming: resuming)
+            snapshot = committed
             lastCheck = ZenPolicy.continuousTime()
             readError = nil
         } catch {
-            snapshot = try? await client.read()
+            let previous = try? await client.read()
+            snapshot = previous
             if snapshot == nil { readError = "暂时无法读取专注状态，请重试。" }
             throw error
         }
@@ -152,7 +160,8 @@ final class SessionModel: ObservableObject {
         }
         let revoked = revocationPending
         do {
-            snapshot = try await client.recover(source: source, revoked: revoked)
+            let recovered = try await client.recover(source: source, revoked: revoked)
+            snapshot = recovered
             if revoked { revocationPending = false }
             lastCheck = ZenPolicy.continuousTime()
             readError = nil
@@ -173,7 +182,8 @@ final class SessionModel: ObservableObject {
             window.finish()
             busy = false
         }
-        snapshot = try await client.eraseHistory()
+        let erased = try await client.eraseHistory()
+        snapshot = erased
     }
 }
 

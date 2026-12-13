@@ -150,7 +150,9 @@ private struct ProbeView: View {
         try write("startingSession", filename: "zen-session.json")
         var info: [String: Any] = [:]
         do {
-            let snapshot = try await ZenEngine.start(duration: 300, allowedApplications: selection.applicationTokens)
+            let payload = try JSONEncoder().encode(selection.applicationTokens)
+            let tokens = try JSONDecoder().decode(Set<ApplicationToken>.self, from: payload)
+            let snapshot = try await ZenEngine.start(duration: 300, allowedApplications: tokens)
             info["store"] = store()
             info["registered"] = DeviceActivityCenter().activities.map(\.rawValue)
             if let session = snapshot.sessions.last {

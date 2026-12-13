@@ -138,8 +138,8 @@ enum ZenEngine {
         return status == .denied ? .denied : .unknown
     }
 
-    static func start(duration: TimeInterval, allowedApplications: Set<ApplicationToken>,
-                      strict: Bool = false, resuming: UUID? = nil) async throws -> ZenSnapshot {
+    static func start(duration: TimeInterval, allowedApplications: sending Set<ApplicationToken>,
+                      strict: Bool = false, resuming: UUID? = nil) async throws -> sending ZenSnapshot {
         guard duration.isFinite, (30...7200).contains(duration) else {
             throw ZenError("请选择有效的专注时长。")
         }
@@ -246,7 +246,7 @@ enum ZenEngine {
 
     // Reconciliation is host-only. Monitor callbacks never call the service
     // that may itself be waiting for the callback to return.
-    static func reconcile(source: String, revoked: Bool = false) async throws -> ZenSnapshot {
+    static func reconcile(source: String, revoked: Bool = false) async throws -> sending ZenSnapshot {
         let access = await authorization
         let denied = revoked || access == .denied
         let initial = try? snapshot()
