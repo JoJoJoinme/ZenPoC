@@ -25,6 +25,7 @@ on:
           - interface-denial
           - interface-pending
           - shared-storage
+          - timer-unapproved
           - process-primary
           - process-warning
           - process-backup
@@ -93,6 +94,8 @@ jobs:
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/storage/dates.py "$results"
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
+          elif [[ "$MODE" == timer-unapproved ]]; then
+            python3 -u -B validation/apple/storage/timers.py "$results"
           elif [[ "$MODE" == shared-storage ]]; then
             python3 -u -B validation/apple/storage/verify.py "$results"
           elif [[ "$MODE" == interface-pending ]]; then

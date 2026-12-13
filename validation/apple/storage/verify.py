@@ -21,12 +21,14 @@ def ctl(*args, timeout=45, env=None):
     return subprocess.check_output(["xcrun", "simctl", *args], text=True, env=env, timeout=timeout).strip()
 
 
-def build(root, version, source="StorageProbe.swift"):
+def build(root, version, source="StorageProbe.swift", monitor=None):
     project = root / "Project"
     if not project.exists():
         for folder in ("App", "Config", "Shared", "Monitor", "Shield", "ShieldAction", "ZenPoC.xcodeproj"):
             shutil.copytree(ROOT / folder, project / folder)
         shutil.copyfile(HERE / source, project / "App/ZenApp.swift")
+        if monitor:
+            shutil.copyfile(HERE / monitor, project / "Monitor/ZenMonitor.swift")
     derived = root / "DerivedData"
     subprocess.run(["xcodebuild", "-project", str(project / "ZenPoC.xcodeproj"), "-scheme", "ZenAcceptance",
                     "-configuration", "Acceptance", "-sdk", "iphonesimulator", "-destination",
