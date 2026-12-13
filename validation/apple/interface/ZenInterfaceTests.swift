@@ -122,8 +122,8 @@ final class ZenInterfaceTests: XCTestCase {
     }
 }
 
-// Only an isolated simulator with a fresh install. Only the exact negative
-// action on Zen's Screen Time dialog is eligible for an automated tap.
+// Fresh CoreSimulator only. Verify the full app-specific text and actions
+// before each interaction. Never handle a password or tap a keypad.
 final class ZenPermissionTests: XCTestCase {
     @MainActor private func record(_ step: String, _ app: XCUIApplication, _ system: XCUIApplication) {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -142,19 +142,27 @@ final class ZenPermissionTests: XCTestCase {
             .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
     }
 
-    @MainActor private func denial(in owner: XCUIApplication) -> XCUIElement? {
+    @MainActor private func prompt(in owner: XCUIApplication, action: String) -> XCUIElement? {
+        guard ["Don't Allow", "Continue", "Allow with Passcode"].contains(action),
+              owner.state != .notRunning else { return nil }
         let scopes = owner.alerts.allElementsBoundByIndex + owner.sheets.allElementsBoundByIndex
             + owner.windows.allElementsBoundByIndex
         for scope in scopes {
             let buttons = scope.buttons.allElementsBoundByIndex
-            let negative = buttons.filter { normalized($0.label) == "Don't Allow" && $0.isHittable }
-            guard negative.count == 1, buttons.contains(where: { $0.label == "Continue" && $0.isHittable })
-            else { continue }
+            let expected = action == "Allow with Passcode" ? action : "Continue"
+            let eligible = buttons.filter { normalized($0.label) == action && $0.isHittable }
+            guard eligible.count == 1, buttons.contains(where: { normalized($0.label) == expected && $0.isHittable }),
+                  buttons.contains(where: { normalized($0.label) == "Don't Allow" && $0.isHittable }) else { continue }
             let words = ([scope.label] + scope.staticTexts.allElementsBoundByIndex.map(\.label))
                 .map(normalized).joined(separator: " ")
-            if words.contains("\"Zen 专注\" Would Like to Access Screen Time"),
-               words.contains("Providing \"Zen 专注\" access to Screen Time may allow it to see your activity data") {
-                return negative[0]
+            if expected == "Continue" {
+                if words.contains("\"Zen 专注\" Would Like to Access Screen Time"),
+                   words.contains("Providing \"Zen 专注\" access to Screen Time may allow it to see your activity data, restrict content, and limit the usage of apps and websites.") {
+                    return eligible[0]
+                }
+            } else if words.contains("Allow Access to Screen Time"),
+                      words.contains("Providing \"Zen 专注\" access to Screen Time allows it to see your activity data") {
+                return eligible[0]
             }
         }
         return nil
@@ -179,6 +187,12 @@ final class ZenPermissionTests: XCTestCase {
         XCTAssertFalse(waiting.isEnabled)
         let appeared = help.waitForExistence(timeout: 35)
         record("pending-request", app, system)
+        // Tapping or swiping under an alert invokes XCTest's default
+        // interruption handler, which can select Continue unexpectedly.
+        guard !system.alerts.firstMatch.exists && !app.alerts.firstMatch.exists else {
+            XCTFail("An alert has arrived. Stop the no-dialog test and use a separate consent experiment.")
+            return
+        }
         XCTAssertTrue(appeared && help.label.contains("重新打开 Zen"))
         XCTAssertTrue(waiting.exists && !waiting.isEnabled)
         let chooser = app.buttons["选择允许的 App"].firstMatch
@@ -200,6 +214,47 @@ final class ZenPermissionTests: XCTestCase {
         record("fresh-launch-permission-available", app, system)
     }
 
+    // This test observes how far the real permission flow gets. It deliberately
+    // fails unless the picker becomes usable, even if the second dialog appeared.
+    @MainActor func testRequestAndCheckApproval() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launch()
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 40))
+        app.buttons["setup"].tap()
+        let request = app.buttons["允许访问屏幕使用时间"].firstMatch
+        XCTAssertTrue(request.waitForExistence(timeout: 15) && request.isEnabled)
+        request.tap()
+        Thread.sleep(forTimeInterval: 14)
+        record("requested", app, system)
+        let granted = app.staticTexts["已允许访问屏幕使用时间"].firstMatch
+        let chooser = app.buttons["选择允许的 App"].firstMatch
+        for (index, action) in ["Continue", "Allow with Passcode"].enumerated() {
+            let deadline = Date().addingTimeInterval(105)
+            var tapped = false
+            repeat {
+                if granted.exists && chooser.exists && chooser.isEnabled { break }
+                if let button = prompt(in: system, action: action) ?? prompt(in: app, action: action) {
+                    record("identified-\(index)", app, system)
+                    XCTAssertTrue(button.exists && button.isHittable)
+                    button.tap()
+                    print("ZEN_VERIFIED_ACTION \(action)")
+                    tapped = true
+                    Thread.sleep(forTimeInterval: 4)
+                    record("response-\(index)", app, system)
+                    break
+                }
+                Thread.sleep(forTimeInterval: 1.5)
+            } while Date() < deadline
+            if !tapped { break }
+        }
+        _ = granted.waitForExistence(timeout: 20)
+        record("observation-ended", app, system)
+        XCTAssertTrue(granted.exists && chooser.exists && chooser.isEnabled,
+                      "No verified approval. Stop before any credential entry.")
+    }
+
     @MainActor func testScreenTimeDenial() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -211,10 +266,11 @@ final class ZenPermissionTests: XCTestCase {
         XCTAssertTrue(request.waitForExistence(timeout: 15))
         XCTAssertTrue(request.isEnabled)
         request.tap()
+        Thread.sleep(forTimeInterval: 14)
         record("request-sent", app, system)
         let deadline = Date().addingTimeInterval(105)
         repeat {
-            if let button = denial(in: system) ?? denial(in: app) {
+            if let button = prompt(in: system, action: "Don't Allow") ?? prompt(in: app, action: "Don't Allow") {
                 record("before-denial", app, system)
                 XCTAssertTrue(button.exists && button.isHittable)
                 button.tap()
@@ -226,8 +282,8 @@ final class ZenPermissionTests: XCTestCase {
                 let chooser = app.buttons["选择允许的 App"].firstMatch
                 let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "开始 ", "分钟专注")).firstMatch
                 XCTAssertTrue(chooser.exists && !chooser.isEnabled)
-                if !start.exists { app.swipeUp() }
-                XCTAssertTrue(start.exists && !start.isEnabled)
+                for _ in 0..<4 where !start.exists { app.swipeUp() }
+                XCTAssertTrue(start.waitForExistence(timeout: 4) && !start.isEnabled)
                 record("still-disabled", app, system)
                 return
             }

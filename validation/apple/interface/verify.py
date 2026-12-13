@@ -33,13 +33,16 @@ def main():
     prompt = parser.add_mutually_exclusive_group()
     prompt.add_argument("--pending", action="store_true", help="Test recovery when the simulator never surfaces a dialog")
     prompt.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
+    prompt.add_argument("--approval", action="store_true", help="Observe a fresh simulator up to device authentication")
     args = parser.parse_args()
     test_class = "ZenInterfaceTests"
     if args.denial:
         test_class = "ZenPermissionTests/testScreenTimeDenial"
     if args.pending:
         test_class = "ZenPermissionTests/testUnansweredRequest"
-    requesting = args.denial or args.pending
+    if args.approval:
+        test_class = "ZenPermissionTests/testRequestAndCheckApproval"
+    requesting = args.denial or args.pending or args.approval
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     result = {"channel": args.channel, "requestScreenTime": requesting, "test": test_class,

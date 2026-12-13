@@ -23,6 +23,7 @@ on:
           - interface-internal
           - interface-release
           - interface-denial
+          - interface-approval
           - interface-pending
           - shared-storage
           - timer-unapproved
@@ -100,6 +101,8 @@ jobs:
             python3 -u -B validation/apple/storage/verify.py "$results"
           elif [[ "$MODE" == interface-pending ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel release --pending
+          elif [[ "$MODE" == interface-approval ]]; then
+            python3 -u -B validation/apple/interface/verify.py "$results" --channel release --approval
           elif [[ "$MODE" == interface-denial ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel release --denial
           elif [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
