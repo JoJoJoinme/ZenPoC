@@ -704,5 +704,196 @@ class StrictTests(unittest.TestCase):
                     self.assertEqual(self.f.host("enter")["registered"], 0)
 
 
+class BoundaryTests(unittest.TestCase):
+    """Changing device authorization and failures in the shared ledger."""
+
+    def setUp(self):
+        self.f = Fixture(os.environ["ZEN_BUILD"])
+        self.addCleanup(self.f.close)
+        self.f.env["ZEN_REVIEW_STRICT"] = "1"
+        self.data = Path(self.f.tmp.name)
+
+    def assert_no_store(self, result):
+        self.assertEqual(result["shield"], "none", result)
+        self.assertFalse(result["automaticTime"] or result["denyRemoval"], result)
+
+    def test_deny_while_adding_rule_invalidates_all_selections(self):
+        # Before or after reconcile, before preparing, after registration,
+        # and immediately after writing the store. Each read is on MainActor.
+        for read in range(1, 6):
+            with self.subTest(read=read):
+                f = Fixture(os.environ["ZEN_BUILD"])
+                self.addCleanup(f.close)
+                f.env["ZEN_REVIEW_STRICT"] = "1"
+                deadline = f.arm_and_kill(960, "Maps", "Retired")["deadline"]
+                monitors = Path(f.tmp.name) / "monitors.json"
+                original = monitors.read_bytes()
+                f.env["ZEN_REVIEW_DENY_ON_READ"] = str(read)
+                denied = f.host("arm", 300, "Maps", "NewChoice")
+                self.assertIn("error", denied)
+                self.assertEqual(denied["phase"], "INTERRUPTED", denied)
+                self.assertEqual(denied["interruptedUntil"], deadline)
+                self.assertEqual(denied["interruptedTokens"], 0)
+                self.assertEqual(denied["registered"], 0)
+                self.assertEqual(denied["pending"], 0)
+                self.assert_no_store(denied)
+                text = (Path(f.tmp.name) / "sessions-v1.json").read_text()
+                for token in ("Maps", "Retired", "NewChoice"):
+                    self.assertNotIn(token, text)
+                # Deliver an old, already queued event despite deregistration.
+                monitors.write_bytes(original)
+                f.callback("primary-start")
+                self.assert_no_store(f.host("inspect"))
+
+    def test_denial_when_registration_itself_fails(self):
+        self.f.arm_and_kill(960, "Maps")
+        self.f.env["ZEN_REVIEW_DENY_ON_READ"] = "4"
+        failed = self.f.host("arm", 300, "Maps", failure="backup")
+        self.assertIn("error", failed)
+        self.assertEqual(failed["phase"], "INTERRUPTED")
+        self.assert_no_store(failed)
+        self.assertEqual(failed["registered"], 0)
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses file permissions")
+    def test_revocation_when_atomic_replacement_is_not_possible(self):
+        for writable in (True, False):
+            with self.subTest(previous_file_writable=writable):
+                f = Fixture(os.environ["ZEN_BUILD"])
+                self.addCleanup(f.close)
+                f.env.update(ZEN_REVIEW_STRICT="1", ZEN_REVIEW_GROUP="separate")
+                group = Path(f.tmp.name) / "group"
+                group.mkdir()
+                ledger = group / "sessions-v1.json"
+                marker = group / "zen.lock"
+                f.arm_and_kill(960, "Retired")
+                self.assertEqual(marker.stat().st_size, 0)
+                ledger.chmod(0o600 if writable else 0o400)
+                group.chmod(0o500)
+                try:
+                    denied = f.host("enter", auth="denied")
+                    self.assertIn("readError", denied)
+                    self.assert_no_store(denied)
+                    self.assertEqual(marker.stat().st_size, 1)
+                    if writable:
+                        self.assertEqual(ledger.stat().st_size, 0)
+                    else:
+                        self.assertIn("Retired", ledger.read_text())
+                    self.assertEqual(f.host("inspect")["readOnlyPhase"], "RECOVERING")
+                    self.assertIn("Failed to reconcile", f.callback("primary-start")["stderr"])
+                    self.assert_no_store(f.host("inspect"))
+                finally:
+                    group.chmod(0o700)
+                    ledger.chmod(0o600)
+                self.assertFalse(f.callback("primary-start")["stderr"])
+                after = f.host("inspect")
+                self.assert_no_store(after)
+                self.assertEqual(after["readOnlyPhase"], "FAILED_SAFE")
+                self.assertNotIn("Retired", ledger.read_text())
+                self.assertEqual(marker.stat().st_size, 0)
+                self.assertEqual(f.host("arm", 300, "NewChoice")["allow"], ["NewChoice"])
+
+    def test_restart_with_revocation_marker_before_any_store_change(self):
+        # Simulate process death between the marker and atomic replacement.
+        self.f.arm_and_kill(300, "Retired")
+        marker = self.data / "zen.lock"
+        marker.write_bytes(b"\x00")
+        previous = (self.data / "sessions-v1.json").read_bytes()
+        inspection = self.f.host("inspect")
+        self.assertEqual(inspection["readOnlyPhase"], "RECOVERING")
+        self.assertEqual((self.data / "sessions-v1.json").read_bytes(), previous)
+        self.assertTrue(inspection["denyRemoval"])
+        self.f.callback("backup-will-start")
+        self.assert_no_store(self.f.host("inspect"))
+        self.assertNotIn(b"Retired", (self.data / "sessions-v1.json").read_bytes())
+        self.assertEqual(marker.stat().st_size, 0)
+
+    def test_foreground_retires_stale_record_even_if_apple_access_stays_denied(self):
+        self.f.arm_and_kill(300, "Retired")
+        (self.data / "zen.lock").write_bytes(b"\x00")
+        for field in ("shield", "automatic", "remove"):
+            (self.data / (field + ".json")).unlink()
+        result = self.f.host("enter", auth="denied")
+        self.assert_no_store(result)
+        self.assertEqual(result["modelPhase"], "FAILED_SAFE")
+        self.assertNotIn("Retired", (self.data / "sessions-v1.json").read_text())
+
+    def test_missing_group_or_inaccessible_lock_does_not_pretend_to_start(self):
+        self.f.env["ZEN_REVIEW_GROUP"] = "absent"
+        result = self.f.host("arm", 300, "Maps")
+        self.assertIn("error", result)
+        self.assertIn("ledgerReadError", result)
+        self.assert_no_store(result)
+        self.f.env.pop("ZEN_REVIEW_GROUP")
+        (self.data / "zen.lock").mkdir()
+        unavailable = self.f.host("enter")
+        self.assertIn("readError", unavailable)
+        self.assertNotIn("modelPhase", unavailable)
+        self.assert_no_store(unavailable)
+
+    def test_missing_schedule_or_invalid_duration_does_not_start(self):
+        for seconds in (-1, 0, 29, 7201):
+            blocked = self.f.host("arm", seconds, "Maps")
+            self.assertIn("error", blocked)
+            self.assertTrue(blocked["ready"])
+            self.assert_no_store(blocked)
+        self.f.env["ZEN_REVIEW_NO_INTERVAL"] = "1"
+        blocked = self.f.host("arm", 300, "Maps")
+        self.assertIn("error", blocked)
+        self.assertEqual(blocked["registered"], 0)
+        self.assertEqual(blocked["storedCount"], 0)
+        self.assertEqual(blocked["pending"], 0)
+        self.assert_no_store(blocked)
+
+    def test_all_shield_routes_check_deadline(self):
+        for action in ("shield-button", "category", "web-domain"):
+            with self.subTest(action=action):
+                self.f.arm_and_kill(300, "Maps")
+                self.assertEqual(self.f.callback(action)["stdout"], "response=close")
+                self.assertTrue(self.f.host("inspect")["denyRemoval"])
+                self.f.host("clock", 301, 301, 300)
+                self.assertEqual(self.f.callback(action)["stdout"], "response=close")
+                self.assert_no_store(self.f.host("inspect"))
+
+    def test_rule_limit_and_legacy_terminal_callback(self):
+        for count in range(1, 9):
+            result = self.f.host("arm", 960, "Maps", str(count))
+            self.assertEqual(result["registered"], 2 * count)
+            self.assertFalse(result["ready"])
+        result = self.f.host("arm", 300, "Maps")
+        self.assertIn("error", result)
+        self.assertEqual(result["storedCount"], 8)
+        self.assertEqual(result["allow"], ["Maps"])
+        self.assertTrue(result["denyRemoval"])
+        ledger = self.data / "sessions-v1.json"
+        state = json.loads(ledger.read_text())
+        for entry in state["sessions"]:
+            entry.pop("recoverySchedule")
+        ledger.write_text(json.dumps(state))
+        self.f.callback("primary-end")
+        after = self.f.host("inspect")
+        self.assertEqual(after["storedCount"], 7)
+        self.assertTrue(after["denyRemoval"])
+        self.assertTrue(any("early terminal" in x for x in after["events"]))
+
+    def test_confirmed_interruption_during_pending_registration(self):
+        self.f.env["ZEN_REVIEW_PAUSE"] = "primary"
+        with self.f.alive("arm", 300, "Maps") as (running, text):
+            self.assertEqual(text.strip(), "REGISTERED")
+            # The second start must refuse a pending rule, not queue another.
+            self.f.env.pop("ZEN_REVIEW_PAUSE")
+            attempt = self.f.host("arm", 300, "Maps")
+            self.assertIn("error", attempt)
+            self.assertFalse(attempt["ready"])
+            self.assertEqual(attempt["pending"], 1)
+            self.assert_no_store(self.f.host("enter", auth="denied"))
+            output, errors = running.communicate(input="proceed\n", timeout=10)
+            self.assertEqual(running.returncode, 0, errors)
+            self.assertIn("error", json.loads(output))
+        after = self.f.host("inspect")
+        self.assert_no_store(after)
+        self.assertEqual(after["registered"], 0)
+        self.assertEqual(after["pending"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

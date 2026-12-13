@@ -106,7 +106,7 @@ enum ZenEngine {
 
     // Observation only. Never let the evidence screen silently repair a miss.
     static func snapshot() throws -> ZenSnapshot {
-        try SessionPersistence.withLock { observed(try SessionPersistence.load($0)) }
+        try SessionPersistence.withLock { observed(try SessionPersistence.load($0, observing: true)) }
     }
 
     private static func observed(_ stored: ZenSnapshot) -> ZenSnapshot {
@@ -141,7 +141,11 @@ enum ZenEngine {
         guard previous.phase != .recovering, previous.pending.isEmpty else {
             throw ZenError("正在核对上一次专注，请稍后再试。")
         }
-        guard await authorization.permitsZenSessions else {
+        let initialAccess = await authorization
+        guard initialAccess.permitsZenSessions else {
+            if initialAccess == .denied && !previous.sessions.isEmpty {
+                _ = try await reconcile(source: "app.revokedBeforeStart", revoked: true)
+            }
             throw ZenError("请先允许访问屏幕使用时间。")
         }
         let now = Date()
@@ -173,9 +177,12 @@ enum ZenEngine {
             state.prepare(session)
         }
 
+        var revokedDuringStart = false
         do {
             try await DeviceActivityScheduler.ensureRegistered(session, known: [])
-            guard await authorization.permitsZenSessions else {
+            let afterRegistration = await authorization
+            guard afterRegistration.permitsZenSessions else {
+                revokedDuringStart = afterRegistration == .denied
                 throw ZenError("权限已变化，请重新授权并选择 App。")
             }
             let result = try transaction(admitting: session.id) { state in
@@ -195,18 +202,24 @@ enum ZenEngine {
                 throw ZenError("未能确认屏蔽设置，本次专注没有开始。请检查权限后重试。")
             }
             if await authorization == .denied {
-                _ = try await reconcile(source: "app.revokedDuringStart", revoked: true)
+                revokedDuringStart = true
                 throw ZenError("屏幕使用时间权限已关闭，请重新授权并选择 App。")
             }
             return result
         } catch {
-            // Only withdraw this attempt. Never unschedule a still-committed
-            // rule if a lock timeout or I/O error obscured the final state.
-            let cleaned = try? transaction { state in
-                state.withdraw(session.id)
-                state.sessions.removeAll { $0.id == session.id }
-                state.updatePhase(empty: .failedSafe)
-                state.record("FAILED_SAFE \(session.id) admission cancelled")
+            // A confirmed revocation also invalidates older committed rules.
+            // Do not roll back just the pending rule and reinstall old tokens.
+            let latest = await authorization
+            let cleaned: ZenSnapshot?
+            if revokedDuringStart || latest == .denied {
+                cleaned = try? await reconcile(source: "app.revokedDuringStart", revoked: true)
+            } else {
+                cleaned = try? transaction(canImpose: latest.permitsZenSessions) { state in
+                    state.withdraw(session.id)
+                    state.sessions.removeAll { $0.id == session.id }
+                    state.updatePhase(empty: .failedSafe)
+                    state.record("FAILED_SAFE \(session.id) admission cancelled")
+                }
             }
             if let cleaned, cleaned.phase != .recovering {
                 DeviceActivityScheduler.remove(DeviceActivityScheduler.names(session.id))
@@ -306,10 +319,10 @@ enum ZenEngine {
     }
 
     static func eraseHistory() throws -> ZenSnapshot {
-        try SessionPersistence.withLock { url in
-            var state = try SessionPersistence.load(url)
+        try SessionPersistence.withLock { ledger in
+            var state = try SessionPersistence.load(ledger)
             state.events.removeAll()
-            try SessionPersistence.save(state, to: url)
+            try SessionPersistence.save(state, to: ledger)
             return observed(state)
         }
     }
@@ -407,17 +420,20 @@ enum ZenEngine {
         _ change: (inout ZenSnapshot) throws -> Void
     ) throws -> ZenSnapshot {
         do {
-            return try SessionPersistence.withLock(waitSeconds: waitSeconds) { url in
+            return try SessionPersistence.withLock(waitSeconds: waitSeconds) { ledger in
                 var state: ZenSnapshot
                 do {
-                    state = try SessionPersistence.load(url)
+                    state = try SessionPersistence.load(ledger)
                 } catch {
                     if SessionPersistence.awaitingUnlock(error) { throw error }
                     ManagedSettingsController.apply([], force: true)
                     if error is DecodingError {
-                        try? SessionPersistence.save(failedLedger("unreadable ledger"), to: url)
+                        try? SessionPersistence.save(failedLedger("unreadable ledger"), to: ledger)
                     }
                     throw error
+                }
+                if revoking && (!state.sessions.isEmpty || !state.pending.isEmpty) {
+                    ledger.invalidate()
                 }
                 let originalIDs = Set(state.sessions.map(\.id))
                 state.refreshClockAnchors(at: Date())
@@ -436,14 +452,14 @@ enum ZenEngine {
                     // a queued callback to replay voided selections. If the
                     // clear is interrupted, the next pass has an empty policy
                     // and can retry cleanup without reauthorizing.
-                    try saveOrRelease(state, to: url)
+                    try saveOrRelease(state, to: ledger)
                     ManagedSettingsController.apply([], force: removing)
                     return observed(state)
                 }
                 if admitting == nil && (removing || state.sessions.isEmpty) {
                     ManagedSettingsController.apply(state.sessions, force: removing)
                 }
-                try saveOrRelease(state, to: url)
+                try saveOrRelease(state, to: ledger)
                 if let id = admitting {
                     // A failed readback must never look like a successful start.
                     // Undo this admission while the original lock is still held.
@@ -457,7 +473,7 @@ enum ZenEngine {
                         // A delayed write can still be in flight even when a
                         // read currently looks identical to the previous rule.
                         ManagedSettingsController.apply(state.sessions, force: true)
-                        try saveOrRelease(state, to: url)
+                        try saveOrRelease(state, to: ledger)
                         if strict {
                             throw ZenError("未能确认屏蔽、防删除或自动时间设置，严格专注没有开始。请返回首页核对。")
                         }
@@ -474,12 +490,13 @@ enum ZenEngine {
         }
     }
 
-    private static func saveOrRelease(_ state: ZenSnapshot, to url: URL) throws {
+    private static func saveOrRelease(_ state: ZenSnapshot, to ledger: SessionPersistence.Ledger) throws {
         do {
-            try SessionPersistence.save(state, to: url)
+            try SessionPersistence.save(state, to: ledger)
         } catch {
+            ledger.discardAfterSaveFailure()
             ManagedSettingsController.apply([], force: true)
-            try? SessionPersistence.save(failedLedger("cannot persist ledger"), to: url)
+            try? SessionPersistence.save(failedLedger("cannot persist ledger"), to: ledger)
             throw error
         }
     }

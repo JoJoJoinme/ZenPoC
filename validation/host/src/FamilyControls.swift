@@ -16,6 +16,8 @@ public enum SimulatedError: Error { case unavailable }
     public var authorizationStatus: AuthorizationStatus {
         MainActor.preconditionIsolated()
         reads += 1
+        if let limit = ProcessInfo.processInfo.environment["ZEN_REVIEW_DENY_ON_READ"].flatMap(Int.init),
+           reads >= limit { scenarioStatus = .denied }
         return scenarioStatus
     }
     public func requestAuthorization(for member: Member) async throws {

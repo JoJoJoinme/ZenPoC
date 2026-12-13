@@ -19,6 +19,14 @@ struct Driver {
       ZenMonitor().intervalWillEndWarning(for: storedName!)
     case "backup-will-start", "primary-will-start":
       ZenMonitor().intervalWillStartWarning(for: storedName!)
+    case "category", "web-domain":
+      let action = ZenShieldAction()
+      let complete: (ShieldActionResponse) -> Void = { print("response=\($0)") }
+      if operation == "category" {
+        action.handle(action: .primaryButtonPressed, for: ActivityCategoryToken(), completionHandler: complete)
+      } else {
+        action.handle(action: .primaryButtonPressed, for: WebDomainToken(), completionHandler: complete)
+      }
     case "shield-button":
       let action = ZenShieldAction()
       action.handle(action: .primaryButtonPressed, for: "restricted") { value in
