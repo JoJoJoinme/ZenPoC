@@ -268,13 +268,16 @@ final class ZenPermissionTests: XCTestCase {
         request.tap()
         Thread.sleep(forTimeInterval: 14)
         record("request-sent", app, system)
-        let deadline = Date().addingTimeInterval(105)
+        // A real consent alert first surfaced after more than a minute
+        // in the independent approval case. Give a cold device more time.
+        let deadline = Date().addingTimeInterval(230)
         repeat {
             if let button = prompt(in: system, action: "Don't Allow") ?? prompt(in: app, action: "Don't Allow") {
                 record("before-denial", app, system)
                 XCTAssertTrue(button.exists && button.isHittable)
                 button.tap()
-                let returned = request.waitForExistence(timeout: 25)
+                print("ZEN_VERIFIED_ACTION Don't Allow")
+                let returned = request.waitForExistence(timeout: 55)
                 record("after-denial", app, system)
                 XCTAssertTrue(returned && request.isEnabled)
                 let reason = NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "权限已关闭", "未能确认权限")
