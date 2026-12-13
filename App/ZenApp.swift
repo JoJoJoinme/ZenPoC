@@ -48,6 +48,35 @@ private enum ZenColor {
     static let mist = Color(red: 0.82, green: 0.83, blue: 0.96)
 }
 
+// The system may leave a request pending without presenting a visible sheet.
+// Keep the user's way back, and never interpret a timeout as a grant or denial.
+private struct ScreenTimeRequest: View {
+    @ObservedObject var model: SessionModel
+    let title: String
+    @State private var delayed = false
+
+    var body: some View {
+        Button(model.requestingAccess ? "正在确认权限…" : title) {
+            Task { await model.requestAccess() }
+        }
+        .disabled(model.requestingAccess || model.busy)
+        .task(id: model.requestingAccess) {
+            delayed = false
+            guard model.requestingAccess else { return }
+            do {
+                try await Task.sleep(nanoseconds: 12_000_000_000)
+                guard !Task.isCancelled, model.requestingAccess else { return }
+                delayed = true
+            } catch { return }
+        }
+        if delayed && model.requestingAccess {
+            Text("还在等待 iOS 确认。若没出现系统提示，请检查 iPhone 是否设有解锁密码，并在「设置」中查看屏幕时间。仍无响应时，请关闭并重新打开 Zen 再试。")
+                .font(.callout)
+                .accessibilityIdentifier("permissionWaitHelp")
+        }
+    }
+}
+
 private struct ScreenTimePasscodeHelp: View {
     var body: some View {
         Text("在 iOS 27 的「设置 → 屏幕时间 → 密码与管理」中锁定屏幕时间设置。请自行保管密码，保留恢复方式。")
@@ -338,9 +367,7 @@ private struct SessionView: View {
     }
 
     private var accessButton: some View {
-        Button(model.requestingAccess ? "正在确认权限…" : "确认屏幕使用时间权限") {
-            Task { await model.requestAccess() }
-        }.disabled(model.requestingAccess || model.busy)
+        ScreenTimeRequest(model: model, title: "确认屏幕使用时间权限")
     }
 
     @ViewBuilder private func recovery(_ explanation: String) -> some View {
@@ -407,9 +434,7 @@ private struct RuleEditor: View {
                         Label("已允许访问屏幕使用时间", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
-                        Button(model.requestingAccess ? "正在确认权限…" : "允许访问屏幕使用时间") {
-                            Task { await model.requestAccess() }
-                        }.disabled(model.requestingAccess || model.busy)
+                        ScreenTimeRequest(model: model, title: "允许访问屏幕使用时间")
                         if authorization.authorizationStatus == .denied {
                             Text("权限已关闭。请在 iPhone「设置」的「屏幕使用时间」中重新允许 Zen，然后重新选择 App。")
                         }

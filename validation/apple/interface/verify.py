@@ -30,12 +30,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--channel", required=True, choices=CHANNELS)
-    parser.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
+    prompt = parser.add_mutually_exclusive_group()
+    prompt.add_argument("--pending", action="store_true", help="Test recovery when the simulator never surfaces a dialog")
+    prompt.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
     args = parser.parse_args()
-    test_class = "ZenPermissionTests" if args.denial else "ZenInterfaceTests"
+    test_class = "ZenInterfaceTests"
+    if args.denial:
+        test_class = "ZenPermissionTests/testScreenTimeDenial"
+    if args.pending:
+        test_class = "ZenPermissionTests/testUnansweredRequest"
+    requesting = args.denial or args.pending
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    result = {"channel": args.channel, "requestScreenTime": args.denial, "expectedTests": 1 if args.denial else 3,
+    result = {"channel": args.channel, "requestScreenTime": requesting, "test": test_class,
+              "expectedTests": 1 if requesting else 3,
               "sdk": sdk_details("iphonesimulator", 27)}
     _, config = CHANNELS[args.channel]
 

@@ -160,6 +160,46 @@ final class ZenPermissionTests: XCTestCase {
         return nil
     }
 
+    // A separate control for simulators where the request stays pending.
+    // This result cannot stand in for the refusal or approval test.
+    @MainActor func testUnansweredRequest() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launch()
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 40))
+        app.buttons["setup"].tap()
+        let request = app.buttons["允许访问屏幕使用时间"].firstMatch
+        let waiting = app.buttons["正在确认权限…"].firstMatch
+        let help = app.staticTexts["permissionWaitHelp"].firstMatch
+        XCTAssertTrue(request.waitForExistence(timeout: 15) && request.isEnabled)
+        XCTAssertFalse(help.exists)
+        request.tap()
+        XCTAssertTrue(waiting.waitForExistence(timeout: 8))
+        XCTAssertFalse(waiting.isEnabled)
+        let appeared = help.waitForExistence(timeout: 35)
+        record("pending-request", app, system)
+        XCTAssertTrue(appeared && help.label.contains("重新打开 Zen"))
+        XCTAssertTrue(waiting.exists && !waiting.isEnabled)
+        let chooser = app.buttons["选择允许的 App"].firstMatch
+        if !chooser.exists { app.swipeUp() }
+        XCTAssertTrue(chooser.exists && !chooser.isEnabled)
+        let start = app.buttons["开始 30 分钟专注"].firstMatch
+        if !start.exists { app.swipeUp() }
+        XCTAssertTrue(start.exists && !start.isEnabled)
+        app.buttons["返回"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 10))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 40))
+        app.buttons["setup"].tap()
+        XCTAssertTrue(request.waitForExistence(timeout: 20) && request.isEnabled)
+        XCTAssertFalse(waiting.exists)
+        XCTAssertFalse(help.exists)
+        XCTAssertTrue(chooser.exists && !chooser.isEnabled)
+        record("fresh-launch-permission-available", app, system)
+    }
+
     @MainActor func testScreenTimeDenial() {
         continueAfterFailure = false
         let app = XCUIApplication()

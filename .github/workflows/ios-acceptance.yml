@@ -23,6 +23,7 @@ on:
           - interface-internal
           - interface-release
           - interface-denial
+          - interface-pending
           - shared-storage
           - calendar-boundaries
           - calendar-ios-27-0
@@ -86,6 +87,8 @@ jobs:
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/storage/dates.py "$results"
           elif [[ "$MODE" == shared-storage ]]; then
             python3 -u -B validation/apple/storage/verify.py "$results"
+          elif [[ "$MODE" == interface-pending ]]; then
+            python3 -u -B validation/apple/interface/verify.py "$results" --channel release --pending
           elif [[ "$MODE" == interface-denial ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel release --denial
           elif [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
