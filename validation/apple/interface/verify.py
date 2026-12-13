@@ -1,0 +1,93 @@
+"""Run channel-specific UI tests on an empty iPhone simulator. No user credentials."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from check import CHANNELS, ROOT, check_bundle, sdk_details
+from ci_simulator import destination
+from live_probe.consent import driver
+
+
+def copy_project(workspace, channel):
+    project = workspace / "Project"
+    for name in ("App", "Config", "Shared", "Monitor", "Shield", "ShieldAction", "ZenPoC.xcodeproj"):
+        shutil.copytree(ROOT / name, project / name)
+    scheme = driver.prepare(project, interface=channel)
+    app = project / "App/ZenApp.swift"
+    if app.read_bytes() != (ROOT / "App/ZenApp.swift").read_bytes():
+        raise ValueError("Unexpected app entry point")
+    return project / "ZenPoC.xcodeproj", scheme, hashlib.sha256(app.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--channel", required=True, choices=CHANNELS)
+    args = parser.parse_args()
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"channel": args.channel, "requestScreenTime": False, "expectedTests": 3,
+              "sdk": sdk_details("iphonesimulator", 27)}
+    _, config = CHANNELS[args.channel]
+
+    def status(stage, **facts):
+        result.update(stage=stage, **facts)
+        print(stage, flush=True)
+        (out / "interface.json").write_text(json.dumps(result, indent=2) + "\n")
+
+    with tempfile.TemporaryDirectory(prefix="zen-interface-") as scratch:
+        root = Path(scratch)
+        project, scheme, digest = copy_project(root, args.channel)
+        derived = root / "DerivedData"
+        status("building", entrySHA256=digest)
+        subprocess.run(["xcodebuild", "-project", str(project), "-scheme", scheme,
+                        "-configuration", config, "-sdk", "iphonesimulator",
+                        "-destination", "generic/platform=iOS Simulator",
+                        "-derivedDataPath", str(derived), "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES",
+                        "build-for-testing"], check=True, timeout=280)
+        products = derived / "Build/Products"
+        app = products / (config + "-iphonesimulator") / "ZenApp.app"
+        bundle = check_bundle(app, False, channel=args.channel)
+        device, runtime = destination()
+        plans = list(products.glob("*.xctestrun"))
+        if len(plans) != 1:
+            raise ValueError("Expected one compiled test plan")
+        status("booting", runtime=runtime, bundle=bundle)
+        subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=280)
+        xcresult = root / "UI.xcresult"
+        status("testing")
+        command = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",
+                   "-destination-timeout", "100", "-resultBundlePath", str(xcresult),
+                   "-parallel-testing-enabled", "NO", "-only-testing:ZenConsentUITests/ZenInterfaceTests",
+                   "test-without-building"]
+        testing = subprocess.run(command, timeout=740)
+        status("collecting", exitCode=testing.returncode)
+        if xcresult.is_dir():
+            subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", str(xcresult),
+                            "--output-path", str(out / "interface-attachments")], timeout=45)
+            # Retain test screenshots and textual evidence only, no recordings.
+            for item in (out / "interface-attachments").rglob("*"):
+                if item.is_file() and item.suffix.lower() in (".mp4", ".mov", ".m4v"):
+                    item.unlink()
+            data = json.loads(subprocess.check_output(
+                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(xcresult)],
+                text=True, timeout=30))
+            (out / "interface-summary.json").write_text(json.dumps(data, indent=2) + "\n")
+            status("checked", passed=data.get("passedTests"), failed=data.get("failedTests"),
+                   total=data.get("totalTestCount"), skipped=data.get("skippedTests"))
+        testing.check_returncode()
+        if not (result.get("passed") == result["expectedTests"] == result.get("total") and
+                result.get("failed") == 0 and result.get("skipped") == 0):
+            raise RuntimeError("No complete three-test UI result")
+        status("passed")
+
+
+if __name__ == "__main__":
+    main()

@@ -13,15 +13,24 @@ APP = "C826995382CD698C532B67F1"
 SCHEME = "ZenConsent"
 
 
-def prepare(project):
+def prepare(project, *, interface=None):
     project = Path(project).resolve()
-    if project == HERE.parents[3] or not (project / "App/ZenApp.swift").read_bytes() == (HERE.parent / "ProbeApp.swift").read_bytes():
-        raise ValueError("Consent testing requires the temporary simulator probe app copy")
+    if interface not in (None, "internal", "release"):
+        raise ValueError("Unknown simulator UI test channel")
+    root = HERE.parents[3]
+    source = root / "App/ZenApp.swift" if interface else HERE.parent / "ProbeApp.swift"
+    if project == root or (project / "App/ZenApp.swift").read_bytes() != source.read_bytes():
+        raise ValueError("UI tests require a separate copy of the selected simulator app")
+    tests = HERE.parents[1] / "interface/ZenInterfaceTests.swift" if interface else HERE / "ZenConsentUITests.swift"
+    fragment = (HERE / "Target.pbxfragment").read_text()
+    if interface == "release":
+        fragment = fragment.replace("Acceptance", "Release").replace(
+            "GENERATE_INFOPLIST_FILE = YES;", 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = "ZEN_UI_RELEASE"; GENERATE_INFOPLIST_FILE = YES;')
     package = project / "ZenPoC.xcodeproj"
     pbx = package / "project.pbxproj"
     data = pbx.read_text()
     edits = {
-        "\n/* Begin PBXBuildFile section */": (HERE / "Target.pbxfragment").read_text() + "\n",
+        "\n/* Begin PBXBuildFile section */": fragment + "\n",
         "\t\t\ttargets = (\n": "\t\t\t\t" + TARGET + ",\n",
         "\t\t\tattributes = {\n": "\t\t\t\tTargetAttributes = { " + TARGET + " = { TestTargetID = " + APP + "; }; };\n",
         "/* group Products */ = {\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n": "\t\t\t\tC00100000000000000000002,\n",
@@ -32,13 +41,15 @@ def prepare(project):
             raise ValueError(f"Unexpected Xcode project layout at {marker!r}")
         data = data.replace(marker, marker + "\n" + addition)
     pbx.write_text(data)
-    shutil.copyfile(HERE / "ZenConsentUITests.swift", project / "ZenConsentUITests.swift")
+    shutil.copyfile(tests, project / "ZenConsentUITests.swift")
     schemes = package / "xcshareddata/xcschemes"
     scheme = ET.parse(schemes / "ZenAcceptance.xcscheme")
     entries = scheme.find("BuildAction/BuildActionEntries")
     test = scheme.find("TestAction")
     if entries is None or test is None:
         raise ValueError("ZenAcceptance scheme lacks build/test actions")
+    if interface == "release":
+        test.set("buildConfiguration", "Release")
     entry = ET.SubElement(entries, "BuildActionEntry", buildForTesting="YES", buildForRunning="NO",
                           buildForProfiling="NO", buildForArchiving="NO", buildForAnalyzing="NO")
     testables = ET.SubElement(test, "Testables")

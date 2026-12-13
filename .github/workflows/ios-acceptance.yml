@@ -15,6 +15,8 @@ on:
           - simulator
           - release-simulator
           - store-screenshots
+          - interface-internal
+          - interface-release
           - authorization
           - authorization-consent
           - authorization-passcode
@@ -57,7 +59,9 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == release-simulator || "$MODE" == store-screenshots ]]; then
+          if [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
+            python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#interface-}"
+          elif [[ "$MODE" == release-simulator || "$MODE" == store-screenshots ]]; then
             python3 -B -m unittest discover -s distribution -v
             python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-release" --channel release --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
             if [[ "$MODE" == release-simulator ]]; then
