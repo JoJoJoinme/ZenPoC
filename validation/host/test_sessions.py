@@ -134,6 +134,15 @@ class SessionTests(unittest.TestCase):
         for origin in (60, 600):
             self.assertEqual(self.f.host("probe-time", 300, origin, 299, 199)["timing"]["remaining"], 1)
 
+    def test_calendar_and_repeated_clock_corrections(self):
+        for zone in ("Asia/Shanghai", "America/New_York", "Europe/Berlin", "Pacific/Apia"):
+            with self.subTest(zone=zone):
+                output = subprocess.check_output(
+                    [self.f.root / "boundaries"], text=True, env=dict(self.f.env, TZ=zone), timeout=20,
+                )
+                self.assertIn("PASS 72 windows, 4320 clock sequences", output)
+                self.assertIn(zone, output)
+
     def test_forward_and_backward_changes(self):
         for wall_elapsed, current, expected in ((700, 65, 0), (-100, 180, 180), (-300, 360, 0)):
             actual = self.f.host("probe-time", 300, 60, wall_elapsed, current)

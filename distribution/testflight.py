@@ -15,6 +15,19 @@ from check import (APP_GROUP, CHANNELS, EXTENSIONS, FAMILY, build_target, check_
                    check_bundle, sdk_details, validate_configuration)
 
 
+def workflow_note(message):
+    """Emit only non-sensitive progress and next steps for the phone operator."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary:
+        return
+    try:
+        with open(summary, "a", encoding="utf-8") as target:
+            target.write(message + "\n\n")
+    except OSError:
+        # Never turn an accepted upload into a failed run by retrying for a note.
+        print("未能保存运行摘要，请查看上方的步骤结果。", flush=True)
+
+
 def archive_path(work, channel="internal"):
     return work / (build_target(channel)[0] + ".xcarchive")
 
@@ -95,6 +108,11 @@ def prepare(work, build, channel="internal"):
           f"{len(report['binaries'])} 个 arm64 产品的归档权限已读回。")
 
 
+    workflow_note(f"### {configuration} 归档通过 · {build}\n\n"
+                  f"主程序与三个扩展的架构、图标、版本和权限声明已核对。"
+                  "归档预检不需要 Apple 密钥。只有上传步骤成功后，才会在 TestFlight 出现构建。")
+
+
 def apple_credentials():
     values = {name: os.environ.pop(name, "").strip() for name in
               ("APPLE_TEAM_ID", "ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_PRIVATE_KEY")}
@@ -172,7 +190,12 @@ def publish(work, channel="internal"):
         subprocess.run(["xcrun", "altool", "--upload-app", "-f", str(ipa), "-t", "ios",
                         "--apiKey", key_id, "--apiIssuer", issuer],
                        cwd=scratch, env={**os.environ, "API_PRIVATE_KEYS_DIR": str(keys)}, check=True)
-        print(f"Apple 的上传工具已接受构建 {expected['CFBundleVersion']}。请到 TestFlight 查看处理状态。")
+        version = expected["CFBundleVersion"]
+        print(f"Apple 的上传工具已接受构建 {version}。请到 TestFlight 查看处理状态。")
+        usage = ("仅限内部测试，选择 5 分钟先验证恢复。" if channel == "internal" else
+                 "正式候选版。先在 TestFlight 验收同一构建，再在 App Store Connect 手动送审。")
+        workflow_note(f"### 上传工具已接受构建 {version}\n\n{usage} "
+                      "请在 [App Store Connect](https://appstoreconnect.apple.com/apps) 里查看处理状态并加入内部组。")
 
 
 def main():
@@ -196,4 +219,11 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, plistlib.InvalidFileException) as exc:
+        # Keep secrets, command arguments and raw Apple errors out of the summary.
+        if sys.argv[1:2] == ["publish"]:
+            workflow_note("### 未确认上传完成\n\n先在 TestFlight 核对本次构建号，避免重复上传。"
+                          "如果构建尚未到达，请检查 testflight 环境四项配置、四个 ID 的分发权限、"
+                          "App Group 和云签名权限。[查看安装指南](https://github.com/JoJoJoinme/ZenPoC/blob/master/distribution/iphone.md)")
+        else:
+            workflow_note("### 归档预检未完成\n\n本步骤不会上传到 Apple。请查找上方首条编译或校验错误。")
         sys.exit(str(exc))

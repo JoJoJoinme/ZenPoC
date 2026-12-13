@@ -85,3 +85,9 @@ subprocess.run(
      *objects, "-o", str(build / "grid")],
     check=True, cwd=build,
 )
+subprocess.run(
+    [*common, "-parse-as-library", str(root / "Shared/ZenPolicy.swift"),
+     str(root / "Shared/ZenSession.swift"), str(root / "Shared/DeviceActivityScheduler.swift"),
+     str(src / "ClockBoundaries.swift"), *objects, "-o", str(build / "boundaries")],
+    check=True, cwd=build,
+)

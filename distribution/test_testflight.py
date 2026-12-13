@@ -73,6 +73,16 @@ class TestFlightChecks(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_permissions({**signature, **change}, valid, app, group, team=team, distribution=True)
 
+    def test_summary_is_optional_and_does_not_echo_secrets(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "summary.md"
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(output),
+                                         "ASC_PRIVATE_KEY": "never-in-a-summary"}, clear=True):
+                beta.workflow_note("归档通过")
+                self.assertEqual(output.read_text().strip(), "归档通过")
+        with patch.dict(os.environ, {}, clear=True):
+            beta.workflow_note("无 GitHub 环境")
+
     def test_upload_requires_credentials(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(beta.subprocess, "run") as run:
             with self.assertRaisesRegex(ValueError, "ASC_PRIVATE_KEY"):
@@ -107,17 +117,22 @@ class TestFlightChecks(unittest.TestCase):
                     events.append(("verify", str(ipa)))
                     if invalid:
                         raise ValueError("missing entitlement")
-                with patch.object(beta, "apple_credentials", return_value=credentials), \
+                with patch.object(beta, "workflow_note") as note, \
+                     patch.object(beta, "apple_credentials", return_value=credentials), \
                      patch.object(beta.subprocess, "run", side_effect=command), \
                      patch.object(beta, "verify_export", side_effect=verify):
                     if invalid:
                         with self.assertRaisesRegex(ValueError, "missing entitlement"):
                             beta.publish(work, channel)
                         self.assertEqual([e[0] for e in events], ["verify"])
+                        note.assert_not_called()
                     else:
                         with redirect_stdout(StringIO()):
                             beta.publish(work, channel)
                         self.assertEqual(events, [("verify", events[0][1]), ("upload", events[0][1])])
+                        note.assert_called_once()
+                        self.assertIn("正式候选版" if channel == "release" else "仅限内部", note.call_args[0][0])
+                        self.assertNotIn(credentials[-1], note.call_args[0][0])
 
 
 if __name__ == "__main__":

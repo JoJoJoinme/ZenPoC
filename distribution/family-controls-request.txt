@@ -1,18 +1,16 @@
-Zen PoC · 个人开发者的 Family Controls 分发申请
+Zen 专注 · Family Controls 分发申请参考
+申请入口 https://developer.apple.com/contact/request/family-controls-distribution
+用途为 App Store 公开发行，并通过 TestFlight 验证。按真实情况填写个人资料及团队，逐个核对四个显式 App ID。标准 Family Controls 即可，未申请额外的 App 与网站使用数据访问。若 Apple 后台的 App 名或 ID 不同，先与工程对齐。
+共享组 group.io.github.jojojoinme.zenpoc 用于主程序、监控扩展、动作扩展。
 
-Apple 表单：https://developer.apple.com/contact/request/family-controls-distribution
-分发用途：App Store Connect / TestFlight（本人内部测试）
-App Group：group.io.github.jojojoinme.zenpoc
-以下为工程拟用的四个显式 Bundle ID，用自己团队注册并启用的对应 ID 提交。每个 ID 单独申请。App、Monitor 和 Shield Action 加入上述 App Group。这一版本只使用标准 Family Controls 权限。
+主程序   io.github.jojojoinme.zenpoc
+Zen 专注 is a voluntary focus timer for individuals on their own iPhone. We request the standard Family Controls distribution entitlement for TestFlight and public App Store distribution. The user explicitly grants individual Screen Time authorization, selects individual apps to keep available using Apple's Family Activity Picker, confirms the selection, and starts a fixed timer. Managed Settings requests shielding of supported apps outside the selection. The app has no early-end button. System authorization remains revocable. Opaque application tokens and session state are used locally for enforcement and recovery. We do not collect usage reports, transmit tokens, sell data, or monetize Screen Time access.
 
-主程序　io.github.jojojoinme.zenpoc
-Zen PoC helps an individual start a time-limited focus session on their own iPhone. The user grants individual Screen Time authorization, chooses which apps to keep available using Apple's Family Activity Picker, and starts a timer. The app uses Managed Settings to shield supported apps outside that selection. Session times, opaque selection tokens and diagnostic events are stored locally. We request distribution access to test this user-initiated feature through TestFlight.
+监控扩展   io.github.jojojoinme.zenpoc.monitor
+This Device Activity Monitor extension is part of Zen 专注 for TestFlight and App Store distribution. It processes interval callbacks for the user's voluntary timer and a backup recovery window. It reads the shared on-device session state, removes expired rules, and clears the app's named Managed Settings store when no active rule remains. This helps restore access when the main app is not running. It does not track or upload app usage.
 
-监控扩展　io.github.jojojoinme.zenpoc.monitor
-This Device Activity Monitor extension handles scheduled interval callbacks for Zen PoC. It reads the shared local session records and recomputes the restrictions for any active sessions. When the last session expires, it clears the app's named Managed Settings store. We intend to test callback delivery while the app is closed, at the deadline and after a device restart.
+屏蔽配置扩展   io.github.jojojoinme.zenpoc.shield
+This Shield Configuration extension for Zen 专注 displays a system Screen Time shield during a voluntary focus session. It explains the restriction and labels a button for checking the deadline. It does not collect information about the shielded app, use the shared session file, or send data off the device. We request distribution access for TestFlight and the public App Store.
 
-屏蔽配置扩展　io.github.jojojoinme.zenpoc.shield
-This Shield Configuration extension supplies the Screen Time shield displayed when the user opens a restricted app during their own timed focus session. It explains the restriction and labels an action for checking whether the session has expired.
-
-屏蔽动作扩展　io.github.jojojoinme.zenpoc.action
-This Shield Action extension responds when the user taps the deadline-check button on the shield. It checks the shared local session records, recomputes the remaining restrictions, and asks the user to reopen the target app. This provides a recovery path if a scheduled callback is delayed.
+屏蔽动作扩展   io.github.jojojoinme.zenpoc.action
+This Shield Action extension for Zen 专注 checks locally stored deadlines when the user taps the system shield button. It removes expired restrictions while preserving any remaining valid session. If a deadline check cannot complete, it can ask supported iOS versions to open Zen for foreground recovery. This provides a second way to recover after a delayed callback without placing an early-end button in the app. It uses the on-device App Group and does not upload data. We request access for TestFlight and App Store distribution.

@@ -1,52 +1,84 @@
-# 在自己的 iPhone 上安装 Zen
+# 用 iPhone 安装 Zen 专注
 
-如果已有开发团队给你这个 App 的内部测试邀请，可以直接跳到第 4 步的最后一项。作为测试者，安装和使用 TestFlight 免费。目前项目还没有发出测试邀请。
+你只需要 iPhone 和自己的 Apple、GitHub 账号。GitHub 的 Mac 在云端构建，Apple 负责签名与分发，手机通过 TestFlight 安装。无需电脑、数据线、描述文件代签或越狱。以下以仓库 JoJoJoinme/ZenPoC 为例。
 
-自己发布时，你可以在 iPhone 上完成设置。GitHub 的 Mac 负责编译、签名和上传，TestFlight 把 App 安装到手机。第一次先做第 1 步，等 Apple 批准后再继续。
+**已提交会员申请时，先从第 1 步查状态。** 在「会员资格」生效、四个分发权限获批之前，先不要创建上传密钥。申请过会员不代表四项权限已经开通。遇到网页缺少按钮，可在 Safari 页面菜单点「请求桌面网站」。
 
-## 1. 开通个人会员，申请四个权限
+## 1. 确认会员与四个标识符
 
-打开 iPhone 的 **Apple Developer** App，在「账户」里用自己的 Apple 账户登录，选择加入 **Apple Developer Program**。个人会员通常按年收费，请以 Apple 显示的本地价格为准。公开仓库使用的标准 GitHub 构建机免费。[Apple 手机入会说明](https://developer.apple.com/help/account/membership/enrolling-in-the-app/) · [GitHub 计费说明](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+打开 [Apple Developer 账户](https://developer.apple.com/account/) 的 Membership Details。确认 Apple Developer Program 已生效，记下十位 Team ID。普通免费 Apple 账户无法完成本流程。Apple 会员费以官方页面为准。仓库公开时使用的是 [GitHub 标准构建机](https://docs.github.com/en/billing/concepts/product-billing/github-actions)。
 
-在 Apple 的 **Identifiers** 页面，点 **＋ → App Groups**，注册 `group.io.github.jojojoinme.zenpoc`。再用 **＋ → App IDs → App → Explicit** 注册下表四项。每次选择标准 **Family Controls**。标「加入」的三项还需要选择 **App Groups → Configure** 并勾选刚建的共享组。这是工程拟用的名称，Apple 在你注册时确认可用性。若提示重名，保留提示和可用的新主程序 ID，工程中的名称可以统一更换。[Apple 标识符后台](https://developer.apple.com/account/resources/identifiers/list) · [工程签名配置](../Config/Signing.xcconfig)
+在 [Identifiers](https://developer.apple.com/account/resources/identifiers/list) 中点 **＋ → App Groups**，注册共享组。已有相同条目就直接使用。
 
-| 用途 | 可复制的 Bundle ID | App Group |
+**共享组**　group.io.github.jojojoinme.zenpoc
+
+再点 **＋ → App IDs → App → Explicit**，依次注册下表四项。全部勾选标准 Family Controls。标「加入」的条目还要选 **App Groups → Configure**，勾选刚注册的共享组并保存。
+
+| 用途 | Bundle ID | 共享组 |
 | --- | --- | --- |
-| Zen 主程序 | `io.github.jojojoinme.zenpoc` | 加入 |
-| 截止时间监控 | `io.github.jojojoinme.zenpoc.monitor` | 加入 |
-| 屏蔽页面 | `io.github.jojojoinme.zenpoc.shield` | 无需 |
-| 屏蔽页面按钮 | `io.github.jojojoinme.zenpoc.action` | 加入 |
+| 主程序 | io.github.jojojoinme.zenpoc | 加入 |
+| 到期监控 | io.github.jojojoinme.zenpoc.monitor | 加入 |
+| 屏蔽页面 | io.github.jojojoinme.zenpoc.shield | 无需 |
+| 屏蔽按钮 | io.github.jojojoinme.zenpoc.action | 加入 |
 
-用本人 **Account Holder** 账号为每一个 ID 申请 **Family Controls (Distribution)**，填写用于 App Store Connect 内部 TestFlight 测试。用途说明可以逐项复制。身份、联系方式和团队要填本人的真实信息。收到 Apple 的结果后，在各个 ID 里看 Family Controls 的状态是否为 **Assigned**，并在 **Provisioning Support** 中核对分发方式。[四段英文申请文案](family-controls-request.txt) · [Apple 申请表](https://developer.apple.com/contact/request/family-controls-distribution) · [Apple 授权说明](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)
+若名称已被其他团队占用，请先统一修改工程标识符、共享组和申请材料。不要用不匹配的 ID 上传。[查看项目配置](../Config/Signing.xcconfig)
 
-## 2. 在 Apple 创建内测 App 和上传密钥
+## 2. 申请 Family Controls 分发权限
 
-在 App Store Connect → **Apps → ＋ → New App** 建立 iOS App。选择主程序的 Bundle ID、可用的 App 名称、主要语言和自己的 SKU，例如 `zenpoc-ios`。查看并由本人接受 Apple 要求的待处理协议。[新建 App](https://appstoreconnect.apple.com/apps) · [Apple 操作说明](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app)
+使用 Account Holder 身份，在各 ID 的 Capability Requests 中申请或通过 [Apple 申请表](https://developer.apple.com/contact/request/family-controls-distribution) 申请 **Family Controls (Distribution)**。主程序和三个扩展都要覆盖。填真实的个人及团队信息，说明是本人主动开始的定时专注，将用于 TestFlight 和 App Store 发行。[复制四段英文用途](family-controls-request.txt)
 
-在 **Users and Access → Integrations → App Store Connect API → Team Keys** 创建专用于这个构建流程的团队密钥。首次使用 API 可能需要 Account Holder 先申请访问。密钥的角色要能上传构建、管理所需描述文件并使用 Apple 云管理分发证书。个人独立开发团队可以选择 **Admin**；这个角色对团队内其他 App 也有权限。记下 **Key ID**、**Issuer ID**，把只能下载一次的 `.p8` 文件存入「文件」。**Team ID** 在 Apple Developer 账户的 Membership Details。[Apple 密钥说明](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [云管理分发证书](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/) · [Apple Developer 账户](https://developer.apple.com/account/)
+在每个 ID 的 Capabilities 中查找 **Family Controls → Assigned**。点信息图标，核对 Provisioning Support 包含 App Store 分发。已批准的项目不用重复申请。若仅支持 Development，继续等待或联系 Apple。[Apple 权限说明](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)
 
-## 3. 在自己的 GitHub 仓库保存四项配置
+## 3. 建立 App Store Connect 项目
 
-打开 **Settings → Environments → testflight**。若尚未出现，点 **New environment**，输入 `testflight`。在 Deployment branches and tags 中选择 **Selected branches and tags**，添加分支 `master`。手机界面选项不全时，可在 Safari 的页面菜单选择「请求桌面网站」。[打开本仓库的 Environments](https://github.com/JoJoJoinme/ZenPoC/settings/environments)
+在 [Apps](https://appstoreconnect.apple.com/apps) 点 **＋ → New App**。平台选 iOS，主语言选简体中文，选择主程序 ID。名称建议「Zen 专注」，需确认可用性。SKU 可填 zenpoc-ios。由本人审阅网页上的待处理协议。已有 App 记录时请用原记录。
 
-| 在哪里填 | 名称 | 填什么 |
+在 [Users and Access](https://appstoreconnect.apple.com/access/users) 的 **Integrations → App Store Connect API → Team Keys** 创建专用于此流程的团队密钥。第一次可能要先申请 API 访问。授予能上传构建、管理描述文件和使用云管理分发证书的所需权限。Admin 的权限覆盖整个团队，含其他 App，授权前请核对。记录 Key ID、Issuer ID，把只能下载一次的 .p8 文件安全存到「文件」。
+
+[Apple API 密钥说明](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [云管理分发证书](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/)
+
+### 上手前先对一遍
+
+- Team ID 来自 Apple Developer 的会员页。
+- Issuer ID 和 Key ID 来自 App Store Connect 的 Team Keys。前者是一串带连字符的标识，后者是十位标识。
+- 私钥是下载的 .p8 文件内容。不要使用 Apple 账户密码、设备解锁密码或验证码代替。
+
+## 4. 在 GitHub 安全保存配置
+
+登录仓库所有者账号，打开 [仓库的 Environments](https://github.com/JoJoJoinme/ZenPoC/settings/environments)。打开 testflight。尚无此项时点 **New environment**，输入 testflight。在 **Deployment branches and tags** 选 **Selected branches and tags**，只加入 master 分支。先确认该分支的写入者和工作流可信，再填写下面四项。
+
+| 所在位置 | 变量名 | 内容 |
 | --- | --- | --- |
-| Environment variables | `APPLE_TEAM_ID` | Membership Details 中的十位 Team ID |
-| Environment variables | `ASC_ISSUER_ID` | 团队 API 密钥页面的 Issuer ID |
-| Environment variables | `ASC_KEY_ID` | 该密钥的十位 Key ID |
-| Environment secrets | `ASC_PRIVATE_KEY` | `.p8` 的完整多行文本，包含 BEGIN 和 END 两行 |
+| Environment variables | APPLE_TEAM_ID | 会员页的十位 Team ID |
+| Environment variables | ASC_ISSUER_ID | 团队 API 页的 Issuer ID |
+| Environment variables | ASC_KEY_ID | 团队密钥的十位 Key ID |
+| Environment secrets | ASC_PRIVATE_KEY | .p8 中含首尾两行的完整文本 |
 
-私钥只粘贴到 **Environment secret** 的 Value。若「文件」无法预览文本，可在 iPhone「快捷指令」中使用「选择文件 → 从输入中获取文本 → 拷贝至剪贴板」。公开仓库文件和聊天都不适合存放私钥。
+**私钥只进 Environment secret。** 不要贴到聊天、公开仓库、普通变量或截图中。若「文件」无法预览，可在 iPhone 快捷指令里使用「选择文件 → 从输入中获取文本 → 拷贝至剪贴板」，粘贴到 Secret 后用无关文本覆盖剪贴板。如有泄露立即在 Apple 撤销该密钥。
 
-## 4. 点一次上传，然后安装
+## 5. 云端上传并安装 5 分钟版
 
-1. 以仓库所有者账号打开 **TestFlight for iPhone → Run workflow**，分支选 `master`，操作选 **upload**，点运行。默认的 **check** 只检查工程和归档，可以在无 Apple 凭据时运行。[打开上传入口](https://github.com/JoJoJoinme/ZenPoC/actions/workflows/testflight.yml)
-2. 云端按内部 TestFlight 选项导出 IPA，核对主程序及三个扩展的 Apple 签名、分发描述文件、版本、Family Controls 和共享组，再把已核对的同一份 IPA 上传。若 Apple 报权限或签名错误，先看失败步骤和四个 ID 的分发状态。如果上传时超时，先在 App Store Connect 查看本次构建号有无到达。
-3. 在 **App Store Connect → 你的 App → TestFlight** 等待构建处理完成。若页面提示出口合规问题，按实际情况回答。在 **Internal Testing** 创建内部测试组，加入自己的 App Store Connect 用户并添加本次构建。[Apple 内部测试步骤](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
-4. 在自己的 iPhone 安装苹果的 **TestFlight**，用同一 Apple 账户打开内部测试邀请，点「接受」「安装」。打开 Zen 后，点「授权屏幕使用时间」，在 iOS 自己的界面完成设备认证。[安装 TestFlight](https://apps.apple.com/app/testflight/id899247664)
+打开 [TestFlight for iPhone](https://github.com/JoJoJoinme/ZenPoC/actions/workflows/testflight.yml)，点 Run workflow，选择 master。第一次安装选 **upload**，再点运行。只有仓库所有者手动发起的上传才会读取 Apple 配置。
 
-## 5. 第一次只测 5 分钟
+| 操作 | 效果 |
+| --- | --- |
+| check | 仅检查正式版与内部版归档，不联系 Apple 上传服务 |
+| upload | 上传 5 / 16 分钟内部测试版，不能选它送审 |
+| upload-release | 上传 30 / 60 / 90 / 120 分钟的正式候选版，仍需本人决定何时送审 |
 
-在 Zen 中点「选择白名单和时长」，保留一款允许的 App，另选一款普通第三方 App 作受限对照。开始 5 分钟 Zen，记下画面中的截止时间。分别打开两款 App，再上划停顿、划掉 Zen。截止前和截止后先直接打开受限 App，期间保持 Zen 关闭。第二轮打开飞行模式并关闭 Wi-Fi，在会话中重启手机，首次解锁后重复检查。电话、信息和地图也要分别检查。
+## 6. 在 TestFlight 里找到构建
 
-记下是否自行恢复、延迟多久。若仍显示屏蔽页，记下时间，再点「核对时限并返回」并重新打开目标 App。这个结果计作按钮恢复。之后可以打开 Zen →「查看实验日志」，截图保存。首次打开 Zen 才恢复时，把这个时间也记下来。
+打开 [App Store Connect](https://appstoreconnect.apple.com/apps) → 本 App → **TestFlight**，等待 Apple 处理完成。出现出口合规提示时按实际情况核对。点 **Internal Testing** 建立内部测试组，加入自己的 App Store Connect 用户并添加新构建。
+
+安装 Apple 的 [TestFlight](https://apps.apple.com/app/testflight/id899247664)，用获邀账号打开邀请，点「接受 → 安装」。若收到邀请前看不到 App，请先核对处理状态、内部组、构建号和测试账号。网页上的绿色勾可能只代表预检完成。[Apple 内部测试说明](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
+
+若上传失败，先点开失败的步骤。缺变量时回到第 4 步。签名失败时核对四项分发权限、共享组、密钥角色、Team ID、云签名权限及协议。若超时，先去 TestFlight 看本次构建号是否已到达，再决定是否重试。
+
+## 7. 先测短时，再验证正式版
+
+1. 在不依赖紧急通信或导航的空闲时段，打开 Zen，选择 5 分钟，点「设置允许的 App → 允许访问屏幕使用时间」。设备认证只在 iOS 的系统界面完成。
+2. 展开分类并选择要保留的具体 App，留一款普通第三方 App 作受限对照。确认后开始。记下预计截止时间。检查保留的 App、对照 App、电话、信息和地图。
+3. 先跑一次不重开 Zen 的试验。划掉 Zen，截止前和截止后先打开对照 App。再分别测立即重开 Zen、中途离线重启、关机跨过截止和 16 分钟对照。重启后完成首次解锁。
+4. 到期时先不要点按钮。记录 0、15、60、90 秒的状态。仍受限时点「核对结束时间」再开对照 App。必要时打开 Zen 点「重新核对」。仍无法恢复可到系统设置关闭 Zen 的屏幕使用时间权限。紧急情况直接恢复，无需等满 90 秒。
+
+**送审前** 回到第 5 步选 upload-release，先在 TestFlight 装这个构建，核对所有正式时长，重点重复 90 分钟。完成 [真机验收记录](device-tests.md) 后再对照 [上架填写稿](app-store.md) 提交同一构建。任何手动恢复都单独记录，不能算自动恢复成功。
