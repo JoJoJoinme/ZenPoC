@@ -30,10 +30,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--channel", required=True, choices=CHANNELS)
+    parser.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
     args = parser.parse_args()
+    test_class = "ZenPermissionTests" if args.denial else "ZenInterfaceTests"
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    result = {"channel": args.channel, "requestScreenTime": False, "expectedTests": 3,
+    result = {"channel": args.channel, "requestScreenTime": args.denial, "expectedTests": 1 if args.denial else 3,
               "sdk": sdk_details("iphonesimulator", 27)}
     _, config = CHANNELS[args.channel]
 
@@ -65,7 +67,7 @@ def main():
         status("testing")
         command = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",
                    "-destination-timeout", "100", "-resultBundlePath", str(xcresult),
-                   "-parallel-testing-enabled", "NO", "-only-testing:ZenConsentUITests/ZenInterfaceTests",
+                   "-parallel-testing-enabled", "NO", f"-only-testing:ZenConsentUITests/{test_class}",
                    "test-without-building"]
         testing = subprocess.run(command, timeout=740)
         status("collecting", exitCode=testing.returncode)
@@ -85,7 +87,7 @@ def main():
         testing.check_returncode()
         if not (result.get("passed") == result["expectedTests"] == result.get("total") and
                 result.get("failed") == 0 and result.get("skipped") == 0):
-            raise RuntimeError("No complete three-test UI result")
+            raise RuntimeError("Incomplete UI test result")
         status("passed")
 
 

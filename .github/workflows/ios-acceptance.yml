@@ -20,6 +20,7 @@ on:
           - store-screenshots
           - interface-internal
           - interface-release
+          - interface-denial
           - shared-storage
           - authorization
           - authorization-consent
@@ -69,6 +70,8 @@ jobs:
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
           elif [[ "$MODE" == shared-storage ]]; then
             python3 -u -B validation/apple/storage/verify.py "$results"
+          elif [[ "$MODE" == interface-denial ]]; then
+            python3 -u -B validation/apple/interface/verify.py "$results" --channel release --denial
           elif [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#interface-}"
           elif [[ "$MODE" == release-simulator || "$MODE" == store-screenshots ]]; then

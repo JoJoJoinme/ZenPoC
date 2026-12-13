@@ -121,6 +121,82 @@ final class ZenInterfaceTests: XCTestCase {
         XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 10))
     }
 }
+
+// Only an isolated simulator with a fresh install. Only the exact negative
+// action on Zen's Screen Time dialog is eligible for an automated tap.
+final class ZenPermissionTests: XCTestCase {
+    @MainActor private func record(_ step: String, _ app: XCUIApplication, _ system: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        let tree = XCTAttachment(string: app.debugDescription + "\n" + system.debugDescription)
+        for (label, attachment) in [("screen", shot), ("tree", tree)] {
+            attachment.name = "\(step)-\(label)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
+    private func normalized(_ value: String) -> String {
+        value.replacingOccurrences(of: "“", with: "\"")
+            .replacingOccurrences(of: "”", with: "\"")
+            .replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    }
+
+    @MainActor private func denial(in owner: XCUIApplication) -> XCUIElement? {
+        let scopes = owner.alerts.allElementsBoundByIndex + owner.sheets.allElementsBoundByIndex
+            + owner.windows.allElementsBoundByIndex
+        for scope in scopes {
+            let buttons = scope.buttons.allElementsBoundByIndex
+            let negative = buttons.filter { normalized($0.label) == "Don't Allow" && $0.isHittable }
+            guard negative.count == 1, buttons.contains(where: { $0.label == "Continue" && $0.isHittable })
+            else { continue }
+            let words = ([scope.label] + scope.staticTexts.allElementsBoundByIndex.map(\.label))
+                .map(normalized).joined(separator: " ")
+            if words.contains("\"Zen 专注\" Would Like to Access Screen Time"),
+               words.contains("Providing \"Zen 专注\" access to Screen Time may allow it to see your activity data") {
+                return negative[0]
+            }
+        }
+        return nil
+    }
+
+    @MainActor func testScreenTimeDenial() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.launch()
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 40))
+        app.buttons["setup"].tap()
+        let request = app.buttons["允许访问屏幕使用时间"].firstMatch
+        XCTAssertTrue(request.waitForExistence(timeout: 15))
+        XCTAssertTrue(request.isEnabled)
+        request.tap()
+        record("request-sent", app, system)
+        let deadline = Date().addingTimeInterval(105)
+        repeat {
+            if let button = denial(in: system) ?? denial(in: app) {
+                record("before-denial", app, system)
+                XCTAssertTrue(button.exists && button.isHittable)
+                button.tap()
+                let returned = request.waitForExistence(timeout: 25)
+                record("after-denial", app, system)
+                XCTAssertTrue(returned && request.isEnabled)
+                let reason = NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "权限已关闭", "未能确认权限")
+                XCTAssertTrue(app.staticTexts.matching(reason).firstMatch.waitForExistence(timeout: 10))
+                let chooser = app.buttons["选择允许的 App"].firstMatch
+                let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "开始 ", "分钟专注")).firstMatch
+                XCTAssertTrue(chooser.exists && !chooser.isEnabled)
+                if !start.exists { app.swipeUp() }
+                XCTAssertTrue(start.exists && !start.isEnabled)
+                record("still-disabled", app, system)
+                return
+            }
+            Thread.sleep(forTimeInterval: 1.5)
+        } while Date() < deadline
+        record("no-verified-dialog", app, system)
+        XCTFail("No verified Zen Screen Time dialog appeared. No system UI was tapped.")
+    }
+}
 #else
 #error("Use a disposable simulator for these UI tests")
 #endif
