@@ -37,21 +37,27 @@ def capture_failure_in_copy(project):
     where = '            authorizationError = "未能确认权限。'
     if text.count(where) != 1:
         raise ValueError("Authorization error site changed")
+    # Read the public fault code via XCTest, avoiding a second installation
+    # or reliance on the lifetime of the app's container after the test.
     probe = """            #if targetEnvironment(simulator)
             let failure = error as NSError
-            let row: [String: Any] = [
-                "domain": failure.domain, "code": failure.code, "type": String(reflecting: type(of: error)),
-                "case": String(describing: error), "description": error.localizedDescription,
-                "os": ProcessInfo.processInfo.operatingSystemVersionString,
-                "authorizationStatus": String(describing: AuthorizationCenter.shared.authorizationStatus)
-            ]
-            if let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-                let path = folder.appendingPathComponent("zen-authorization-error.json")
-                try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]).write(to: path, options: .atomic)
-            }
-            #endif
+            let approval = String(describing: AuthorizationCenter.shared.authorizationStatus)
+            authorizationError = "ZEN_AUTH_DIAG " + failure.domain + "|" + String(failure.code) + "|" + approval
+            #else
+            #error("Never ship diagnostic observations")
+            #endif"""
+    original_line, = [line for line in text.splitlines() if line.startswith(where)]
+    source.write_text(text.replace(original_line, probe))
+    tests = project.parent / "ZenConsentUITests.swift"
+    plan = tests.read_text()
+    marker = '        record("observation-ended", app, system)'
+    if plan.count(marker) != 1:
+        raise RuntimeError("Expected a unique authorization observation")
+    lookup = """        let identifier = NSPredicate(format: "label BEGINSWITH %@", "ZEN_AUTH_DIAG ")
+        let observed = app.staticTexts.matching(identifier).firstMatch
+        if observed.exists { print("ZEN_DIAGNOSTIC_VALUE " + observed.label) }
 """
-    source.write_text(text.replace(where, probe + where))
+    tests.write_text(plan.replace(marker, lookup + marker))
     return hashlib.sha256(source.read_bytes()).hexdigest()
 
 
@@ -130,15 +136,6 @@ def main():
         subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=280)
         if args.lab:
             ctl("install", device, str(lab_app), timeout=300)
-        receipt = None
-        if args.diagnostic:
-            from storage.verify import ctl
-            # Resolve the container while the simulator is known to be booted.
-            ctl("install", device, str(app), timeout=205)
-            container = Path(ctl("get_app_container", device, bundle, "data", timeout=185))
-            receipt = container / "Documents/zen-authorization-error.json"
-            if receipt.exists():
-                raise RuntimeError("Use a clean simulator without a previous error observation")
         xcresult = root / "UI.xcresult"
         status("testing")
         command = ["xcodebuild", "-xctestrun", str(plans[0]), "-destination", f"id={device}",
@@ -150,11 +147,6 @@ def main():
         except subprocess.TimeoutExpired:
             status("timedOut")
             raise
-        finally:
-            if receipt and receipt.is_file():
-                record = json.loads(receipt.read_text())
-                (out / "authorization-error.json").write_text(json.dumps(record, indent=2) + "\n")
-                print("Observation of the thrown authorization error", record, flush=True)
         status("collecting", exitCode=testing.returncode)
         if xcresult.is_dir():
             # The XCTest counts decide the result. Don't lose them to a slow
