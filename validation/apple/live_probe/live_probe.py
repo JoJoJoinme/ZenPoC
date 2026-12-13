@@ -32,7 +32,7 @@ def inspect_device_owner(evidence, tmp, device):
     # Device capability in a plain simulator process is separate from an
     # installed app's authorization result. Failure must not block XCTest.
     try:
-        sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path", timeout=evidence.remaining(8))
+        sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path", timeout=evidence.remaining(20))
         executable = tmp / "ZenDeviceOwnerCapability"
         run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "5", "-sdk", sdk,
             "-target", "arm64-apple-ios16.0-simulator", str(HERE / "DeviceOwnerCapability.swift"),
@@ -72,9 +72,9 @@ class Evidence:
         self.note("starting")
 
     def remaining(self, cap=None):
-        # The workflow step has nine minutes and the job has ten. Stop in time
-        # to flush this report and let the artifact-upload step run.
-        left = 515 - (time.monotonic() - self.started)
+        # Stop in time to flush observations and collect XCTest attachments.
+        budget = int(os.environ.get("ZEN_PROBE_SECONDS", "515"))
+        left = budget - (time.monotonic() - self.started)
         if left <= 0:
             raise TimeoutError("Probe reached the time reserved for writing results")
         return left if cap is None else min(cap, left)
@@ -87,7 +87,7 @@ class Evidence:
         print(stage, "elapsed_seconds", round(time.monotonic() - self.started, 1), flush=True)
 
 
-def launch_and_sample(evidence, device, bundle, documents, filename, stages, args=(), response_window=40):
+def launch_and_sample(evidence, device, bundle, documents, filename, stages, args=(), response_window=90):
     path = documents / filename
     path.unlink(missing_ok=True)
     command = ["xcrun", "simctl", "launch", "--terminate-running-process", device, bundle, *args]
@@ -193,6 +193,11 @@ def sample_consent(evidence, driver, derived, device, bundle, request_passcode):
             manifest.exists() and "after-allow-with-passcode-screen" in manifest.read_text())
         evidence.note("passcodeButtonObserved", tapped=tapped, uiTestExit=runner.returncode)
         if not tapped or runner.returncode != 0:
+            try:
+                ctl("io", device, "screenshot", str(evidence.out / "end-of-probe.png"),
+                    timeout=evidence.remaining(8))
+            except (OSError, subprocess.SubprocessError, TimeoutError) as error:
+                evidence.note("finalScreenshotUnavailable", error=str(error))
             raise RuntimeError("The UI test did not complete the observed Allow with Passcode step. See the UI attachments.")
     return result.get(auth_file), result.get(session_file), documents
 

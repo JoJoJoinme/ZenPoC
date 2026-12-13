@@ -47,7 +47,9 @@ final class ScreenTimeConsentTests: XCTestCase {
 
     @MainActor
     private func tapPrompt(app: XCUIApplication, system: XCUIApplication, deviceAuthentication: Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(18)
+        // A newly booted iOS simulator can return control to the app long
+        // before the Screen Time service presents its first system sheet.
+        let deadline = Date().addingTimeInterval(90)
         // Permission UI can be represented as a sheet, an alert, or a remote
         // view in a window. All four identifying texts must be in one scope.
         repeat {
@@ -67,7 +69,7 @@ final class ScreenTimeConsentTests: XCTestCase {
                     }
                 }
             }
-            Thread.sleep(forTimeInterval: 0.4)
+            Thread.sleep(forTimeInterval: 1.0)
         } while Date() < deadline
         evidence("unmatched-no-tap", app: app, system: system)
         XCTFail("No uniquely matching Screen Time consent was accessible. No tap made.")

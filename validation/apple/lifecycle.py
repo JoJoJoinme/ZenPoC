@@ -29,19 +29,19 @@ def verify_lifecycle(device, bundle, original_pid, out, validate_windows, *, reb
     def ctl(*cmd, timeout=30):
         return subprocess.check_output(["xcrun", "simctl", *cmd], timeout=timeout, text=True).strip()
 
-    def marker():
+    def marker_path():
         return Path(ctl("get_app_container", device, bundle, "data")) / "Documents" / "zen-intervals.json"
 
     def assert_persisted(digest, stage):
-        actual = hashlib.sha256(marker().read_bytes()).hexdigest()
+        actual = hashlib.sha256(marker.read_bytes()).hexdigest()
         if actual != digest:
             raise ValueError("The app's on-disk interval report changed before relaunch")
         event(stage, sha256=actual)
 
     def launch(test_name, *flags):
-        result = ctl("launch", device, bundle, "--check-intervals", *flags, timeout=50)
+        result = ctl("launch", device, bundle, "--check-intervals", *flags, timeout=280)
         pid = int(result.split(":")[-1].strip())
-        record = marker()
+        record = marker
         for _ in range(80):
             if record.exists():
                 current = record.read_bytes()
@@ -62,7 +62,10 @@ def verify_lifecycle(device, bundle, original_pid, out, validate_windows, *, reb
 
     event("started")
     try:
-        data = marker().read_bytes()
+        # Keep the verified path across the restart. Relaunch must still
+        # produce a fresh report at exactly this path from the new PID.
+        marker = marker_path()
+        data = marker.read_bytes()
         validate_windows(json.loads(data), original_pid)
         previous = hashlib.sha256(data).hexdigest()
         event("installed", sha256=previous)
@@ -72,7 +75,8 @@ def verify_lifecycle(device, bundle, original_pid, out, validate_windows, *, reb
         if reboot:
             ctl("shutdown", device, timeout=55)
             event("simulatorStopped")
-            ctl("bootstatus", device, "-b", timeout=145)
+            ctl("bootstatus", device, "-b", timeout=225)
+            event("bootstatusCompleted")
             assert_persisted(previous, "simulatorBooted")
             previous = launch("after-simulator-boot", "--show-help", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
     except Exception as error:
