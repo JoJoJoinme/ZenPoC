@@ -26,7 +26,9 @@ permissions:
 jobs:
   acceptance:
     runs-on: xcode-27
-    timeout-minutes: 10
+    # Only explicitly dispatched, standard public jobs need headroom for
+    # CoreSimulator migration and a second cold boot. No extra triggers.
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.private == false && 20 || 10 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,9 +40,10 @@ jobs:
 
       - name: Check the selected Apple SDK and configuration
         if: ${{ !cancelled() }}
-        timeout-minutes: 9
+        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.private == false && 18 || 9 }}
         shell: bash
         env:
+          ZEN_PROBE_SECONDS: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.private == false && '1020' || '515' }}
           MODE: ${{ inputs.mode || (github.ref_name == 'ci/authorization-consent' && 'authorization-consent' || 'authorization') }}
         run: |
           set -euo pipefail
