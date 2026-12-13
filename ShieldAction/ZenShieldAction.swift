@@ -22,11 +22,22 @@ final class ZenShieldAction: ShieldActionDelegate {
 
     private func checkDeadline(_ complete: (ShieldActionResponse) -> Void) {
         do {
-            _ = try ZenEngine.reconcileFromShield()
+            let state = try ZenEngine.reconcileFromShield()
+            if state.phase != .recovering {
+                // On next launch iOS evaluates all restrictions again.
+                complete(.close)
+                return
+            }
         } catch {
-            logger.error("Deadline check failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Deadline check failed: \(error.localizedDescription, privacy: .private)")
         }
-        // Close the shielded app. On its next launch iOS evaluates all restrictions again.
-        complete(.close)
+        // Ask iOS to open the host for foreground recovery after a timeout.
+        #if compiler(>=6.3) || os(Linux)
+        if #available(iOS 26.5, *) {
+            complete(.openParentalControlsApp)
+            return
+        }
+        #endif
+        complete(.defer)
     }
 }

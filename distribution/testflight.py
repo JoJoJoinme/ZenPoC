@@ -1,4 +1,4 @@
-"""Prepare a ZenAcceptance archive, or export, check and upload it for the account holder."""
+"""Prepare and verify internal or App Store builds. Only publish contacts Apple."""
 import argparse
 import os
 from pathlib import Path
@@ -11,11 +11,12 @@ from uuid import UUID
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "validation/apple"))
-from check import APP_GROUP, EXTENSIONS, FAMILY, check_archive, check_bundle, sdk_details
+from check import (APP_GROUP, CHANNELS, EXTENSIONS, FAMILY, build_target, check_archive,
+                   check_bundle, sdk_details, validate_configuration)
 
 
-def archive_path(work):
-    return work / "ZenAcceptance.xcarchive"
+def archive_path(work, channel="internal"):
+    return work / (build_target(channel)[0] + ".xcarchive")
 
 
 def app_in(archive):
@@ -60,22 +61,23 @@ def stamp_archive(archive, work):
             raise ValueError(f"{bundle.name} 归档中读回的权限不符。")
 
 
-def prepare(work, build):
+def prepare(work, build, channel="internal"):
+    scheme, configuration = build_target(channel)
     if not re.fullmatch(r"[1-9][0-9]{0,3}(?:\.(?:0|[1-9][0-9]?)){0,2}", build):
         raise ValueError("构建号需符合 CFBundleVersion 格式，例如 2.1。")
     work.mkdir(mode=0o700, parents=True, exist_ok=False)
     sdk = sdk_details("iphoneos", 27)
-    archive = archive_path(work)
+    archive = archive_path(work, channel)
     # actool enumerates simulator pairs even for a generic device archive.
     # Initialize the runner's fresh CoreSimulator service before actool starts.
     subprocess.run(["xcrun", "simctl", "list", "--json"], check=True,
                    stdout=subprocess.DEVNULL, timeout=45)
     subprocess.run(["xcodebuild", "-project", str(PROJECT / "ZenPoC.xcodeproj"),
-                    "-scheme", "ZenAcceptance", "-configuration", "Acceptance",
+                    "-scheme", scheme, "-configuration", configuration,
                     "-sdk", "iphoneos", "-destination", "generic/platform=iOS",
                     "-derivedDataPath", str(work / "DerivedData"), "-archivePath", str(archive),
                     "CURRENT_PROJECT_VERSION=" + build, "CODE_SIGNING_ALLOWED=NO", "archive"], check=True)
-    report = check_archive(archive, sdk)
+    report = check_archive(archive, sdk, channel)
     app = app_in(archive)
     if info(app)["CFBundleVersion"] != build:
         raise ValueError("归档构建号与本次 GitHub 运行不符。")
@@ -89,7 +91,7 @@ def prepare(work, build):
                                  stderr=subprocess.STDOUT).stdout
     if not all(option in upload_help for option in ("--upload-app", "--apiKey", "--apiIssuer")):
         raise ValueError("当前 Xcode 上传工具缺少已配置的 IPA 上传或团队 API 认证选项。")
-    print(f"发布预检通过：{report['bundleID']}，构建 {build}，iOS SDK {sdk['sdkVersion']}，"
+    print(f"{scheme}/{configuration} 发布预检通过：{report['bundleID']}，构建 {build}，iOS SDK {sdk['sdkVersion']}，"
           f"{len(report['binaries'])} 个 arm64 产品的归档权限已读回。")
 
 
@@ -108,10 +110,11 @@ def apple_credentials():
     return values["APPLE_TEAM_ID"], values["ASC_KEY_ID"], issuer, pem
 
 
-def export_options(team):
+def export_options(team, channel="internal"):
+    build_target(channel)
     return {"method": "app-store-connect", "destination": "export", "teamID": team,
             "signingStyle": "automatic", "manageAppVersionAndBuildNumber": False,
-            "testFlightInternalTestingOnly": True}
+            "testFlightInternalTestingOnly": channel == "internal"}
 
 
 def only(paths, description):
@@ -121,13 +124,13 @@ def only(paths, description):
     return matches[0]
 
 
-def verify_export(ipa, scratch, expected, team):
+def verify_export(ipa, scratch, expected, team, channel="internal"):
     unpacked = scratch / "unpacked"
     subprocess.run(["ditto", "-x", "-k", str(ipa), str(unpacked)], check=True)
     app = only((unpacked / "Payload").glob("*.app"), "主程序")
     check_bundle(app, True, expected_team=team, expected_group=expected["ZenAppGroup"],
                  expected_id=expected["CFBundleIdentifier"], expected_build=expected["CFBundleVersion"],
-                 expected_version=expected["CFBundleShortVersionString"], distribution=True)
+                 expected_version=expected["CFBundleShortVersionString"], distribution=True, channel=channel)
     for bundle in component_bundles(app):
         # Reject a local/ad hoc seal or a leaf unrelated to the embedded profile.
         with tempfile.TemporaryDirectory(dir=scratch) as certificates:
@@ -140,10 +143,14 @@ def verify_export(ipa, scratch, expected, team):
     print("已核对导出 IPA 的团队、四个签名及分发描述文件、Family Controls 和共享 App Group。", flush=True)
 
 
-def publish(work):
+def publish(work, channel="internal"):
+    scheme, _ = build_target(channel)
     team, key_id, issuer, pem = apple_credentials()
-    archive = archive_path(work)
+    archive = archive_path(work, channel)
+    if info(archive).get("SchemeName") != scheme:
+        raise ValueError("归档方案与上传渠道不匹配")
     expected = info(app_in(archive))
+    validate_configuration(expected, channel)
     with tempfile.TemporaryDirectory(prefix="zen-upload-") as tmp:
         scratch = Path(tmp)
         keys = scratch / "private_keys"
@@ -154,14 +161,14 @@ def publish(work):
         subprocess.run(["openssl", "pkey", "-in", str(key_path), "-noout"], stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         options = scratch / "ExportOptions.plist"
-        options.write_bytes(plistlib.dumps(export_options(team)))
+        options.write_bytes(plistlib.dumps(export_options(team, channel)))
         exported = scratch / "export"
         subprocess.run(["xcodebuild", "-exportArchive", "-archivePath", str(archive),
                         "-exportPath", str(exported), "-exportOptionsPlist", str(options),
                         "-allowProvisioningUpdates", "-authenticationKeyPath", str(key_path),
                         "-authenticationKeyID", key_id, "-authenticationKeyIssuerID", issuer], check=True)
         ipa = only(exported.glob("*.ipa"), "导出的 IPA")
-        verify_export(ipa, scratch, expected, team)
+        verify_export(ipa, scratch, expected, team, channel)
         subprocess.run(["xcrun", "altool", "--upload-app", "-f", str(ipa), "-t", "ios",
                         "--apiKey", key_id, "--apiIssuer", issuer],
                        cwd=scratch, env={**os.environ, "API_PRIVATE_KEYS_DIR": str(keys)}, check=True)
@@ -176,11 +183,13 @@ def main():
     prep.add_argument("--build", required=True)
     upload = commands.add_parser("publish")
     upload.add_argument("work", type=Path)
+    for command in (prep, upload):
+        command.add_argument("--channel", choices=CHANNELS, default="internal")
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.work.resolve(), args.build)
+        prepare(args.work.resolve(), args.build, args.channel)
     else:
-        publish(args.work.resolve())
+        publish(args.work.resolve(), args.channel)
 
 
 if __name__ == "__main__":

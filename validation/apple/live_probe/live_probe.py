@@ -166,7 +166,7 @@ def sample_consent(evidence, driver, derived, device, bundle, request_passcode):
                                 approved_at = time.monotonic()
             if runner.poll() is not None:
                 finished_at = finished_at or time.monotonic()
-                if session_file in result and result[session_file]["stage"] in {"sessionStarted", "sessionError", "unapproved"}:
+                if session_file in result and result[session_file]["stage"] in {"sessionStarted", "sessionError", "unapproved", "needsAppSelection"}:
                     break
                 if time.monotonic() - finished_at >= (12 if approved_at else 4):
                     break
@@ -221,6 +221,11 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
         for name in ["App", "Config", "Shared", "Monitor", "Shield", "ShieldAction", "ZenPoC.xcodeproj"]:
             shutil.copytree(ROOT / name, project / name)
         shutil.copyfile(HERE / "ProbeApp.swift", project / "App/ZenApp.swift")
+        # Preserve the historical consent-sheet title only in this isolated probe.
+        probe_info = project / "Config/ZenApp-Info.plist"
+        metadata = plistlib.loads(probe_info.read_bytes())
+        metadata["CFBundleDisplayName"] = "Zen PoC"
+        probe_info.write_bytes(plistlib.dumps(metadata))
         derived = tmp / "DerivedData"
         scheme = "ZenAcceptance"
         action = "build"
@@ -315,9 +320,9 @@ def perform(evidence, reboot, screen_time_continue=False, request_passcode=False
             record = session
         else:
             record, _ = launch_and_sample(evidence, device, bundle, documents, "zen-session.json",
-                                          {"sessionStarted", "sessionError", "unapproved"}, ["--start"])
+                                          {"sessionStarted", "sessionError", "unapproved", "needsAppSelection"}, ["--start"])
         note("sessionSample", appRecord=record)
-        if not record or record["stage"] not in {"sessionStarted", "sessionError", "unapproved"}:
+        if not record or record["stage"] not in {"sessionStarted", "sessionError", "unapproved", "needsAppSelection"}:
             raise RuntimeError("The start probe did not finish")
         if record["stage"] != "sessionStarted":
             screenshot("session-result")

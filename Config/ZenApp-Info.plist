@@ -5,7 +5,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Zen PoC</string>
+	<string>Zen 专注</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>ZenBuildConfiguration</key>
+	<string>$(CONFIGURATION)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

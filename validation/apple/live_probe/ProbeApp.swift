@@ -15,6 +15,8 @@ struct ZenAuthorizationProbe: App {
 
 private struct ProbeView: View {
     @State private var started = false
+    @State private var picker = false
+    @State private var selection = FamilyActivitySelection()
     @State private var displayed = "Waiting for foreground"
     private let readOnly = CommandLine.arguments.contains("--read-only")
     private let startRequested = CommandLine.arguments.contains("--start")
@@ -27,6 +29,7 @@ private struct ProbeView: View {
 
     var body: some View {
         VStack { Text("Zen simulator probe").font(.headline); Text(displayed) }
+            .familyActivityPicker(isPresented: $picker, selection: $selection)
             .task { @MainActor in
                 guard !started else { return }
                 started = true
@@ -125,12 +128,20 @@ private struct ProbeView: View {
             try write("unapproved", filename: "zen-session.json")
             return
         }
+        // A real non-empty choice is required, including on the simulator.
+        // Never manufacture an opaque token or weaken production safeguards.
+        try write("needsAppSelection", filename: "zen-session.json")
+        picker = true
+        while picker { try await Task.sleep(nanoseconds: 200_000_000) }
+        guard !selection.applicationTokens.isEmpty, selection.categoryTokens.isEmpty,
+              selection.webDomainTokens.isEmpty else {
+            try write("sessionError", ["reason": "No individual application selected"], filename: "zen-session.json")
+            return
+        }
         try write("startingSession", filename: "zen-session.json")
         var info: [String: Any] = [:]
         do {
-            let snapshot = try await Task.detached {
-                try ZenEngine.start(duration: 300, allowedApplications: [])
-            }.value
+            let snapshot = try await ZenEngine.start(duration: 300, allowedApplications: selection.applicationTokens)
             info["store"] = store()
             info["registered"] = DeviceActivityCenter().activities.map(\.rawValue)
             if let session = snapshot.sessions.last {

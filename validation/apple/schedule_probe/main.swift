@@ -40,7 +40,7 @@ struct Trial: Encodable {
 }
 
 // Calculate every window independently. Only the app calls startMonitoring.
-let results = [Trial(duration: 300), Trial(duration: 960)]
+let results = [300.0, 960, 1800, 3600, 5400, 7200].map { Trial(duration: $0) }
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 FileHandle.standardOutput.write(try encoder.encode(results))

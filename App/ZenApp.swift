@@ -9,309 +9,407 @@ struct ZenApp: App {
     }
 }
 
-// Disk and Screen Time calls can wait for the monitor extension's transaction.
-private actor SessionClient {
-    func read() throws -> ZenSnapshot {
-        try ZenEngine.snapshot()
-    }
-
-    func start(seconds: Int, exceptions: Set<ApplicationToken>) throws -> ZenSnapshot {
-        try ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions)
-    }
-
-    func recover(source: String) throws -> ZenSnapshot {
-        try ZenEngine.reconcile(source: source)
-    }
-}
-
-@MainActor
-private final class SessionModel: ObservableObject {
-    @Published private(set) var snapshot: ZenSnapshot?
-    @Published private(set) var readError: String?
-    @Published private(set) var busy = false
-    private let client = SessionClient()
-    private var revision = 0
-
-    func read(foregroundEntry: Bool, revoked: Bool) async {
-        guard !busy else { return }
-        let observedRevision = revision
-        do {
-            let value = try await client.read()
-            guard observedRevision == revision else { return }
-            // Log foreground repairs separately from device or shield callbacks.
-            let staleAdmission = value.pending.contains {
-                $0.endTime.timeIntervalSince($0.startTime) - $0.timing().remaining > 60 || $0.timing().isExpired
-            }
-            if value.phase == .recovering || staleAdmission ||
-                (foregroundEntry && !value.sessions.isEmpty) || (revoked && !value.sessions.isEmpty) {
-                await recover(source: "app.foregroundRecovery")
-            } else {
-                snapshot = value
-                readError = nil
-            }
-        } catch {
-            guard observedRevision == revision else { return }
-            snapshot = nil
-            readError = error.localizedDescription
-            if foregroundEntry { await recover(source: "app.foregroundRecovery") }
-        }
-    }
-
-    func start(seconds: Int, exceptions: Set<ApplicationToken>) async throws {
-        guard !busy else { throw ActionError.inProgress }
-        revision += 1
-        busy = true
-        defer { busy = false }
-        snapshot = try await client.start(seconds: seconds, exceptions: exceptions)
-        readError = nil
-    }
-
-    func recover(source: String = "app.manualRecovery") async {
-        guard !busy else { return }
-        revision += 1
-        busy = true
-        defer { busy = false }
-        do {
-            snapshot = try await client.recover(source: source)
-            readError = nil
-        } catch {
-            snapshot = nil
-            readError = error.localizedDescription
-        }
-    }
-
-    private enum ActionError: LocalizedError {
-        case inProgress
-        var errorDescription: String? { "正在写入规则，请稍候。" }
-    }
-}
-
 private enum Panel: String, Identifiable {
-    case start, overlap, evidence
+    case start, help, privacy
+    #if DEBUG
+    case overlap
+    #endif
+    #if DEBUG || ZEN_ACCEPTANCE
+    case evidence
+    #endif
     var id: Self { self }
+}
+
+private enum FocusDuration {
+    #if DEBUG
+    static let options = [30, 60, 180, 300, 960, 1800, 3600, 5400, 7200]
+    static let initial = 300
+    #elseif ZEN_ACCEPTANCE
+    static let options = [300, 960]
+    static let initial = 300
+    #else
+    static let options = [1800, 3600, 5400, 7200]
+    static let initial = 1800
+    #endif
+
+    static func label(_ seconds: Int) -> String {
+        seconds < 60 ? "\(seconds) 秒" : "\(seconds / 60) 分钟"
+    }
+}
+
+private enum ZenColor {
+    static let sky = Color(red: 0.21, green: 0.21, blue: 0.41)
+    static let lake = Color(red: 0.085, green: 0.09, blue: 0.19)
+    static let moon = Color(red: 1.0, green: 0.96, blue: 0.84)
+    static let mist = Color(red: 0.82, green: 0.83, blue: 0.96)
+}
+
+// The same crescent and ink colours as the app icon. All content, including
+// the timer, remains readable with Reduce Motion and large text sizes.
+private struct NightSky: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [ZenColor.sky, ZenColor.lake], startPoint: .top, endPoint: .bottom)
+            Canvas { context, size in
+                let w = size.width, h = size.height
+                for i in 1...44 {
+                    let x = CGFloat((i * 73 + i * i * 11) % 101) / 101 * w
+                    let y = CGFloat((i * 41 + i * i * 7) % 103) / 103 * h * 0.61
+                    let d = CGFloat(i % 3 + 1) * 0.82
+                    context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: d, height: d)),
+                                 with: .color(ZenColor.moon.opacity(i % 5 == 0 ? 0.78 : 0.32)))
+                }
+                for i in 0..<3 {
+                    let y = h * (0.47 + CGFloat(i) * 0.049)
+                    var ridge = Path()
+                    ridge.move(to: CGPoint(x: 0, y: y))
+                    ridge.addCurve(to: CGPoint(x: w, y: y - h * 0.055),
+                                   control1: CGPoint(x: w * 0.38, y: y + (i == 1 ? -0.15 : 0.09) * h),
+                                   control2: CGPoint(x: w * 0.73, y: y + (i == 1 ? 0.12 : -0.07) * h))
+                    ridge.addLine(to: CGPoint(x: w, y: h))
+                    ridge.addLine(to: CGPoint(x: 0, y: h))
+                    ridge.closeSubpath()
+                    context.fill(ridge, with: .linearGradient(
+                        Gradient(colors: [ZenColor.mist.opacity(0.08), ZenColor.lake.opacity(0.65)]),
+                        startPoint: CGPoint(x: 0, y: y - h * 0.1), endPoint: CGPoint(x: 0, y: h * 0.72)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+        .ignoresSafeArea()
+    }
+}
+
+private struct FocusDial: View {
+    let seconds: Int
+    let progress: Double
+    let caption: String
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(.white.opacity(0.14), lineWidth: 3)
+            Circle().trim(from: 0, to: min(1, max(0, progress)))
+                .stroke(ZenColor.moon, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 10) {
+                Image(systemName: "moon.stars.fill").font(.title2).foregroundStyle(ZenColor.moon)
+                Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
+                    .font(.system(size: 49, weight: .medium, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                Text(caption).font(.subheadline).foregroundStyle(ZenColor.mist).lineLimit(2)
+            }
+            .padding(.horizontal, 22)
+        }
+        .frame(maxWidth: 234)
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(caption)，\(seconds / 60) 分 \(seconds % 60) 秒")
+    }
+}
+
+private struct MoonButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(ZenColor.lake)
+            .background(ZenColor.moon, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .opacity(!enabled ? 0.45 : (configuration.isPressed ? 0.78 : 1))
+    }
 }
 
 private struct SessionView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ObservedObject private var authorization = AuthorizationCenter.shared
     @StateObject private var model = SessionModel()
     @State private var panel: Panel?
-    @State private var requestingAccess = false
-    @State private var authorizationError: String?
+    @State private var seconds = FocusDuration.initial
 
     var body: some View {
-        NavigationStack {
-            List {
-                if let error = model.readError {
-                    Section("共享状态读取异常") {
-                        Text(error)
-                        recoveryButton
-                    }
-                }
-                if let snapshot = model.snapshot {
-                    if snapshot.sessions.isEmpty {
-                        Section("准备") {
-                            Text("选择专注时段内仍可打开的 App，然后开始计时。")
-                            accessStatus
-                            if authorization.authorizationStatus.permitsZenSessions {
-                                Button("选择白名单和时长") { panel = .start }
-                                    .disabled(model.busy || model.readError != nil)
-                            } else {
-                                Button("授权屏幕使用时间") {
-                                    Task { await requestAccess() }
-                                }
-                                .disabled(requestingAccess)
-                            }
-                            if let error = authorizationError {
-                                Text(error).foregroundStyle(.red)
-                            }
+        ZStack {
+            NightSky()
+            ScrollView {
+                VStack(spacing: 26) {
+                    HStack {
+                        Text("Zen 专注").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        Button { panel = .help } label: {
+                            Label("使用说明", systemImage: "questionmark.circle").font(.subheadline)
+                                .frame(minHeight: 44)
                         }
-                        if snapshot.phase == .arming || snapshot.phase == .recovering ||
-                            snapshot.phase == .expired {
-                            Section { recoveryButton }
+                        .accessibilityIdentifier("help")
+                    }
+                    if model.readError != nil {
+                        recovery("暂时无法读取专注状态。请解锁 iPhone 后重试。")
+                    } else if let state = model.snapshot {
+                        if state.isReady {
+                            ready(state)
+                        } else if state.phase == .locked && !state.sessions.isEmpty {
+                            locked(state)
+                        } else {
+                            recovery("正在核对系统限制与结束时间。到期后仍无法打开 App 时，请重试。")
                         }
                     } else {
-                        lockedSections(snapshot)
+                        ProgressView("正在读取专注状态").tint(ZenColor.moon)
                     }
-                    Section {
-                        Button("查看实验日志") { panel = .evidence }
-                        LabeledContent("会话核对结果", value: snapshot.phase.rawValue)
-                    }
-                } else if model.readError == nil {
-                    ProgressView("读取会话")
+                    Button("隐私政策") { panel = .privacy }
+                        .font(.footnote).foregroundStyle(ZenColor.mist).frame(minHeight: 44)
+                    #if DEBUG || ZEN_ACCEPTANCE
+                    Button("查看验收记录") { panel = .evidence }
+                    #endif
                 }
-            }
-            .navigationTitle("Zen Mode")
-            .sheet(item: $panel) { current in
-                switch current {
-                case .start, .overlap:
-                    RuleEditor(model: model, isOverlap: current == .overlap)
-                case .evidence:
-                    EvidenceView(events: model.snapshot?.events ?? [])
-                }
+                .padding(.horizontal, 26).padding(.top, 10).padding(.bottom, 28)
+                .frame(maxWidth: 510)
+                .frame(maxWidth: .infinity)
             }
         }
-        // The foreground is another chance to repair a missed or interrupted release.
+        .foregroundStyle(.white)
+        .tint(ZenColor.moon)
+        .preferredColorScheme(.dark)
+        .sheet(item: $panel) { item in
+            Group {
+                switch item {
+                case .start: RuleEditor(model: model, seconds: seconds, isOverlap: false)
+                case .help: HelpView(model: model, privacyOnly: false)
+                case .privacy: HelpView(model: model, privacyOnly: true)
+                #if DEBUG
+                case .overlap: RuleEditor(model: model, seconds: seconds, isOverlap: true)
+                #endif
+                #if DEBUG || ZEN_ACCEPTANCE
+                case .evidence: EvidenceView(events: model.snapshot?.events ?? [])
+                #endif
+                }
+            }
+            .tint(.indigo)
+            .preferredColorScheme(nil)
+        }
+        .onChange(of: authorization.authorizationStatus) { status in
+            model.authorizationChanged(status)
+            Task { await model.read(foregroundEntry: true, revoked: status == .denied) }
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             var entering = true
             while !Task.isCancelled {
                 await model.read(foregroundEntry: entering, revoked: authorization.authorizationStatus == .denied)
                 entering = false
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                #if targetEnvironment(simulator)
+                presentScreenshotDestinationIfRequested()
+                #endif
+                do { try await Task.sleep(nanoseconds: 2_000_000_000) }
+                catch { break }
             }
         }
     }
 
-    private var accessStatus: some View {
-        let text: String
-        let status = authorization.authorizationStatus
-        if status.permitsZenSessions {
-            text = "已授权"
-        } else if status == .denied {
-            text = "已拒绝，可在系统设置中更改"
-        } else if status == .notDetermined {
-            text = "待授权"
-        } else {
-            text = "未识别的授权状态"
-        }
-        return LabeledContent("屏幕使用时间", value: text)
+    #if targetEnvironment(simulator)
+    // Navigate to real, publicly reachable screens on the simulator only.
+    // No simulated authorizations, timers, app tokens or policy data.
+    @State private var visitedDestination = false
+    private func presentScreenshotDestinationIfRequested() {
+        guard !visitedDestination, model.snapshot?.isReady == true else { return }
+        visitedDestination = true
+        let arguments = CommandLine.arguments
+        if arguments.contains("--show-setup") { panel = .start }
+        if arguments.contains("--show-help") { panel = .help }
     }
+    #endif
 
-    private func requestAccess() async {
-        requestingAccess = true
-        defer { requestingAccess = false }
-        do {
-            try await authorization.requestAuthorization(for: .individual)
-            authorizationError = nil
-        } catch {
-            authorizationError = error.localizedDescription
+    @ViewBuilder private func ready(_ state: ZenSnapshot) -> some View {
+        FocusDial(seconds: seconds, progress: 1, caption: "专注时长")
+            .padding(.vertical, 14)
+        if state.phase == .failedSafe {
+            Text("上一次专注因权限或系统状态变化而中断。请核对需要使用的 App 后再开始。")
+                .font(.callout).foregroundStyle(ZenColor.moon)
+        } else if state.phase == .unlocked {
+            Label("上一次专注已结束", systemImage: "checkmark.circle")
         }
-    }
-
-    @ViewBuilder
-    private func lockedSections(_ snapshot: ZenSnapshot) -> some View {
-        Section("会话") {
-            ForEach(snapshot.sessions.sorted { $0.endTime < $1.endTime }, id: \.id) { session in
-                VStack(alignment: .leading, spacing: 4) {
-                    TimelineView(.periodic(from: .now, by: 1)) { clock in
-                        let seconds = Int(ceil(session.timing(at: clock.date).remaining))
-                        Text(seconds == 0 ? "期限已到，等待核对" :
-                             String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                            .font(.title.monospacedDigit())
-                    }
-                    Text("原定截止 \(session.endTime.formatted(date: .abbreviated, time: .standard))")
-                        .font(.caption)
+        let columns = typeSize.isAccessibilitySize ? 2 : min(4, FocusDuration.options.count)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: columns), spacing: 12) {
+            ForEach(FocusDuration.options, id: \.self) { item in
+                Button { seconds = item } label: {
+                    Text(FocusDuration.label(item)).font(.subheadline.weight(.medium))
+                        .minimumScaleFactor(0.75).lineLimit(2)
+                        .padding(.horizontal, 2).frame(maxWidth: .infinity, minHeight: 47)
+                        .background(.white.opacity(seconds == item ? 0.17 : 0.055), in: Capsule())
+                        .overlay(Capsule().stroke(seconds == item ? ZenColor.moon : .clear, lineWidth: 1.5))
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(seconds == item ? .isSelected : [])
             }
-            Text("会话内无法提前结束。")
-            accessStatus
         }
-        Section("所有未清理规则共同允许的 App") {
-            let exceptions = ZenPolicy.allowedApplications(snapshot.sessions.map(\.allowedApplications)) ?? []
-            if exceptions.isEmpty {
-                Text("没有显式 App 例外")
+        VStack(alignment: .leading, spacing: 14) {
+            information("checkmark.circle", "选好需要的 App，其余受支持的 App 将暂时受限。")
+            information("lock", "开始后，Zen 内不能提前结束。到期由系统恢复，延迟时可手动核对。")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        Button("设置允许的 App") { panel = .start }
+            .buttonStyle(MoonButton()).disabled(model.busy).accessibilityIdentifier("setup")
+    }
+
+    private func information(_ icon: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon).frame(width: 20).foregroundStyle(ZenColor.moon).accessibilityHidden(true)
+            Text(text).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout).foregroundStyle(ZenColor.mist)
+    }
+
+    @ViewBuilder private func locked(_ state: ZenSnapshot) -> some View {
+        ForEach(state.sessions.sorted { $0.endTime < $1.endTime }) { session in
+            TimelineView(.periodic(from: .now, by: 1)) { clock in
+                let remaining = session.timing(at: clock.date).remaining
+                let total = max(1, session.endTime.timeIntervalSince(session.startTime))
+                let seconds = min(Int(total), Int(ceil(remaining)))
+                FocusDial(seconds: seconds, progress: remaining / total, caption: seconds == 0 ? "正在恢复" : "剩余时间")
             }
+            Text("预计 \(session.endTime.formatted(date: .omitted, time: .standard)) 结束")
+                .font(.headline)
+        }
+        if !authorization.authorizationStatus.permitsZenSessions {
+            Text("尚未确认屏幕使用时间权限，实际限制可能有变化。").font(.callout)
+            accessButton
+            if let message = model.authorizationError { Text(message).font(.callout) }
+        }
+        VStack(alignment: .leading, spacing: 14) {
+            Text("允许使用").font(.headline)
+            let exceptions = ZenPolicy.allowedApplications(state.sessions.map(\.allowedApplications)) ?? []
             ForEach(Array(exceptions), id: \.self) { token in Label(token) }
+            information("lock", "专注期间不能在 Zen 内提前结束。")
         }
-        if snapshot.sessions.contains(where: { $0.timing().isExpired }) ||
-            snapshot.phase == .arming || snapshot.phase == .recovering {
-            Section {
-                recoveryButton
-            } footer: {
-                Text("重试会核对当前规则，并在日志中标明前台恢复。")
-            }
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 22))
         #if DEBUG
-        if snapshot.sessions.count < 8 && snapshot.sessions.allSatisfy({ !$0.timing().isExpired }) {
-            Section("重叠规则实验") {
-                Button("叠加实验规则") { panel = .overlap }
-                    .disabled(model.busy || !authorization.authorizationStatus.permitsZenSessions)
-            }
+        if state.sessions.count < 8 {
+            Button("叠加实验规则") { panel = .overlap }
+                .disabled(model.busy || !authorization.authorizationStatus.permitsZenSessions)
         }
         #endif
     }
 
-    private var recoveryButton: some View {
-        Button("运行前台恢复") { Task { await model.recover() } }
-            .disabled(model.busy)
+    private var accessButton: some View {
+        Button(model.requestingAccess ? "正在确认权限…" : "确认屏幕使用时间权限") {
+            Task { await model.requestAccess() }
+        }.disabled(model.requestingAccess || model.busy)
+    }
+
+    @ViewBuilder private func recovery(_ explanation: String) -> some View {
+        Image(systemName: "clock.arrow.circlepath").font(.largeTitle).foregroundStyle(ZenColor.moon)
+        Text(explanation).multilineTextAlignment(.center)
+        Button("重新核对") { Task { await model.recover() } }
+            .buttonStyle(MoonButton()).disabled(model.busy)
+        if model.snapshot?.sessions.isEmpty == false && !authorization.authorizationStatus.permitsZenSessions {
+            accessButton
+        }
+        Text("如果已过结束时间且仍无法恢复，请查看「使用说明」中的恢复步骤。")
+            .font(.callout).foregroundStyle(ZenColor.mist)
     }
 }
 
 private struct RuleEditor: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var model: SessionModel
+    let seconds: Int
     let isOverlap: Bool
     @ObservedObject private var authorization = AuthorizationCenter.shared
     @State private var selection = FamilyActivitySelection()
     @State private var showPicker = false
+    @State private var confirm = false
     @State private var errorMessage: String?
-    #if DEBUG
-    private let choices = [30, 60, 180, 300, 960, 1800, 3600, 5400, 7200]
-    @State private var seconds = 300
-    #elseif ZEN_ACCEPTANCE
-    private let choices = [300, 960]
-    @State private var seconds = 300
-    #else
-    private let choices = [1800, 3600, 5400, 7200]
-    @State private var seconds = 1800
-    #endif
+    @State private var starting = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Button("选择允许的 App") { showPicker = true }
-                    ForEach(Array(selection.applicationTokens), id: \.self) { token in Label(token) }
-                    if selection.applicationTokens.isEmpty {
-                        Text("当前没有显式 App 例外").foregroundStyle(.secondary)
+                    LabeledContent("专注时长", value: FocusDuration.label(seconds))
+                    Label("开始后，Zen 内不能提前结束。", systemImage: "lock")
+                }
+                Section {
+                    if authorization.authorizationStatus.permitsZenSessions {
+                        Label("已允许访问屏幕使用时间", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    } else {
+                        Button(model.requestingAccess ? "正在确认权限…" : "允许访问屏幕使用时间") {
+                            Task { await model.requestAccess() }
+                        }.disabled(model.requestingAccess || model.busy)
+                        if authorization.authorizationStatus == .denied {
+                            Text("权限已关闭。请在 iPhone「设置」的「屏幕使用时间」中重新允许 Zen，然后重新选择 App。")
+                        }
+                        if let message = model.authorizationError { Text(message).foregroundStyle(.secondary) }
                     }
-                    if let reason = selectionIssue { Text(reason).foregroundStyle(.red) }
                 } header: {
-                    Text("白名单")
+                    Text("屏幕使用时间")
                 } footer: {
-                    Text("展开分类并点选具体 App。请逐项验证电话、信息和地图在设备上的实际可用性。")
+                    Text("Zen 使用 Apple 的系统权限来限制其他 App。选择与计时保存在本机，无需注册账号。")
                 }
                 Section {
-                    Picker("持续时长", selection: $seconds) {
-                        ForEach(choices, id: \.self) { option in
-                            Text(durationLabel(option)).tag(option)
-                        }
+                    Button(selection.applicationTokens.isEmpty ? "选择允许的 App" : "修改选择") {
+                        errorMessage = nil
+                        showPicker = true
                     }
+                    .disabled(!authorization.authorizationStatus.permitsZenSessions || model.busy)
+                    ForEach(Array(selection.applicationTokens), id: \.self) { token in Label(token) }
+                    if let issue = selectionIssue { Text(issue).foregroundStyle(.red) }
+                } header: {
+                    Text("保留需要的 App")
                 } footer: {
-                    if seconds < 900 {
-                        Text("短时组使用已开始的监控区间。16 分钟组用于对照。")
-                    }
+                    Text("展开分类，点选 1 到 50 个具体 App。请核对通话、信息、地图等需要的功能。部分系统 App 由 iOS 管理，可能无法选择。")
                 }
                 Section {
-                    Button("开始 \(durationLabel(seconds)) Zen") {
-                        Task {
-                            do {
-                                try await model.start(seconds: seconds, exceptions: selection.applicationTokens)
-                                dismiss()
-                            } catch {
-                                errorMessage = error.localizedDescription
-                            }
+                    Button { confirm = true } label: {
+                        if starting {
+                            ProgressView("正在确认到期恢复和屏蔽设置…")
+                        } else {
+                            Text("开始 \(FocusDuration.label(seconds))专注").fontWeight(.semibold)
                         }
                     }
-                    .disabled(model.busy || selectionIssue != nil || !authorization.authorizationStatus.permitsZenSessions)
-                    if let error = errorMessage { Text(error).foregroundStyle(.red) }
-                } footer: {
-                    if isOverlap {
-                        Text("两条规则各自到期。重叠期间只允许两份白名单中共有的 App。")
+                    .disabled(!canStart)
+                    if let message = errorMessage { Text(message).foregroundStyle(.red) }
+                    if model.readError != nil || model.snapshot?.phase == .recovering {
+                        Text("请先返回首页核对专注状态。")
                     }
+                } footer: {
+                    if isOverlap { Text("重叠时只保留两次选择中共同的 App。") }
+                    #if DEBUG || ZEN_ACCEPTANCE
+                    if seconds < 900 { Text("短时试验使用已开始的监控区间，请与 16 分钟组对照。") }
+                    #endif
                 }
             }
-            .disabled(model.busy)
-            .navigationTitle(isOverlap ? "叠加实验规则" : "配置 Zen")
+            .disabled(starting)
+            .navigationTitle("设置专注")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("返回") { dismiss() }.disabled(model.busy)
+                    Button("返回") { dismiss() }.disabled(starting)
                 }
             }
             .familyActivityPicker(isPresented: $showPicker, selection: $selection)
+            .onChange(of: authorization.authorizationStatus) { status in
+                guard !status.permitsZenSessions else { return }
+                confirm = false
+                showPicker = false
+                selection = FamilyActivitySelection()
+                errorMessage = nil
+            }
+            .confirmationDialog("已确认需要使用的 App 吗？", isPresented: $confirm, titleVisibility: .visible) {
+                Button("已确认，开始 \(FocusDuration.label(seconds))") { begin() }
+                Button("再检查一下", role: .cancel) {}
+            } message: {
+                Text("已选 \(selection.applicationTokens.count) 个 App。请确保需要的通信和出行功能可用。开始后无法在 Zen 内提前结束。")
+            }
         }
-        .interactiveDismissDisabled(model.busy)
+        .interactiveDismissDisabled(starting)
+    }
+
+    private var canStart: Bool {
+        let ready = isOverlap ? model.snapshot?.phase == .locked : model.snapshot?.isReady == true
+        return ready && !starting && !model.busy && !model.requestingAccess &&
+            !selection.applicationTokens.isEmpty && selectionIssue == nil &&
+            authorization.authorizationStatus.permitsZenSessions
     }
 
     private var selectionIssue: String? {
@@ -321,11 +419,83 @@ private struct RuleEditor: View {
         return selection.applicationTokens.count > 50 ? "最多可选择 50 个 App。" : nil
     }
 
-    private func durationLabel(_ seconds: Int) -> String {
-        seconds < 60 ? "\(seconds) 秒" : "\(seconds / 60) 分钟"
+    private func begin() {
+        guard canStart else { return }
+        let tokens = selection.applicationTokens
+        starting = true
+        errorMessage = nil
+        Task {
+            defer { starting = false }
+            do {
+                try await model.start(seconds: seconds, exceptions: tokens)
+                dismiss()
+            } catch {
+                errorMessage = (error as? ZenError)?.message ?? "未能开始专注，请返回首页核对状态。"
+            }
+        }
     }
 }
 
+private struct HelpView: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var model: SessionModel
+    let privacyOnly: Bool
+    @State private var confirmDelete = false
+    @State private var deleteStatus: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !privacyOnly {
+                    Section("开始专注") {
+                        Label("选择时长，进入「设置允许的 App」。", systemImage: "timer")
+                        Label("允许访问屏幕使用时间。展开分类，逐个选择要保留的 App。", systemImage: "checkmark.circle")
+                        Label("确认必要功能可用后开始。Zen 内没有提前结束按钮。", systemImage: "lock")
+                    }
+                    Section("到期仍无法打开 App") {
+                        Text("1. 在屏蔽页点「核对结束时间」，再打开受限的 App。")
+                        Text("2. 打开 Zen 并稍候。若出现「重新核对」，请点它。其他屏幕使用时间规则可能仍然生效。")
+                        Text("3. 如需紧急恢复，可到 iPhone「设置」的「屏幕使用时间」关闭 Zen 的访问权限。再次授权后请重新选择 App。")
+                    }
+                    Section("系统限制") {
+                        Text("授权可在系统设置中关闭。删除 Zen、手动改时间或系统异常，都可能提前结束。锁屏或重启后，系统处理到期恢复可能有延迟。")
+                        Text("限制仅针对系统支持的 App。Zen 不单独过滤网站。请避免在需要关键通信或导航时首次尝试。")
+                    }
+                }
+                Section("隐私政策") {
+                    Text("Zen 不要求注册，不含广告、追踪或第三方分析服务。Zen 不向开发者上传你选择的 App、专注时段或使用记录。")
+                    Text("为执行专注和到期恢复，Zen 及相关扩展在本机共享系统提供的 App 标识、时间和状态。结束并完成清理后移除本次选择。")
+                    Text("本地诊断记录最多 256 条，包含时间、随机会话编号和处理结果。新记录会替换旧记录。清除记录不会提前结束专注。")
+                    Button("清除本机诊断记录", role: .destructive) { confirmDelete = true }
+                        .disabled(model.busy)
+                    if let status = deleteStatus { Text(status).font(.footnote) }
+                    Text("你可在系统设置中撤回授权。删除 App 会移除其本地数据。打开下方网页将访问 GitHub，提交公开反馈时请勿附上私人信息。")
+                    Link("在线隐私政策", destination: URL(string: "https://github.com/JoJoJoinme/ZenPoC/blob/master/PRIVACY.md")!)
+                    Link("帮助与联系方式", destination: URL(string: "https://github.com/JoJoJoinme/ZenPoC/blob/master/SUPPORT.md")!)
+                }
+            }
+            .navigationTitle(privacyOnly ? "隐私政策" : "使用说明")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+            }
+            .confirmationDialog("清除本机诊断记录？", isPresented: $confirmDelete) {
+                Button("清除记录", role: .destructive) {
+                    Task {
+                        do {
+                            try await model.eraseHistory()
+                            deleteStatus = "已清除旧记录。后续专注操作会生成新的记录。"
+                        } catch {
+                            deleteStatus = "清除失败，请稍后重试。"
+                        }
+                    }
+                }
+                Button("取消", role: .cancel) {}
+            }
+        }
+    }
+}
+
+#if DEBUG || ZEN_ACCEPTANCE
 private struct EvidenceView: View {
     @Environment(\.dismiss) private var dismiss
     let events: [ZenEvent]
@@ -350,3 +520,4 @@ private struct EvidenceView: View {
         }
     }
 }
+#endif

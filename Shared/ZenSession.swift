@@ -44,7 +44,8 @@ struct ZenSession: Codable, Identifiable {
         let duration = max(0, endTime.timeIntervalSince(startTime))
         // Legacy records and observed clock resets have only their wall deadline
         // and the previously observed remaining budget to guide recovery.
-        let wall = now < startTime ? 0 : max(0, min(duration, endTime.timeIntervalSince(now)))
+        let untilDeadline = endTime.timeIntervalSince(now)
+        let wall = now < startTime ? 0 : max(0, min(duration, untilDeadline))
         guard let anchor = continuousStart, let current = continuous else {
             return Timing(remaining: wall, basis: "legacy-wall", wallSkew: nil)
         }
@@ -54,10 +55,13 @@ struct ZenSession: Codable, Identifiable {
             let previousRemaining = max(0, budget - (latest - anchor))
             return Timing(remaining: min(previousRemaining, wall), basis: "reboot-fallback", wallSkew: nil)
         }
+        // A new boot can catch up with the old uptime before the next read.
+        // No callback may extend the commitment past its original deadline.
+        // A user advancing the wall clock can therefore release it early.
         let signedRemaining = budget - (current - anchor)
         return Timing(
-            remaining: max(0, signedRemaining), basis: "continuous",
-            wallSkew: signedRemaining - endTime.timeIntervalSince(now)
+            remaining: max(0, min(signedRemaining, untilDeadline)), basis: "continuous",
+            wallSkew: signedRemaining - untilDeadline
         )
     }
 
@@ -66,7 +70,9 @@ struct ZenSession: Codable, Identifiable {
     mutating func refreshClockAnchor(at now: Date, continuous: TimeInterval?) -> String? {
         guard let current = continuous else { return nil }
         let value = timing(at: now, continuous: current)
-        if value.basis != "continuous" {
+        // Keep any shorter observed budget, including when a clock change
+        // is undone later in the same boot.
+        if value.basis != "continuous" || (value.wallSkew ?? 0) > 0 {
             continuousStart = current
             anchorRemaining = value.remaining
         }
@@ -88,6 +94,11 @@ struct ZenSnapshot: Codable {
     var phase: ZenPhase = .idle
     var events: [ZenEvent] = []
     fileprivate(set) var pending: [ZenSession] = []
+
+    var isReady: Bool {
+        sessions.isEmpty && pending.isEmpty &&
+            (phase == .idle || phase == .unlocked || phase == .failedSafe)
+    }
 
     mutating func refreshClockAnchors(at now: Date, continuous: TimeInterval? = ZenPolicy.continuousTime()) {
         for i in sessions.indices {

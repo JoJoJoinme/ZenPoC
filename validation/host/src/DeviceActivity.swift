@@ -1,0 +1,44 @@
+import AuditIO
+import Foundation
+
+public struct DeviceActivityName: Hashable, Codable {
+  public let rawValue: String
+  public init(_ name: String) { rawValue = name }
+}
+public struct DeviceActivitySchedule {
+  public let nextInterval: DateInterval?
+  public init(intervalStart: DateComponents, intervalEnd: DateComponents, repeats: Bool) {
+    precondition(!repeats)
+    // This double only converts Gregorian components. It cannot test
+    // Apple's registration rules, scheduling, time zones, or wakeups.
+    nextInterval = DateInterval(start: intervalStart.date!, end: intervalEnd.date!)
+  }
+}
+
+public final class DeviceActivityCenter {
+  public init() {}
+  public var activities: [DeviceActivityName] {
+    Array(AuditIO.get([DeviceActivityName].self, "monitors.json") ?? [])
+  }
+  public enum SimulatedError: Error { case registration }
+  public func startMonitoring(_ name: DeviceActivityName, during schedule: DeviceActivitySchedule)
+    throws
+  {
+    let step = name.rawValue.hasPrefix("zen.session.recovery.") ? "backup" : "primary"
+    if ProcessInfo.processInfo.environment["ZEN_REVIEW_FAIL"] == step {
+      throw SimulatedError.registration
+    }
+    if ProcessInfo.processInfo.environment["ZEN_REVIEW_DROP"] != step {
+      AuditIO.put(activities.filter { $0 != name } + [name], "monitors.json")
+    }
+  }
+  public func stopMonitoring(_ names: [DeviceActivityName]) {
+    AuditIO.put(activities.filter { !names.contains($0) }, "monitors.json")
+  }
+}
+
+open class DeviceActivityMonitor {
+  public init() {}
+  open func intervalDidStart(for activity: DeviceActivityName) {}
+  open func intervalDidEnd(for activity: DeviceActivityName) {}
+}

@@ -1,7 +1,7 @@
-"""Archive the unsigned acceptance build with the selected Xcode, or run it on iOS 27.
+"""Archive an unsigned Acceptance or Release build with the selected Xcode, or run it on iOS 27.
 
 From the project root on an Apple silicon Mac with Xcode 27 selected:
-  python3 validation/apple/check.py sdk
+  python3 validation/apple/check.py sdk --channel release
   python3 validation/apple/check.py sdk --require-sdk-major 27 --report /tmp/zen-preflight.json
   python3 validation/apple/check.py sim --launch
   python3 validation/apple/check.py device --udid DEVICE_UDID --launch
@@ -38,14 +38,34 @@ def capture(*cmd):
     return subprocess.check_output(cmd)
 
 
-def simulator(udid):
+CHANNELS = {"internal": ("ZenAcceptance", "Acceptance"), "release": ("ZenApp", "Release")}
+
+
+def build_target(channel):
+    if channel not in CHANNELS:
+        raise ValueError("未知发布渠道")
+    return CHANNELS[channel]
+
+
+def validate_configuration(info, channel):
+    _, configuration = build_target(channel)
+    if info.get("ZenBuildConfiguration") != configuration:
+        raise ValueError(f"发布渠道与主程序配置不匹配，需要 {configuration}")
+    if info.get("CFBundleDisplayName") != "Zen 专注":
+        raise ValueError("应用显示名称不匹配")
+    if info.get("ITSAppUsesNonExemptEncryption") is not False:
+        raise ValueError("请核对当前版本的出口合规声明")
+
+
+def simulator(udid, pro_max=False):
     devices = json.loads(capture("xcrun", "simctl", "list", "devices", "available", "--json"))
     matches = []
     for runtime, entries in devices["devices"].items():
         if not re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-27(?:-\d+)*", runtime):
             continue
         for device in entries:
-            if device.get("deviceTypeIdentifier") != "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro":
+            model = "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro" + ("-Max" if pro_max else "")
+            if device.get("deviceTypeIdentifier") != model:
                 continue
             if udid is None or device["udid"].lower() == udid.lower():
                 matches.append((device["udid"], runtime))
@@ -123,8 +143,10 @@ def check_app_icon(app, info):
 
 
 def check_bundle(app, signed, *, expected_team=None, expected_group=None, expected_id=None,
-                 expected_build=None, expected_version=None, distribution=False):
+                 expected_build=None, expected_version=None, distribution=False, channel=None):
     info = plistlib.loads((app / "Info.plist").read_bytes())
+    if channel is not None:
+        validate_configuration(info, channel)
     group = info["ZenAppGroup"]
     if not group or "$(" in group or (expected_group and group != expected_group):
         raise ValueError("App Group 未展开或与工程设置不匹配")
@@ -187,15 +209,16 @@ def normalized_version(value):
     return parts
 
 
-def check_archive(archive, sdk):
+def check_archive(archive, sdk, channel="internal"):
+    scheme, configuration = build_target(channel)
     metadata = plistlib.loads((archive / "Info.plist").read_bytes())
     properties = metadata["ApplicationProperties"]
     app = archive / "Products" / "Applications" / "ZenApp.app"
-    if metadata.get("SchemeName") != "ZenAcceptance" or properties.get("ApplicationPath") != "Applications/ZenApp.app":
-        raise ValueError("归档缺少 ZenAcceptance 的主程序记录")
+    if metadata.get("SchemeName") != scheme or properties.get("ApplicationPath") != "Applications/ZenApp.app":
+        raise ValueError(f"归档缺少 {scheme} 的主程序记录")
     bundle_id = check_bundle(app, False, expected_id=properties["CFBundleIdentifier"],
                              expected_build=properties["CFBundleVersion"],
-                             expected_version=properties["CFBundleShortVersionString"])
+                             expected_version=properties["CFBundleShortVersionString"], channel=channel)
     binaries = []
     for bundle in [app, *sorted((app / "PlugIns").glob("*.appex"))]:
         info = plistlib.loads((bundle / "Info.plist").read_bytes())
@@ -210,19 +233,24 @@ def check_archive(archive, sdk):
             raise ValueError(f"{bundle.name} 的 arm64 iOS Mach-O 构建版本不匹配")
         binaries.append({"bundle": info["CFBundleIdentifier"], "executable": executable.name,
                          "arch": "arm64", "platform": "iOS", "sdk": version[1]})
-    return {**sdk, "scheme": "ZenAcceptance", "configuration": "Acceptance", "codeSigning": False,
+    return {**sdk, "scheme": scheme, "configuration": configuration, "codeSigning": False,
             "bundleID": bundle_id, "binaries": binaries}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", choices=["sdk", "sim", "device"])
+    parser.add_argument("--channel", choices=CHANNELS, default="internal")
+    parser.add_argument("--pro-max", action="store_true", help="改用 6.9 英寸模拟器截图")
     parser.add_argument("--udid", help="指定要测试的现有目标")
     parser.add_argument("--launch", action="store_true", help="安装构建并启动主程序")
     parser.add_argument("--require-sdk-major", type=int, help="限制所选 SDK 的主版本（无签名归档可省略）")
     parser.add_argument("--archive", type=Path, help="保留无签名验收归档，目标为新的 .xcarchive 路径")
     parser.add_argument("--report", type=Path, help="成功时保存无签名原生验收 JSON")
     args = parser.parse_args()
+    scheme, configuration = build_target(args.channel)
+    if args.pro_max and args.mode != "sim":
+        parser.error("--pro-max 仅限模拟器")
     if args.mode == "sdk" and (args.launch or args.udid):
         parser.error("sdk 只执行无签名归档")
     if args.mode != "sdk" and (args.archive or args.report):
@@ -239,27 +267,28 @@ def main():
     print(details["xcode"], f"\n{name} SDK {details['sdkVersion']} · {details['sdkPath']}", flush=True)
     destination = "generic/platform=iOS"
     if args.mode != "sdk":
-        identifier, system = simulator(args.udid) if args.mode == "sim" else physical(args.udid)
+        identifier, system = simulator(args.udid, args.pro_max) if args.mode == "sim" else physical(args.udid)
         destination = f"id={identifier}"
-        print(f"iPhone 16 Pro · {system} · {identifier}", flush=True)
+        model = "iPhone 16 Pro Max" if args.pro_max else "iPhone 16 Pro"
+        print(f"{model} · {system} · {identifier}", flush=True)
     with tempfile.TemporaryDirectory(prefix="zen-apple-") as scratch:
         derived = Path(scratch) / "DerivedData"
-        command = ["xcodebuild", "-project", str(ROOT / "ZenPoC.xcodeproj"), "-scheme", "ZenAcceptance",
-                   "-configuration", "Acceptance", "-sdk", name, "-destination", destination,
+        command = ["xcodebuild", "-project", str(ROOT / "ZenPoC.xcodeproj"), "-scheme", scheme,
+                   "-configuration", configuration, "-sdk", name, "-destination", destination,
                    "-derivedDataPath", str(derived)]
         if args.mode == "sdk":
-            archive = args.archive.resolve() if args.archive else Path(scratch) / "ZenAcceptance.xcarchive"
+            archive = args.archive.resolve() if args.archive else Path(scratch) / f"{scheme}.xcarchive"
             archive.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([*command, "-archivePath", str(archive), "CODE_SIGNING_ALLOWED=NO", "archive"], check=True)
-            report = check_archive(archive, details)
+            report = check_archive(archive, details, args.channel)
             if args.report:
                 args.report.parent.mkdir(parents=True, exist_ok=True)
                 args.report.write_text(json.dumps(report, indent=2) + "\n")
-            print(f"ZenAcceptance 无签名归档通过。已核对 {len(report['binaries'])} 个 arm64 iOS 产品、图标及隐私清单。")
+            print(f"{scheme} 无签名归档通过。已核对 {len(report['binaries'])} 个 arm64 iOS 产品、图标及隐私清单。")
             return
         subprocess.run([*command, "build"], check=True)
-        app = derived / "Build" / "Products" / f"Acceptance-{name}" / "ZenApp.app"
-        bundle_id = check_bundle(app, args.mode == "device")
+        app = derived / "Build" / "Products" / f"{configuration}-{name}" / "ZenApp.app"
+        bundle_id = check_bundle(app, args.mode == "device", channel=args.channel)
         print("主程序及三个嵌入扩展校验通过。", flush=True)
         if args.launch and args.mode == "sim":
             subprocess.run(["xcrun", "simctl", "bootstatus", identifier, "-b"], check=True)

@@ -1,0 +1,26 @@
+import AuditIO
+import DeviceActivity
+import Foundation
+import ManagedSettings
+
+@main
+struct Driver {
+  static func main() {
+    let operation = CommandLine.arguments[1]
+    let storedName = DeviceActivityCenter().activities.first {
+      $0.rawValue.contains("recovery.") == operation.hasPrefix("backup")
+    }
+    switch operation {
+    case "primary-end", "backup-end":
+      ZenMonitor().intervalDidEnd(for: storedName!)
+    case "primary-start", "backup-start":
+      ZenMonitor().intervalDidStart(for: storedName!)
+    case "shield-button":
+      let action = ZenShieldAction()
+      action.handle(action: .primaryButtonPressed, for: "restricted") { value in
+        print("response=\(value)")
+      }
+    default: fatalError("Unexpected callback")
+    }
+  }
+}

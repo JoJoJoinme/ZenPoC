@@ -21,11 +21,11 @@ final class ZenMonitor: DeviceActivityMonitor {
 
     private func logCallback(_ activity: DeviceActivityName, event: String, reconcile: () throws -> Void) {
         let source = "monitor.\(event).\(activity.rawValue)"
-        logger.notice("Received \(source, privacy: .public)")
+        logger.notice("Received \(source, privacy: .private)")
         do {
             try reconcile()
         } catch {
-            logger.error("Failed to reconcile \(source, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            logger.error("Failed to reconcile \(source, privacy: .private): \(error.localizedDescription, privacy: .private)")
         }
     }
 }

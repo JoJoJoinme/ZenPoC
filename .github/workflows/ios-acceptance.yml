@@ -13,6 +13,8 @@ on:
         options:
           - archive
           - simulator
+          - release-simulator
+          - store-screenshots
           - authorization
           - authorization-consent
           - authorization-passcode
@@ -26,7 +28,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
@@ -34,7 +36,7 @@ jobs:
         if: inputs.mode == 'release-and-authorization'
         run: python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-testflight" --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
 
-      - name: Check Acceptance on the selected Apple SDK
+      - name: Check the selected Apple SDK and configuration
         if: ${{ !cancelled() }}
         timeout-minutes: 9
         shell: bash
@@ -52,7 +54,16 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == authorization-passcode || "$MODE" == release-and-authorization ]]; then
+          if [[ "$MODE" == release-simulator || "$MODE" == store-screenshots ]]; then
+            python3 -B -m unittest discover -s distribution -v
+            python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-release" --channel release --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+            if [[ "$MODE" == release-simulator ]]; then
+              python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-internal" --channel internal --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+              python3 -u -B validation/apple/ci_simulator.py "$results" --channel release
+            else
+              python3 -u -B validation/apple/ci_simulator.py "$results" --channel release --pro-max
+            fi
+          elif [[ "$MODE" == authorization-passcode || "$MODE" == release-and-authorization ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
           elif [[ "$MODE" == authorization-consent ]]; then
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --screen-time-continue

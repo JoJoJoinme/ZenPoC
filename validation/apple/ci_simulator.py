@@ -1,4 +1,4 @@
-"""Launch the Acceptance build on an available iOS 27 / iPhone 16 Pro simulator."""
+"""Launch the actual app, capture screenshots and check iOS 27 calendar windows."""
 import argparse
 import json
 import os
@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 
-from check import ROOT
+from check import CHANNELS, ROOT
 
 MODEL = "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro"
 
@@ -18,7 +18,9 @@ def simctl(*args):
     return subprocess.check_output(["xcrun", "simctl", *args], text=True).strip()
 
 
-def destination():
+def destination(pro_max=False):
+    model = MODEL + ("-Max" if pro_max else "")
+    label = "iPhone 16 Pro Max" if pro_max else "iPhone 16 Pro"
     inventory = json.loads(simctl("list", "--json"))
     candidates = []
     for runtime in inventory["runtimes"]:
@@ -28,26 +30,26 @@ def destination():
             continue
         supported = runtime.get("supportedDeviceTypes", [])
         types = {item.get("identifier") if isinstance(item, dict) else item for item in supported}
-        if types and MODEL not in types:
-            print(f"略过 {runtime_id}，该运行时列出的机型没有 iPhone 16 Pro。", flush=True)
+        if types and model not in types:
+            print(f"略过 {runtime_id}，该运行时列出的机型没有 {label}。", flush=True)
             continue
-        candidates.append((MODEL in types, version, runtime_id))
+        candidates.append((model in types, version, runtime_id))
     if not candidates:
-        raise ValueError("此 Xcode 没有可用于 iPhone 16 Pro 的 iOS 27 模拟器运行时。")
+        raise ValueError(f"此 Xcode 没有可用于 {label} 的 iOS 27 模拟器运行时。")
     ordered = [entry[2] for entry in sorted(candidates, reverse=True)]
     for runtime_id in ordered:
         for dev in inventory["devices"].get(runtime_id, []):
-            if dev.get("isAvailable") and dev.get("deviceTypeIdentifier") == MODEL:
+            if dev.get("isAvailable") and dev.get("deviceTypeIdentifier") == model:
                 return dev["udid"], runtime_id
     failures = []
     for runtime_id in ordered:
-        created = subprocess.run(["xcrun", "simctl", "create", "ZenAcceptance", MODEL, runtime_id],
+        created = subprocess.run(["xcrun", "simctl", "create", "ZenAcceptance", model, runtime_id],
                                  text=True, capture_output=True)
         if created.returncode == 0:
             return created.stdout.strip(), runtime_id
         failures.append(f"{runtime_id}: {created.stderr.strip() or created.stdout.strip()}")
         print(f"创建目标失败，继续检查下一运行时。{failures[-1]}", flush=True)
-    raise RuntimeError("没有运行时成功创建 iPhone 16 Pro。\n" + "\n".join(failures))
+    raise RuntimeError(f"没有运行时成功创建 {label}。\n" + "\n".join(failures))
 
 
 def probe_schedules(device, runtime, out):
@@ -84,7 +86,7 @@ def probe_schedules(device, runtime, out):
                       f"expected {window['startUTCSeconds']}..{window['endUTCSeconds']}, "
                       f"returned {window.get('returnedStartUTCSeconds')}..{window.get('returnedEndUTCSeconds')}, "
                       f"matches={window['matches']}", flush=True)
-        report["status"] = "matched" if len(trials) == 2 and all(
+        report["status"] = "matched" if {t["durationSeconds"] for t in trials} == {300, 960, 1800, 3600, 5400, 7200} and all(
             len(t["windows"]) == 2 and
             all(w["matches"] for w in t["windows"]) for t in trials
         ) else "mismatch"
@@ -100,29 +102,48 @@ def probe_schedules(device, runtime, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    out = parser.parse_args().output
+    parser.add_argument("--channel", choices=CHANNELS, default="internal")
+    parser.add_argument("--pro-max", action="store_true")
+    args = parser.parse_args()
+    out = args.output
     out.mkdir(parents=True, exist_ok=True)
-    device, runtime = destination()
-    print(f"iPhone 16 Pro · {runtime} · {device}", flush=True)
+    device, runtime = destination(args.pro_max)
+    model = "iPhone 16 Pro Max" if args.pro_max else "iPhone 16 Pro"
+    print(f"{model} · {runtime} · {device}", flush=True)
     # Keep live xcodebuild output if the worker is interrupted during compilation.
     command = [sys.executable, "-u", "-B", str(ROOT / "validation/apple/check.py"),
-               "sim", "--udid", device, "--require-sdk-major", "27", "--launch"]
+               "sim", "--udid", device, "--require-sdk-major", "27", "--launch", "--channel", args.channel]
+    if args.pro_max:
+        command.append("--pro-max")
     pid = None
+    bundle_id = None
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as child:
         for line in child.stdout:
             print(line, end="", flush=True)
-            match = re.fullmatch(r"[A-Za-z0-9.-]+: (\d+)", line.strip())
+            match = re.fullmatch(r"([A-Za-z0-9.-]+): (\d+)", line.strip())
             if match:
-                pid = int(match[1])
+                bundle_id, pid = match[1], int(match[2])
         if child.wait():
             raise RuntimeError("模拟器上的构建、安装或启动失败。")
     if not pid:
         raise RuntimeError("没有收到 simctl launch 返回的进程号。")
-    time.sleep(3)
+    # Standard status bar for store assets. No changes to app data or permissions.
+    subprocess.run(["xcrun", "simctl", "status_bar", device, "override",
+                    "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100",
+                    "--cellularBars", "4", "--wifiBars", "3"], check=False)
+    time.sleep(6)
     os.kill(pid, 0)  # CoreSimulator app processes run on the macOS host.
     simctl("io", device, "screenshot", str(out / "simulator.png"))
-    (out / "destination.txt").write_text(f"{runtime}\niPhone 16 Pro\n{device}\nPID {pid}\n")
-    print("Acceptance 进程启动三秒后仍在运行，已保存屏幕截图。", flush=True)
+    (out / "destination.txt").write_text(f"{runtime}\n{model}\n{device}\nPID {pid}\n")
+    print(f"{args.channel} 已保存实际首页截图。", flush=True)
+    if args.channel == "release":
+        for screen in ("setup", "help"):
+            launch = simctl("launch", "--terminate-running-process", device, bundle_id,
+                            "--show-" + screen, "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
+            time.sleep(5)
+            os.kill(int(launch.split(":")[-1]), 0)
+            simctl("io", device, "screenshot", str(out / f"{screen}.png"))
+    subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
     probe_schedules(device, runtime, out)
 
 

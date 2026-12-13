@@ -41,6 +41,10 @@
 			isa = PBXBuildFile;
 			fileRef = 33BA7B1C2312FEAEB35D575B;
 		};
+		CC416BD52BA43959358A10C7 /* source ZenApp SessionModel.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 28CC273E629B9EB85C2A5EF1;
+		};
 		59A7223673A084D0BF203B00 /* source ZenApp ZenSession.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 651838F5DDFA97B5A7983A54;
@@ -178,6 +182,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ZenApp.swift;
+			sourceTree = "<group>";
+		};
+		28CC273E629B9EB85C2A5EF1 /* file App/SessionModel.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SessionModel.swift;
 			sourceTree = "<group>";
 		};
 		651838F5DDFA97B5A7983A54 /* file Shared/ZenSession.swift */ = {
@@ -354,6 +364,7 @@
 			isa = PBXGroup;
 			children = (
 				33BA7B1C2312FEAEB35D575B,
+				28CC273E629B9EB85C2A5EF1,
 				30ACE8EE545C4AB4AD3E9BE2,
 			);
 			sourceTree = "<group>";
@@ -576,6 +587,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2FC87AB7195B758768AD1122,
+				CC416BD52BA43959358A10C7,
 				59A7223673A084D0BF203B00,
 				81E124165D95203EF4907651,
 				91CB8D12C701307A9F399DAA,
@@ -872,7 +884,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -897,7 +909,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				VALIDATE_PRODUCT = YES;
@@ -921,7 +933,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				VALIDATE_PRODUCT = YES;

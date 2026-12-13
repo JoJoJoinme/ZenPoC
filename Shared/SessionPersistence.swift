@@ -11,7 +11,7 @@ enum SessionPersistence {
               let directory = FileManager.default.containerURL(
                 forSecurityApplicationGroupIdentifier: group
               ) else {
-            throw ZenError("无法访问 App Group，请核对两个 target 的签名与 ZenAppGroup。")
+            throw ZenError("暂时无法读取本机专注记录。请解锁 iPhone 后重试。")
         }
         let descriptor = open(directory.appendingPathComponent("zen.lock").path, O_CREAT | O_RDWR, 0o600)
         guard descriptor >= 0 else { throw posixError() }
@@ -22,7 +22,7 @@ enum SessionPersistence {
         while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
             guard errno == EWOULDBLOCK || errno == EINTR else { throw posixError() }
             guard DispatchTime.now() < deadline else {
-                throw ZenError("会话台账锁超时，可能有进程在持锁时被暂停。")
+                throw ZenError("系统正在处理另一项专注操作。请稍后重试。")
             }
             usleep(10_000)
         }
@@ -42,6 +42,13 @@ enum SessionPersistence {
         try JSONEncoder().encode(state).write(
             to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
         )
+        // Rules and opaque selection tokens belong to this device only.
+        #if !os(Linux)
+        var target = url
+        var attributes = URLResourceValues()
+        attributes.isExcludedFromBackup = true
+        try target.setResourceValues(attributes)
+        #endif
     }
 
     private static func posixError() -> Error {
