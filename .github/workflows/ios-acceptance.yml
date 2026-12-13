@@ -30,6 +30,7 @@ on:
           - process-backup
           - calendar-boundaries
           - calendar-ios-27-0
+          - calendar-ios-27-1
           - authorization
           - authorization-consent
           - authorization-passcode
@@ -86,6 +87,8 @@ jobs:
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
           elif [[ "$MODE" == calendar-boundaries ]]; then
             python3 -u -B validation/apple/storage/dates.py "$results"
+          elif [[ "$MODE" == calendar-ios-27-1 ]]; then
+            ZEN_SIM_RUNTIME=27.1 python3 -u -B validation/apple/storage/dates.py "$results"
           elif [[ "$MODE" == calendar-ios-27-0 ]]; then
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/storage/dates.py "$results"
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then

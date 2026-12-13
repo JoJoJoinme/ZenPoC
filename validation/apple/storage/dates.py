@@ -34,12 +34,36 @@ def compare(data):
     return {"numberOfWindows": len(data["rows"]), "mismatches": {k: failures[k] for k in sorted(methods)}}
 
 
-def perform(out, root, diagnostic):
+def calendar_device():
+    # Use the target model for all regular runs. A separately labelled
+    # calendar-only experiment may run on an iPhone supported by 27.1.
+    if os.getenv("ZEN_SIM_RUNTIME") != "27.1":
+        _, runtime = destination()
+        return MODEL, runtime
+    inventory = json.loads(ctl("list", "--json"))
+    devices = {t["identifier"] for t in inventory["devicetypes"]}
+    choices = []
+    for item in inventory["runtimes"]:
+        if not item.get("isAvailable") or item.get("version") != "27.1":
+            continue
+        for kind in item.get("supportedDeviceTypes", []):
+            name = kind.get("identifier") if isinstance(kind, dict) else kind
+            if name in devices and name.startswith("com.apple.CoreSimulator.SimDeviceType.iPhone-"):
+                choices.append((name, item["identifier"]))
+    print("iOS 27.1 simulator choices", choices, flush=True)
+    if not choices:
+        raise RuntimeError("No iPhone simulator was advertised for iOS 27.1")
+    return min(choices, key=lambda pair: (pair[0] != MODEL, not pair[0].endswith("-Pro"), pair[0]))
+
+
+def perform(out, root):
     out.mkdir(parents=True, exist_ok=True)
-    info = {"sdk": sdk_details("iphonesimulator", 27), "diagnostic": diagnostic, "observations": []}
+    info = {"sdk": sdk_details("iphonesimulator", 27), "diagnostic": False, "observations": []}
     app, bundle, _ = build(root, 43, source="CalendarProbe.swift")
-    _, runtime = destination()
-    device = ctl("create", "ZenCalendar-" + str(uuid4())[:8], MODEL, runtime)
+    model, runtime = calendar_device()
+    device = ctl("create", "ZenCalendar-" + str(uuid4())[:8], model, runtime)
+    info["deviceType"] = model
+    print("Using", model, runtime, flush=True)
     info["runtime"] = runtime
     try:
         ctl("bootstatus", device, "-b", timeout=280)
@@ -65,7 +89,9 @@ def perform(out, root, diagnostic):
             print(summary, flush=True)
             info["observations"].append(summary)
             (out / "calendar.json").write_text(json.dumps(info, indent=2) + "\n")
-        if not diagnostic and any(record["mismatches"]["production"] for record in info["observations"]):
+        if any(record["requested"] and record["requested"] != record["observed"] for record in info["observations"]):
+            raise ValueError("At least one requested time zone was not in effect")
+        if any(record["mismatches"]["production"] for record in info["observations"]):
             raise ValueError("An actual schedule did not resolve to the requested instant")
     finally:
         if not os.getenv("GITHUB_ACTIONS"):
@@ -75,7 +101,6 @@ def perform(out, root, diagnostic):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--diagnostic", action="store_true", help="Compare variants before choosing a correction")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zen-calendar-") as temp:
-        perform(args.output.resolve(), Path(temp), args.diagnostic)
+        perform(args.output.resolve(), Path(temp))
