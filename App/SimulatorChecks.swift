@@ -1,7 +1,8 @@
+#if targetEnvironment(simulator)
 import DeviceActivity
 import Foundation
 
-struct IntervalObservation: Encodable {
+private struct IntervalObservation: Encodable {
     let kind: String
     let startUTCSeconds: Double
     let endUTCSeconds: Double
@@ -20,7 +21,7 @@ struct IntervalObservation: Encodable {
     }
 }
 
-struct Trial: Encodable {
+private struct Trial: Encodable {
     let durationSeconds: Double
     let clickUTCSeconds: Double
     let deadlineUTCSeconds: Double
@@ -39,8 +40,30 @@ struct Trial: Encodable {
     }
 }
 
-// Calculate every window independently. Only the app calls startMonitoring.
-let results = [300.0, 960, 1800, 3600, 5400, 7200].map { Trial(duration: $0) }
-let encoder = JSONEncoder()
-encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-FileHandle.standardOutput.write(try encoder.encode(results))
+// Invoked only by an explicit simulator launch argument. No registration,
+// authorization request or restriction is issued during this calculation.
+enum SimulatorChecks {
+    private struct Report: Encodable {
+        let pid: Int32
+        let trials: [Trial]
+    }
+
+    static func recordWindowsIfRequested() {
+        guard CommandLine.arguments.contains("--check-intervals") else { return }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let report = Report(
+                pid: ProcessInfo.processInfo.processIdentifier,
+                trials: [300.0, 960, 1800, 3600, 5400, 7200].map { Trial(duration: $0) }
+            )
+            try JSONEncoder().encode(report).write(
+                to: documents.appendingPathComponent("zen-intervals.json"), options: .atomic
+            )
+        } catch {
+            print("Could not record schedule evidence: \(error.localizedDescription)")
+        }
+    }
+}
+#endif

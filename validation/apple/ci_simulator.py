@@ -1,13 +1,11 @@
 """Launch the actual app, capture screenshots and check iOS 27 calendar windows."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
-import tempfile
 import time
 
 from check import CHANNELS, ROOT
@@ -53,51 +51,54 @@ def destination(pro_max=False):
     raise RuntimeError(f"没有运行时成功创建 {label}。\n" + "\n".join(failures))
 
 
-def probe_schedules(device, runtime, out):
-    # The calendar probe uses its own executable and runs while CoreSimulator
-    # installs the app. Its result and UI evidence are collected independently.
-    report = {"runtime": runtime, "device": device, "framework": "DeviceActivity",
+def validate_windows(observation, pid):
+    if observation["pid"] != pid:
+        raise ValueError("调度记录与此次启动的进程不符")
+    trials = observation["trials"]
+    required = {300, 960, 1800, 3600, 5400, 7200}
+    if len(trials) != len(required) or {t["durationSeconds"] for t in trials} != required:
+        raise ValueError("调度记录缺少某个时长或含有重复项")
+    for trial in trials:
+        duration = trial["durationSeconds"]
+        start = trial["clickUTCSeconds"]
+        end = trial["deadlineUTCSeconds"]
+        if not duration <= end - start < duration + 1:
+            raise ValueError(f"{duration} 秒的截止时间有误")
+        desired = {"primary": (min(start, end - 960), end),
+                   "recovery": (end + 60, end + 60 + 960)}
+        if len(trial["windows"]) != 2 or {w["kind"] for w in trial["windows"]} != set(desired):
+            raise ValueError(f"{duration} 秒的主备窗口缺失或重复")
+        for window in trial["windows"]:
+            a, b = desired[window["kind"]]
+            if (window["matches"] is not True or abs(window["startUTCSeconds"] - a) >= 0.01
+                    or abs(window["endUTCSeconds"] - b) >= 0.01
+                    or abs(window["returnedStartUTCSeconds"] - a) >= 1
+                    or abs(window["returnedEndUTCSeconds"] - b) >= 1):
+                raise ValueError(f"{duration} 秒的系统窗口不符，{window}")
+
+
+def read_schedules(device, runtime, bundle_id, pid, out):
+    # Reuse the already-built simulator app. Starting a separate compiler on
+    # a cold simulator machine can consume the entire test budget.
+    report = {"runtime": runtime, "framework": "DeviceActivity",
               "api": "DeviceActivitySchedule.nextInterval", "registration": "notRequested"}
-    stage = "sdk"
     try:
-        sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"],
-                                      text=True).strip()
-        with tempfile.TemporaryDirectory(prefix="zen-next-interval-") as scratch:
-            executable = Path(scratch) / "ZenNextIntervalProbe"
-            command = ["xcrun", "--sdk", "iphonesimulator", "swiftc", "-swift-version", "5",
-                       "-sdk", sdk, "-target", "arm64-apple-ios16.0-simulator",
-                       "-o", str(executable)]
-            command.extend(str(ROOT / "Shared" / f) for f in
-                           ["DeviceActivityScheduler.swift", "ZenPolicy.swift", "ZenSession.swift"])
-            command.append(str(ROOT / "validation/apple/schedule_probe/main.swift"))
-            stage = "compile"
-            subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
-            stage = "sign"
-            subprocess.run(["codesign", "--force", "--sign", "-", str(executable)], check=True,
-                           text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
-            stage = "spawn"
-            process = subprocess.run(["xcrun", "simctl", "spawn", device, str(executable)],
-                                     text=True, capture_output=True, timeout=220, check=True)
-        stage = "readResult"
-        trials = json.loads(process.stdout)
-        report["trials"] = trials
-        for trial in trials:
-            for window in trial["windows"]:
-                print(f"{trial['durationSeconds']} s {window['kind']}: "
-                      f"expected {window['startUTCSeconds']}..{window['endUTCSeconds']}, "
-                      f"returned {window.get('returnedStartUTCSeconds')}..{window.get('returnedEndUTCSeconds')}, "
-                      f"matches={window['matches']}", flush=True)
-        report["status"] = "matched" if {t["durationSeconds"] for t in trials} == {300, 960, 1800, 3600, 5400, 7200} and all(
-            len(t["windows"]) == 2 and
-            all(w["matches"] for w in t["windows"]) for t in trials
-        ) else "mismatch"
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        report.update(status="unavailable", stage=stage, error=str(exc),
-                      diagnostic=str(getattr(exc, "stderr", "") or "")[-8000:])
+        container = Path(simctl("get_app_container", device, bundle_id, "data"))
+        artifact = container / "Documents" / "zen-intervals.json"
+        for _ in range(40):
+            if artifact.exists():
+                break
+            time.sleep(0.25)
+        data = json.loads(artifact.read_text())
+        report["trials"] = data["trials"]
+        validate_windows(data, pid)
+        print("已核对当前进程六种时长、十二个主备调度窗口。", flush=True)
+        report["status"] = "matched"
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        report.update(status="unavailable", error=str(exc))
     (out / "next-interval.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    print(f"DeviceActivitySchedule.nextInterval: {report['status']} · next-interval.json", flush=True)
-    if report["status"] != "matched":
-        raise RuntimeError("调度窗口探针未通过，请查看 next-interval.json。")
+    print(f"DeviceActivitySchedule.nextInterval: {report['status']}", flush=True)
+    return report
 
 
 def main():
@@ -113,19 +114,16 @@ def main():
     print(f"{model} · {runtime} · {device}", flush=True)
     # Keep live xcodebuild output if the worker is interrupted during compilation.
     command = [sys.executable, "-u", "-B", str(ROOT / "validation/apple/check.py"),
-               "sim", "--udid", device, "--require-sdk-major", "27", "--launch", "--channel", args.channel]
+               "sim", "--udid", device, "--require-sdk-major", "27", "--launch", "--check-intervals", "--channel", args.channel]
     if args.pro_max:
         command.append("--pro-max")
     pid = None
     bundle_id = None
-    probe = None
-    with ThreadPoolExecutor(max_workers=1) as pool, subprocess.Popen(
+    with subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     ) as child:
         for line in child.stdout:
             print(line, end="", flush=True)
-            if line.strip() == "ZEN_SIMULATOR_BOOTED" and probe is None:
-                probe = pool.submit(probe_schedules, device, runtime, out)
             match = re.fullmatch(r"([A-Za-z0-9.-]+): (\d+)", line.strip())
             if match:
                 bundle_id, pid = match[1], int(match[2])
@@ -134,7 +132,8 @@ def main():
     if not pid:
         raise RuntimeError("没有收到 simctl launch 返回的进程号。")
     # Standard status bar for store assets. No changes to app data or permissions.
-    subprocess.run(["xcrun", "simctl", "status_bar", device, "override",
+    if args.pro_max:
+        subprocess.run(["xcrun", "simctl", "status_bar", device, "override",
                     "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100",
                     "--cellularBars", "4", "--wifiBars", "3"], check=False)
     time.sleep(6)
@@ -142,6 +141,7 @@ def main():
     simctl("io", device, "screenshot", str(out / "simulator.png"))
     (out / "destination.txt").write_text(f"{runtime}\n{model}\n{device}\nPID {pid}\n")
     print(f"{args.channel} 已保存实际首页截图。", flush=True)
+    report = read_schedules(device, runtime, bundle_id, pid, out)
     if args.channel == "release" and args.pro_max:
         for screen in ("setup", "help"):
             launch = simctl("launch", "--terminate-running-process", device, bundle_id,
@@ -149,10 +149,10 @@ def main():
             time.sleep(5)
             os.kill(int(launch.split(":")[-1]), 0)
             simctl("io", device, "screenshot", str(out / f"{screen}.png"))
-    subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
-    if probe is None:
-        raise RuntimeError("未收到模拟器启动标志")
-    probe.result()
+    if args.pro_max:
+        subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
+    if report["status"] != "matched":
+        raise RuntimeError("调度窗口验证失败，请查看 next-interval.json。")
 
 
 if __name__ == "__main__":

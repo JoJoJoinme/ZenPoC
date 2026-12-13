@@ -4,6 +4,10 @@ import SwiftUI
 
 @main
 struct ZenApp: App {
+    #if targetEnvironment(simulator)
+    init() { SimulatorChecks.recordWindowsIfRequested() }
+    #endif
+
     var body: some Scene {
         WindowGroup { SessionView() }
     }

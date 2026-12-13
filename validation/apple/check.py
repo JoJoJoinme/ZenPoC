@@ -241,6 +241,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", choices=["sdk", "sim", "device"])
     parser.add_argument("--channel", choices=CHANNELS, default="internal")
+    parser.add_argument("--check-intervals", action="store_true", help="模拟器启动时记录系统一次性调度区间")
     parser.add_argument("--pro-max", action="store_true", help="改用 6.9 英寸模拟器截图")
     parser.add_argument("--udid", help="指定要测试的现有目标")
     parser.add_argument("--launch", action="store_true", help="安装构建并启动主程序")
@@ -249,6 +250,8 @@ def main():
     parser.add_argument("--report", type=Path, help="成功时保存无签名原生验收 JSON")
     args = parser.parse_args()
     scheme, configuration = build_target(args.channel)
+    if args.check_intervals and (args.mode != "sim" or not args.launch):
+        parser.error("--check-intervals 只用于 sim --launch")
     if args.pro_max and args.mode != "sim":
         parser.error("--pro-max 仅限模拟器")
     if args.mode == "sdk" and (args.launch or args.udid):
@@ -294,9 +297,9 @@ def main():
         print("主程序及三个嵌入扩展校验通过。", flush=True)
         if args.launch and args.mode == "sim":
             subprocess.run(["xcrun", "simctl", "bootstatus", identifier, "-b"], check=True)
-            print("ZEN_SIMULATOR_BOOTED", flush=True)
             subprocess.run(["xcrun", "simctl", "install", identifier, str(app)], check=True)
-            subprocess.run(["xcrun", "simctl", "launch", identifier, bundle_id], check=True)
+            flags = ["--check-intervals"] if args.check_intervals else []
+            subprocess.run(["xcrun", "simctl", "launch", identifier, bundle_id, *flags], check=True)
         elif args.launch:
             subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", identifier,
                             str(app)], check=True)

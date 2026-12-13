@@ -45,6 +45,10 @@
 			isa = PBXBuildFile;
 			fileRef = 28CC273E629B9EB85C2A5EF1;
 		};
+		48915C1073A3A213AB83CA27 /* source ZenApp SimulatorChecks.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 3740846A1B7031B381C3C557;
+		};
 		59A7223673A084D0BF203B00 /* source ZenApp ZenSession.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 651838F5DDFA97B5A7983A54;
@@ -188,6 +192,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = SessionModel.swift;
+			sourceTree = "<group>";
+		};
+		3740846A1B7031B381C3C557 /* file App/SimulatorChecks.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SimulatorChecks.swift;
 			sourceTree = "<group>";
 		};
 		651838F5DDFA97B5A7983A54 /* file Shared/ZenSession.swift */ = {
@@ -365,6 +375,7 @@
 			children = (
 				33BA7B1C2312FEAEB35D575B,
 				28CC273E629B9EB85C2A5EF1,
+				3740846A1B7031B381C3C557,
 				30ACE8EE545C4AB4AD3E9BE2,
 			);
 			sourceTree = "<group>";
@@ -588,6 +599,7 @@
 			files = (
 				2FC87AB7195B758768AD1122,
 				CC416BD52BA43959358A10C7,
+				48915C1073A3A213AB83CA27,
 				59A7223673A084D0BF203B00,
 				81E124165D95203EF4907651,
 				91CB8D12C701307A9F399DAA,

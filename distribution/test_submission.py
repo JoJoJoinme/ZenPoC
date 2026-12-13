@@ -1,4 +1,5 @@
 """Keep the public handoff, signed product identifiers and store metadata in sync."""
+from copy import deepcopy
 from pathlib import Path
 import plistlib
 import re
@@ -6,6 +7,7 @@ import unittest
 from xml.etree import ElementTree
 
 import testflight as package
+from ci_simulator import validate_windows
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +49,38 @@ class SubmissionChecks(unittest.TestCase):
             self.assertIn(link, submission)
             self.assertIn(link, app)
         self.assertIn("issues/new", (ROOT / "SUPPORT.md").read_text())
+
+    def test_simulator_evidence(self):
+        observations = {"pid": 5, "trials": []}
+        for duration in (300, 960, 1800, 3600, 5400, 7200):
+            start = 10000.25
+            end = 10001 + duration
+            windows = []
+            for kind, a, b in (("primary", min(start, end - 960), end),
+                               ("recovery", end + 60, end + 1020)):
+                windows.append({"kind": kind, "startUTCSeconds": a, "endUTCSeconds": b,
+                                "returnedStartUTCSeconds": int(a), "returnedEndUTCSeconds": b,
+                                "matches": True})
+            observations["trials"].append({"clickUTCSeconds": start, "durationSeconds": duration,
+                                            "deadlineUTCSeconds": end, "windows": windows})
+        validate_windows(observations, 5)
+        for scenario in ("pid", "duration", "backup", "duplicate", "clock", "unexpected"):
+            broken = deepcopy(observations)
+            first = broken["trials"][0]
+            if scenario == "pid":
+                broken["pid"] += 1
+            elif scenario == "duration":
+                broken["trials"].pop()
+            elif scenario == "backup":
+                first["windows"].pop()
+            elif scenario == "duplicate":
+                first["windows"][1]["kind"] = "primary"
+            elif scenario == "clock":
+                first["deadlineUTCSeconds"] += 60
+            else:
+                first["windows"][0]["returnedEndUTCSeconds"] -= 2
+            with self.subTest(scenario=scenario), self.assertRaises(ValueError):
+                validate_windows(broken, 5)
 
     def test_metadata_limits(self):
         text = (ROOT / "distribution/app-store.md").read_text()
