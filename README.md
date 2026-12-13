@@ -21,7 +21,7 @@
 
 **重启后继续限制是验收要求。** 专注使用系统命名存储、本机记录和独立扩展。收到系统回调时，若规则仍有效就重算并修复配置，已过期就清理。若系统丢失设置且没有调起扩展，普通 App 没有开机启动保证。连续计时和原定截止取较早者，系统若仍允许调快时间可能提前放行。Zen 不使用设备管理、账户锁定或设备密码限制。
 
-**一分钟是验收目标。** 主监控在原定截止结束。备用监控提前 30 秒预警、在截止后 60 秒开始。每次都先核对时钟，不因早到的预警提前放行。iOS [只在设备使用时调用区间结束回调](https://developer.apple.com/documentation/deviceactivity/deviceactivitymonitor/intervaldidend(for:))。锁屏或关机跨截止时，另记首次解锁和首次可用时间。先开受限 App，再尝试「核对结束时间」或重开 Zen。手动恢复单独记录。遇到问题请按[恢复说明](SUPPORT.md)操作。
+**一分钟是验收目标。** 主监控在原定截止结束。备用监控计划在截止后 15 秒预警、45 秒开始，给系统保留 15 秒执行余量。每次都先核对时钟，不因早到的预警提前放行。iOS [只在设备使用时调用区间结束回调](https://developer.apple.com/documentation/deviceactivity/deviceactivitymonitor/intervaldidend(for:))。锁屏或关机跨截止时，另记首次解锁和首次可用时间。先开受限 App，再尝试「核对结束时间」或重开 Zen。手动恢复单独记录。内部版的「查看验收记录」列出处理来源与时间，设备实际恢复时间仍按观察填写。遇到问题请按[恢复说明](SUPPORT.md)操作。
 
 ## 安装和送审
 
@@ -33,7 +33,7 @@
 
 只有仓库所有者从 master 手动选择上传操作时才会读取 testflight 环境的 Apple 配置。签名要求有效会员、四个显式 App ID 的 Family Controls 分发批准、正确的 App Group、App Store Connect 项目和可用的签名权限。短时试验使用已开始的 16 分钟窗口，需和完整的 16 分钟组对照。不要在需要重要通信或导航时首次测试。
 
-[真机验收与发布条件](distribution/device-tests.md) · [下载验收表](distribution/Zen-Device-Checks.xlsx) · [上架填写稿](distribution/app-store.md) · [截图状态](distribution/screenshots/README.md) · [隐私政策](PRIVACY.md) · [支持](SUPPORT.md)
+[备忘录速测单](distribution/quick-check.txt) · [真机验收与发布条件](distribution/device-tests.md) · [下载验收表](distribution/Zen-Device-Checks.xlsx) · [上架填写稿](distribution/app-store.md) · [截图状态](distribution/screenshots/README.md) · [隐私政策](PRIVACY.md) · [支持](SUPPORT.md)
 
 ## 验证记录
 

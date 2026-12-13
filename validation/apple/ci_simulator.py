@@ -65,7 +65,7 @@ def validate_windows(observation, pid):
         if not duration <= end - start < duration + 1:
             raise ValueError(f"{duration} 秒的截止时间有误")
         desired = {"primary": (min(start, end - 960), end),
-                   "recovery": (end + 60, end + 60 + 960)}
+                   "recovery": (end + 45, end + 45 + 960)}
         if len(trial["windows"]) != 2 or {w["kind"] for w in trial["windows"]} != set(desired):
             raise ValueError(f"{duration} 秒的主备窗口缺失或重复")
         for window in trial["windows"]:
@@ -93,7 +93,7 @@ def read_schedules(device, runtime, bundle_id, pid, out):
         data = json.loads(artifact.read_text())
         report["trials"] = data["trials"]
         validate_windows(data, pid)
-        print("已核对当前进程六种时长、十二个主备调度窗口及 30 秒预警参数。", flush=True)
+        print("已核对六种时长、十二个主备窗口及截止后 15、45 秒的备用核对安排。", flush=True)
         report["status"] = "matched"
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         report.update(status="unavailable", error=str(exc))

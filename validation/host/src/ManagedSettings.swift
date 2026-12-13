@@ -1,6 +1,15 @@
 import AuditIO
 import Foundation
 
+// Fault injection lives only in the Linux test double. Pause after an
+// individual simulated daemon write, while Zen still holds its ledger lock.
+private func afterWrite(_ step: String) {
+  if ProcessInfo.processInfo.environment["ZEN_REVIEW_AFTER_WRITE"] == step {
+    FileHandle.standardOutput.write(Data("WRITE \(step)\n".utf8))
+    _ = readLine()
+  }
+}
+
 // Synthetic identifiers. No real tokens, app inventory or Apple credentials.
 public typealias ApplicationToken = String
 public struct ActivityCategoryToken {}
@@ -38,8 +47,10 @@ public final class ShieldSettings {
       }
       if let newValue {
         AuditIO.put(newValue, "shield.json")
+        afterWrite("set-shield")
       } else if FileManager.default.fileExists(atPath: AuditIO.url("shield.json").path) {
         try! FileManager.default.removeItem(at: AuditIO.url("shield.json"))
+        afterWrite("clear-shield")
       }
     }
   }
@@ -51,8 +62,10 @@ private func request(_ value: Bool?, _ key: String) {
   let name = key + ".json"
   if let value {
     AuditIO.put(value, name)
+    afterWrite("set-" + key)
   } else {
     try? FileManager.default.removeItem(at: AuditIO.url(name))
+    afterWrite("clear-" + key)
   }
 }
 public final class ApplicationSettings {
@@ -76,6 +89,7 @@ public final class ManagedSettingsStore {
     set {
       if ProcessInfo.processInfo.environment["ZEN_REVIEW_DISABLE"] == nil {
         AuditIO.put(newValue, "active.json")
+        afterWrite(newValue ? "activate" : "deactivate")
       }
     }
   }

@@ -57,14 +57,14 @@ class SubmissionChecks(unittest.TestCase):
             end = 10001 + duration
             windows = []
             for kind, a, b in (("primary", min(start, end - 960), end),
-                               ("recovery", end + 60, end + 1020)):
+                               ("recovery", end + 45, end + 1005)):
                 windows.append({"kind": kind, "startUTCSeconds": a, "endUTCSeconds": b,
                                 "returnedStartUTCSeconds": int(a), "returnedEndUTCSeconds": b,
                                 "matches": True, "warningSeconds": 30})
             observations["trials"].append({"clickUTCSeconds": start, "durationSeconds": duration,
                                             "deadlineUTCSeconds": end, "windows": windows})
         validate_windows(observations, 5)
-        for scenario in ("pid", "duration", "backup", "duplicate", "clock", "unexpected", "warning"):
+        for scenario in ("pid", "duration", "backup", "duplicate", "clock", "unexpected", "warning", "lateBackup"):
             broken = deepcopy(observations)
             first = broken["trials"][0]
             if scenario == "pid":
@@ -79,6 +79,9 @@ class SubmissionChecks(unittest.TestCase):
                 first["deadlineUTCSeconds"] += 60
             elif scenario == "warning":
                 del first["windows"][1]["warningSeconds"]
+            elif scenario == "lateBackup":
+                for key in ("startUTCSeconds", "endUTCSeconds", "returnedStartUTCSeconds", "returnedEndUTCSeconds"):
+                    first["windows"][1][key] += 15
             else:
                 first["windows"][0]["returnedEndUTCSeconds"] -= 2
             with self.subTest(scenario=scenario), self.assertRaises(ValueError):

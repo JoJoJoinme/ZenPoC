@@ -341,7 +341,7 @@ enum ZenEngine {
         source: String, ended: DeviceActivityName?, missing: Set<UUID> = [],
         repaired: Set<UUID> = [], revoked: Bool = false, canImpose: Bool = true
     ) throws -> ZenSnapshot {
-        try transaction(waitSeconds: ended == nil ? 1 : 3, canImpose: canImpose) { state in
+        try transaction(waitSeconds: ended == nil ? 1 : 3, canImpose: canImpose, revoking: revoked) { state in
             let initialPhase = state.phase
             let now = Date()
             state.phase = .recovering
@@ -398,10 +398,12 @@ enum ZenEngine {
         }
     }
 
-    // New commitments are journaled before applying a restriction. Relax the
-    // policy before forgetting a commitment. Both writes share one file lock.
+    // New commitments are journaled before imposing a restriction. At expiry,
+    // relax the policy before forgetting it. Confirmed revocation invalidates
+    // the tokens immediately, so persist that withdrawal before any store IPC.
     private static func transaction(
         waitSeconds: Int = 1, admitting: UUID? = nil, canImpose: Bool = true,
+        revoking: Bool = false,
         _ change: (inout ZenSnapshot) throws -> Void
     ) throws -> ZenSnapshot {
         do {
@@ -429,6 +431,15 @@ enum ZenEngine {
                     state.updatePhase()
                 }
                 let removing = !originalIDs.isSubset(of: Set(state.sessions.map(\.id)))
+                if revoking {
+                    // Termination during clearAllSettings must never allow
+                    // a queued callback to replay voided selections. If the
+                    // clear is interrupted, the next pass has an empty policy
+                    // and can retry cleanup without reauthorizing.
+                    try saveOrRelease(state, to: url)
+                    ManagedSettingsController.apply([], force: removing)
+                    return observed(state)
+                }
                 if admitting == nil && (removing || state.sessions.isEmpty) {
                     ManagedSettingsController.apply(state.sessions, force: removing)
                 }

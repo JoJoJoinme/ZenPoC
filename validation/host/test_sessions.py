@@ -284,7 +284,7 @@ class SessionTests(unittest.TestCase):
                 self.assertLessEqual(duration - 1, result["remaining"])
                 self.assertLessEqual(result["remaining"], duration + 1)
                 self.assertAlmostEqual(result["primaryDuration"], max(960, duration), delta=1)
-                self.assertEqual(result["backupOffset"], 60)
+                self.assertEqual(result["backupOffset"], 45)
                 self.f.host("clock", duration + 1, duration + 1, duration)
                 self.released(self.f.host("enter", auth="notDetermined"))
 
@@ -334,6 +334,9 @@ class StrictTests(unittest.TestCase):
                 self.arm(seconds)
                 for name in ("primary", "backup"):
                     self.assertEqual(json.loads((self.data / (name + "-warning.json")).read_text()), 30)
+                offset = self.f.host("inspect")["backupOffset"]
+                self.assertEqual(offset, 45)
+                self.assertEqual(offset - json.loads((self.data / "backup-warning.json").read_text()), 15)
                 self.f.host("clock", seconds + 0.2, 40, seconds)
                 self.f.callback("primary-end")
                 self.released(self.f.host("inspect"))
@@ -558,8 +561,8 @@ class StrictTests(unittest.TestCase):
     def test_evidence_names_the_actual_expiry_source(self):
         for method, expected, extra in [
             ("primary-end", "监控扩展收到系统回调", 1),
-            ("backup-will-start", "系统发来备用预警", 30),
-            ("backup-start", "系统启动备用监控", 60),
+            ("backup-will-start", "系统发来备用预警", 15),
+            ("backup-start", "系统启动备用监控", 45),
             ("shield-button", "点屏蔽页按钮后核对", 90),
             ("enter", "Zen 主程序核对", 125),
         ]:
@@ -616,6 +619,89 @@ class StrictTests(unittest.TestCase):
         summary = self.f.host("inspect")["expirySummary"]
         self.assertIn("比原定截止早", summary)
         self.assertNotIn("通过", summary)
+
+    def test_crash_during_revocation_cannot_replay_invalidated_tokens(self):
+        for step in ("deactivate", "clear-shield", "clear-remove", "clear-automatic"):
+            with self.subTest(step=step):
+                original = self.arm()
+                self.f.kill_after_write(step, "enter", auth="denied")
+                # Inspect the raw atomic ledger *before* allowing a new
+                # process to reconcile. A revoked selection must be gone.
+                record = json.loads(self.ledger.read_text())
+                self.assertEqual(record["phase"], "INTERRUPTED")
+                self.assertFalse(record["sessions"] or record["pending"])
+                self.assertEqual(record["interrupted"]["allowedApplications"], [])
+                self.assertNotRegex(self.ledger.read_text(), "Maps|Messages")
+                # The killed process had no chance to unregister either
+                # monitor, so a previously queued callback can still run.
+                self.assertEqual(self.f.host("inspect")["registered"], 2)
+                self.f.callback("primary-start")
+                after = self.released(self.f.host("inspect"))
+                self.assertEqual(after["interruptedUntil"], original["deadline"])
+                self.assertEqual(after["interruptedTokens"], 0)
+                self.assertEqual(after["readOnlyPhase"], "INTERRUPTED")
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+                self.f.host("clock", 301, 301, 300, -1)
+                self.released(self.f.host("enter", auth="denied"))
+
+    def test_crash_mid_expiry_can_be_finished_by_backup_without_opening_zen(self):
+        for step in ("deactivate", "clear-shield", "clear-remove", "clear-automatic"):
+            for wake in ("backup-will-start", "backup-start"):
+                with self.subTest(step=step, wake=wake):
+                    self.arm()
+                    self.f.host("clock", 301, 301, 300)
+                    self.f.kill_after_write(step, "primary-end", binary="extension")
+                    partial = self.f.host("inspect")
+                    self.assertEqual(partial["readOnlyPhase"], "RECOVERING")
+                    self.assertFalse(partial["storeActive"])
+                    self.assertEqual(partial["registered"], 2)
+                    self.assertEqual(partial["storedCount"], 1)
+                    elapsed = 315 if wake == "backup-will-start" else 345
+                    self.f.host("clock", elapsed, 50, 300)
+                    self.assertFalse(self.f.callback(wake)["stderr"])
+                    after = self.released(self.f.host("inspect"))
+                    self.assertEqual(after["readOnlyPhase"], "UNLOCKED")
+                    self.assertIn("备用", after["expirySummary"])
+                    self.assertNotRegex(self.ledger.read_text(), "Maps|Messages")
+                    self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_crash_during_guard_install_keeps_both_wakes_and_the_deadline(self):
+        for step in ("set-remove", "set-automatic", "set-shield"):
+            with self.subTest(step=step):
+                self.f.kill_after_write(step, "arm", 960, "Phone")
+                partial = self.f.host("inspect")
+                self.assertEqual(partial["registered"], 2)
+                self.assertEqual(partial["storedCount"], 1)
+                self.assertEqual(partial["pending"], 0)
+                self.assertTrue(partial["strict"])
+                self.f.callback("primary-start")
+                restored = self.guards(self.f.host("inspect"))
+                self.assertEqual(restored["deadline"], partial["deadline"])
+                self.assertEqual(restored["allow"], ["Phone"])
+                self.f.host("clock", 975, 44, 960)
+                self.f.callback("backup-will-start")
+                self.released(self.f.host("inspect"))
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_boot_repair_crash_is_recoverable_before_and_after_deadline(self):
+        for step in ("set-remove", "set-automatic", "set-shield", "activate"):
+            for past in (False, True):
+                with self.subTest(step=step, past=past):
+                    original = self.arm()
+                    for key in ("remove", "automatic", "shield"):
+                        (self.data / (key + ".json")).unlink()
+                    (self.data / "active.json").write_text("false")
+                    self.f.kill_after_write(step, "primary-start", binary="extension")
+                    partial = self.f.host("inspect")
+                    self.assertEqual(partial["deadline"], original["deadline"])
+                    if not past:
+                        self.f.callback("primary-will-end")
+                        restored = self.guards(self.f.host("inspect"))
+                        self.assertEqual(restored["deadline"], original["deadline"])
+                    self.f.host("clock", 345, 50, 300)
+                    self.f.callback("backup-start")
+                    self.released(self.f.host("inspect"))
+                    self.assertEqual(self.f.host("enter")["registered"], 0)
 
 
 if __name__ == "__main__":

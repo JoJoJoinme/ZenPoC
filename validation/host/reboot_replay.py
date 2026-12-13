@@ -17,7 +17,8 @@ REFERENCE_DATE = 978307200  # Foundation Date encodes seconds after 2001-01-01 U
 DURATIONS = (300, 960, 1800, 3600, 5400, 7200)
 STORES = ("intact", "missing-guards", "missing-all", "inactive")
 UPTIMES = ("lower", "caught-up")
-STEPS = ("quarter", "three-quarters", "last-5s", "past-1s", "past-30s", "past-60s")
+STEPS = ("quarter", "three-quarters", "last-5s", "past-1s",
+         "past-15s", "past-30s", "past-45s", "past-60s")
 
 
 def check_one(build, duration, store, uptime, step):
@@ -26,6 +27,7 @@ def check_one(build, duration, store, uptime, step):
     try:
         initial = case.arm_and_kill(duration, "Maps", "Phone")
         assert initial["denyRemoval"] and initial["automaticTime"]
+        assert initial["backupOffset"] == 45
         directory = Path(case.tmp.name)
         ledger = directory / "sessions-v1.json"
         snapshot = json.loads(ledger.read_text())
@@ -33,7 +35,8 @@ def check_one(build, duration, store, uptime, step):
         elapsed = {
             "quarter": duration * 0.25, "three-quarters": duration * 0.75,
             "last-5s": duration - 5, "past-1s": duration + 1,
-            "past-30s": duration + 30, "past-60s": duration + 60,
+            "past-15s": duration + 15, "past-30s": duration + 30,
+            "past-45s": duration + 45, "past-60s": duration + 60,
         }[step]
         # Move both old observations relative to the new boot, preserving
         # the original session length. The next callback is always injected.
@@ -63,7 +66,9 @@ def check_one(build, duration, store, uptime, step):
             assert before["shield"] == "none" and not before["denyRemoval"] and not before["automaticTime"]
         if store == "inactive":
             assert not before["storeActive"]
-        action = {"past-1s": "primary-end", "past-30s": "backup-will-start",
+        # Include each requested backup time and a 15-second delivery delay.
+        action = {"past-1s": "primary-end", "past-15s": "backup-will-start",
+                  "past-30s": "backup-will-start", "past-45s": "backup-start",
                   "past-60s": "backup-start"}.get(step, "primary-start")
         assert not case.callback(action)["stderr"]
         after = case.host("inspect")
@@ -89,6 +94,8 @@ def check_one(build, duration, store, uptime, step):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Enable assertions when recording test evidence.")
     build, report = map(Path, sys.argv[1:])
     cases = itertools.product(DURATIONS, STORES, UPTIMES, STEPS)
     rows = [check_one(build, *args) for args in cases]

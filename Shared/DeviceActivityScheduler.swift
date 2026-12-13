@@ -17,14 +17,16 @@ enum DeviceActivityScheduler {
     }
 
     #if !ZEN_MONITOR
-    // The backup starts one minute after the deadline. Its start warning
-    // provides a separate reconciliation opportunity halfway to that point.
+    // Aim for two attempts *inside* the first minute after expiry, at
+    // +15 and +45, leaving some budget for wake-up and store propagation.
+    // Only the original deadline authorizes normal release.
+    static let recoveryDelay: TimeInterval = 45
     static let warningSeconds = 30
     static func windows(for session: ZenSession) -> (primary: DateInterval, recovery: DateInterval) {
         // Short trials use the tail of a >=16-minute interval already in progress.
         let end = session.endTime
         let primary = DateInterval(start: ZenPolicy.monitorStart(start: session.startTime, end: end), end: end)
-        let recovery = DateInterval(start: end.addingTimeInterval(60), duration: 16 * 60)
+        let recovery = DateInterval(start: end.addingTimeInterval(recoveryDelay), duration: 16 * 60)
         return (primary, recovery)
     }
 
