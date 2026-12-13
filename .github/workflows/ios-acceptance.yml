@@ -22,6 +22,7 @@ on:
           - interface-release
           - interface-denial
           - shared-storage
+          - calendar-boundaries
           - authorization
           - authorization-consent
           - authorization-passcode
@@ -68,6 +69,8 @@ jobs:
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/ci_simulator.py "$results" --channel release --screens --lifecycle
           elif [[ "$MODE" == authorization-ios-27-0 ]]; then
             ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
+          elif [[ "$MODE" == calendar-boundaries ]]; then
+            python3 -u -B validation/apple/storage/dates.py "$results" --diagnostic
           elif [[ "$MODE" == shared-storage ]]; then
             python3 -u -B validation/apple/storage/verify.py "$results"
           elif [[ "$MODE" == interface-denial ]]; then
