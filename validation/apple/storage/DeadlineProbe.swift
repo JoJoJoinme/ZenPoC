@@ -55,10 +55,21 @@ private struct CleanupPanel: View {
         let docs = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
                                                appropriateFor: nil, create: true)
         let target = docs.appendingPathComponent("expiry-" + nonce + ".json")
+        // Control for simctl cold launch latency. The harness starts the
+        // observer in advance. This does not request or imply an iOS wake.
+        let processReadyAt = Date().timeIntervalSince1970
+        if let raw = env["ZEN_INJECT_NOT_BEFORE"] {
+            guard step == "backup", let targetTime = Double(raw), targetTime.isFinite,
+                  targetTime - processReadyAt <= 350 else { throw ZenError("Invalid control time") }
+            while targetTime > Date().timeIntervalSince1970 {
+                let left = max(0, min(8, targetTime - Date().timeIntervalSince1970))
+                try await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000))
+            }
+        }
         let before = try ZenEngine.snapshot()
         var observed: [String: Any] = [
             "trial": trial, "step": step, "nonce": nonce, "bundle": bundle,
-            "pid": ProcessInfo.processInfo.processIdentifier, "before": settings(),
+            "pid": ProcessInfo.processInfo.processIdentifier, "before": settings(), "processReadyAt": processReadyAt,
             "started": Date().timeIntervalSince1970, "phaseBefore": before.phase.rawValue,
             "sessionsBefore": before.sessions.count, "os": ProcessInfo.processInfo.operatingSystemVersionString,
             "authorization": String(describing: AuthorizationCenter.shared.authorizationStatus)

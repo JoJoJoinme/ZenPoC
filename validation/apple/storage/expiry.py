@@ -36,12 +36,13 @@ def build(work, trial, bundle, group):
     return app
 
 
-def perform(out, scratch, route):
+def perform(out, scratch, route, ready=False):
+    assert not ready or route == "backup"
     out.mkdir(parents=True, exist_ok=True)
     trial = uuid4().hex[:10]
     bundle = "dev.zenpoc.expiry.x" + trial
     group = "group." + bundle
-    body = {"trial": trial, "bundle": bundle, "model": MODEL, "route": route, "physicalDevice": False,
+    body = {"trial": trial, "bundle": bundle, "model": MODEL, "route": route, "prelaunchObserver": ready, "physicalDevice": False,
             "authorizationRequested": False, "systemWake": False, "actualSession": False, "registration": False,
             "scope": "Synthetic expired ledger, no tokens. Real simulator store. Explicit monitor call in a test app.",
             "monitorSHA256": hashlib.sha256((ROOT / "Monitor/ZenMonitor.swift").read_bytes()).hexdigest(),
@@ -54,13 +55,16 @@ def perform(out, scratch, route):
         (out / "expiry.json").write_text(json.dumps(body, indent=2) + "\n")
         print(row, flush=True)
 
-    def launch(step):
+    def launch(step, not_before=None):
         nonce = str(uuid4())
         env = dict(os.environ, SIMCTL_CHILD_ZEN_DEADLINE_NONCE=nonce, SIMCTL_CHILD_ZEN_DEADLINE_STEP=step)
+        if not_before is not None:
+            env["SIMCTL_CHILD_ZEN_INJECT_NOT_BEFORE"] = str(not_before)
         line = ctl("launch", "--terminate-running-process", device, bundle, env=env, timeout=215)
         pid = int(line.split(":")[-1].strip())
         path = folder / "Documents" / ("expiry-" + nonce + ".json")
-        for _ in range(220):
+        extra = max(0, int(not_before - time.time())) if not_before is not None else 0
+        for _ in range(220 + 4 * extra):
             if path.is_file():
                 break
             time.sleep(.25)
@@ -97,9 +101,11 @@ def perform(out, scratch, route):
         ctl("terminate", device, bundle, timeout=135)
         target = seed["deadline"] + OFFSETS[route]
         log("waiting", target=target)
-        while time.time() < target:
+        while not ready and time.time() < target:
             time.sleep(max(0, min(8, target - time.time())))
-        injected = launch(route)
+        injected = launch(route, target if ready else None)
+        if ready:
+            assert injected["processReadyAt"] < target <= injected["injectedAt"]
         assert injected["before"] == REQUEST and injected["after"] == CLEAR
         assert injected["id"] == seed["id"] and injected["phaseBefore"] == "RECOVERING"
         assert injected["injectedAt"] >= seed["deadline"] + int(OFFSETS[route])
@@ -120,6 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--route", choices=OFFSETS, required=True)
+    parser.add_argument("--ready", action="store_true", help="Prelaunch the simulator observer for the backup control")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="zen-expiry-") as tmp:
-        perform(args.out, Path(tmp), args.route)
+        perform(args.out, Path(tmp), args.route, args.ready)
