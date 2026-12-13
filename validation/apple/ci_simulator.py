@@ -21,11 +21,14 @@ def destination(pro_max=False):
     model = MODEL + ("-Max" if pro_max else "")
     label = "iPhone 16 Pro Max" if pro_max else "iPhone 16 Pro"
     inventory = json.loads(simctl("list", "--json"))
+    requested = os.environ.get("ZEN_SIM_RUNTIME")
     candidates = []
     for runtime in inventory["runtimes"]:
         version = tuple(map(int, runtime["version"].split(".")))
         runtime_id = runtime["identifier"]
         if not runtime.get("isAvailable") or not runtime_id.startswith("com.apple.CoreSimulator.SimRuntime.iOS-") or version[0] != 27:
+            continue
+        if requested and runtime["version"] != requested:
             continue
         supported = runtime.get("supportedDeviceTypes", [])
         types = {item.get("identifier") if isinstance(item, dict) else item for item in supported}
@@ -107,6 +110,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--channel", choices=CHANNELS, default="internal")
     parser.add_argument("--pro-max", action="store_true")
+    parser.add_argument("--screens", action="store_true", help="Capture all three unapproved Release screens")
     parser.add_argument("--lifecycle", action="store_true",
                         help="Terminate the app, then restart the disposable simulator. No active session.")
     args = parser.parse_args()
@@ -135,7 +139,7 @@ def main():
     if not pid:
         raise RuntimeError("没有收到 simctl launch 返回的进程号。")
     # Standard status bar for store assets. No changes to app data or permissions.
-    if args.pro_max:
+    if args.pro_max or args.screens:
         subprocess.run(["xcrun", "simctl", "status_bar", device, "override",
                     "--time", "9:41", "--batteryState", "discharging", "--batteryLevel", "100",
                     "--cellularBars", "4", "--wifiBars", "3"], check=False)
@@ -145,20 +149,19 @@ def main():
     (out / "destination.txt").write_text(f"{runtime}\n{model}\n{device}\nPID {pid}\n")
     print(f"{args.channel} 已保存实际首页截图。", flush=True)
     report = read_schedules(device, runtime, bundle_id, pid, out)
-    if args.channel == "release" and args.pro_max:
+    if args.channel == "release" and (args.pro_max or args.screens):
         for screen in ("setup", "help"):
             launch = simctl("launch", "--terminate-running-process", device, bundle_id,
                             "--show-" + screen, "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
             time.sleep(5)
             os.kill(int(launch.split(":")[-1]), 0)
             simctl("io", device, "screenshot", str(out / f"{screen}.png"))
-    if args.pro_max:
+    if args.pro_max or args.screens:
         subprocess.run(["xcrun", "simctl", "status_bar", device, "clear"], check=False)
     if report["status"] != "matched":
         raise RuntimeError("调度窗口验证失败，请查看 next-interval.json。")
 
-    if args.lifecycle or (os.environ.get("GITHUB_ACTIONS") == "true"
-                          and os.environ.get("GITHUB_REF_NAME") == "ci/zen-lifecycle-20261213"):
+    if args.lifecycle:
         from lifecycle import verify_lifecycle
         verify_lifecycle(device, bundle_id, pid, out, validate_windows)
 

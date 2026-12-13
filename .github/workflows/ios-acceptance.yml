@@ -13,6 +13,9 @@ on:
         options:
           - archive
           - simulator
+          - simulator-restart
+          - release-ios-27-0
+          - authorization-ios-27-0
           - release-simulator
           - store-screenshots
           - interface-internal
@@ -60,7 +63,11 @@ jobs:
               break
             fi
           done
-          if [[ "$MODE" == shared-storage ]]; then
+          if [[ "$MODE" == release-ios-27-0 ]]; then
+            ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/ci_simulator.py "$results" --channel release --screens --lifecycle
+          elif [[ "$MODE" == authorization-ios-27-0 ]]; then
+            ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot --request-passcode
+          elif [[ "$MODE" == shared-storage ]]; then
             python3 -u -B validation/apple/storage/verify.py "$results"
           elif [[ "$MODE" == interface-internal || "$MODE" == interface-release ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#interface-}"
@@ -69,7 +76,7 @@ jobs:
             python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-release" --channel release --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
             if [[ "$MODE" == release-simulator ]]; then
               python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-internal" --channel internal --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
-              python3 -u -B validation/apple/ci_simulator.py "$results" --channel release
+              python3 -u -B validation/apple/ci_simulator.py "$results" --channel release --screens
             else
               python3 -u -B validation/apple/ci_simulator.py "$results" --channel release --pro-max
             fi
@@ -81,7 +88,9 @@ jobs:
             python3 -u -B validation/apple/live_probe/live_probe.py "$results" --reboot
           else
             python3 -u -B validation/apple/check.py sdk --require-sdk-major 27 --report "$results/archive.json"
-            if [[ "$MODE" == simulator ]]; then
+            if [[ "$MODE" == simulator-restart ]]; then
+              python3 -u -B validation/apple/ci_simulator.py "$results" --lifecycle
+            elif [[ "$MODE" == simulator ]]; then
               python3 -u -B validation/apple/ci_simulator.py "$results"
             fi
           fi
