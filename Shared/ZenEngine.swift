@@ -19,7 +19,9 @@ extension AuthorizationStatus {
 #endif
 
 private enum ManagedSettingsController {
-    private static let name = ManagedSettingsStore.Name("zen.sessions")
+    // Name is not Sendable in the Apple SDK. Recreate this small value
+    // for each access while retaining the same named system store.
+    private static var name: ManagedSettingsStore.Name { .init("zen.sessions") }
 
     struct Policy {
         let allowed: Set<ApplicationToken>?

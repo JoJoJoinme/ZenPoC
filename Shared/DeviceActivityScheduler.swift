@@ -31,9 +31,10 @@ enum DeviceActivityScheduler {
     }
 
     static func makeSchedule(_ window: DateInterval) -> DeviceActivitySchedule {
-        DeviceActivitySchedule(
-            intervalStart: ZenPolicy.scheduleComponents(for: window.start),
-            intervalEnd: ZenPolicy.scheduleComponents(for: window.end),
+        let components = ZenPolicy.scheduleComponents(for: window)
+        return DeviceActivitySchedule(
+            intervalStart: components.start,
+            intervalEnd: components.end,
             repeats: false, warningTime: DateComponents(second: warningSeconds)
         )
     }

@@ -32,13 +32,19 @@ enum ZenPolicy {
         Date(timeIntervalSince1970: ceil(start.timeIntervalSince1970 + duration))
     }
 
-    static func scheduleComponents(for date: Date) -> DateComponents {
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0)!
-        return utc.dateComponents(
-            [.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second],
-            from: date
-        )
+    static func scheduleComponents(for window: DateInterval) -> (start: DateComponents, end: DateComponents) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        // On iOS 27.2, nextInterval can turn Dec 31 into Jan 1 of the
+        // same year if the endpoints have different years. Zen windows
+        // are at most 2h + rounding, so a fixed UTC+6 representation puts
+        // both on Jan 1. Never shift the requested instants or the deadline.
+        if !calendar.isDate(window.start, equalTo: window.end, toGranularity: .year) {
+            calendar.timeZone = TimeZone(secondsFromGMT: 6 * 3600)!
+        }
+        let fields: Set<Calendar.Component> = [.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second]
+        return (calendar.dateComponents(fields, from: window.start),
+                calendar.dateComponents(fields, from: window.end))
     }
 
     static func monitorStart(start: Date, end: Date) -> Date {

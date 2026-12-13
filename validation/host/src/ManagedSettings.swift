@@ -81,7 +81,7 @@ public final class DateAndTimeSettings {
   }
 }
 public final class ManagedSettingsStore {
-  public struct Name: Sendable {
+  public struct Name {
     public init(_ name: String) { precondition(name == "zen.sessions") }
   }
   public var isActive: Bool {

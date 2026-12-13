@@ -4,7 +4,33 @@ import ManagedSettings
 @main
 struct ClockBoundaries {
     static func main() throws {
-        let utc = TimeZone(secondsFromGMT: 0)!
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        func verify(_ window: DateInterval) {
+            let components = ZenPolicy.scheduleComponents(for: window)
+            let crossesYear = utc.component(.year, from: window.start) != utc.component(.year, from: window.end)
+            let zone = TimeZone(secondsFromGMT: crossesYear ? 6 * 3600 : 0)!
+            precondition(components.start.timeZone == zone && components.end.timeZone == zone)
+            precondition(components.start.year == components.end.year)
+            precondition(components.start.date == window.start && components.end.date == window.end)
+            let schedule = DeviceActivityScheduler.makeSchedule(window)
+            precondition(DeviceActivityScheduler.matches(schedule.nextInterval, window: window))
+        }
+        // Exact boundary, a one-second straddle, and the UTC+6 rollover
+        // earlier on Dec 31. Check both the main and recovery interval.
+        for year in [2027, 2028, 2029] {
+            let jan = utc.date(from: DateComponents(year: year, month: 1, day: 1))!
+            for offset in [-21600.0, -1005, -1004, -526, -46, -45, -1, 0, 1, 959, 960, 7199, 7200] {
+                let end = jan.addingTimeInterval(offset)
+                for duration in [300.0, 960, 1800, 3600, 5400, 7200] {
+                    let session = ZenSession(id: UUID(), startTime: end.addingTimeInterval(-duration),
+                                             endTime: end, allowedApplications: ["Messages"])
+                    let pair = DeviceActivityScheduler.windows(for: session)
+                    verify(pair.primary)
+                    verify(pair.recovery)
+                }
+            }
+        }
         let cases = [
             // US daylight saving gap and fold, leap day, UTC year boundary.
             "2026-03-08T06:50:00Z", "2026-11-01T05:50:00Z",
@@ -21,10 +47,7 @@ struct ClockBoundaries {
                 let pair = DeviceActivityScheduler.windows(for: session)
                 for window in [pair.primary, pair.recovery] {
                     precondition(window.duration >= 960)
-                    for date in [window.start, window.end] {
-                        let components = ZenPolicy.scheduleComponents(for: date)
-                        precondition(components.timeZone == utc && components.date == date)
-                    }
+                    verify(window)
                     windows += 1
                 }
                 // Boot change before or after passing the old anchor and
@@ -58,6 +81,6 @@ struct ClockBoundaries {
                 precondition(legacy.timing(at: start.addingTimeInterval(-1), continuous: 900).remaining == seconds - 2)
             }
         }
-        print("PASS \(windows) windows, \(changes) clock sequences, \(TimeZone.current.identifier)")
+        print("PASS \(windows) windows, \(changes) clock sequences, 468 additional year windows, \(TimeZone.current.identifier)")
     }
 }
