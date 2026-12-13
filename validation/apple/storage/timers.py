@@ -31,7 +31,6 @@ def perform(out, scratch):
         env = dict(os.environ, SIMCTL_CHILD_ZEN_TIMER_ID=nonce, SIMCTL_CHILD_ZEN_TIMER_ACTION=step)
         response = ctl("launch", "--terminate-running-process", device, bundle, timeout=200, env=env)
         pid = int(response.split(":")[-1].strip())
-        path = Path(ctl("get_app_container", device, bundle, "data", timeout=75))
         saved = path / "Documents" / f"zen-timer-{step}-{nonce}.json"
         row = None
         for _ in range(290):
@@ -52,6 +51,11 @@ def perform(out, scratch):
         note("freshSimulator", runtime=runtime, model=MODEL)
         ctl("bootstatus", device, "-b", timeout=260)
         ctl("install", device, str(app), timeout=300)
+        # Let CoreSimulator finish its cold installation before starting
+        # the timer. Resolve once, with the full cold-launch budget, so an
+        # IPC delay looking up the container cannot eat the five-minute test.
+        path = Path(ctl("get_app_container", device, bundle, "data", timeout=245))
+        note("resolvedContainer")
         first = read("register")
         attempts = first["attempts"]
         expected = ["clock." + nonce + "." + name for name in ("primary", "recovery")]
