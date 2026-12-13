@@ -24,6 +24,8 @@ on:
           - interface-release
           - interface-denial
           - interface-approval
+          - permission-diagnostic
+          - permission-diagnostic-ios-27-0
           - interface-pending
           - shared-storage
           - timer-unapproved
@@ -105,6 +107,11 @@ jobs:
             python3 -u -B validation/apple/storage/verify.py "$results"
           elif [[ "$MODE" == interface-pending ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel release --pending
+          elif [[ "$MODE" == permission-diagnostic || "$MODE" == permission-diagnostic-ios-27-0 ]]; then
+            if [[ "$MODE" == permission-diagnostic-ios-27-0 ]]; then
+              export ZEN_SIM_RUNTIME=27.0
+            fi
+            python3 -u -B validation/apple/interface/verify.py "$results" --channel release --diagnostic
           elif [[ "$MODE" == interface-approval ]]; then
             python3 -u -B validation/apple/interface/verify.py "$results" --channel release --approval
           elif [[ "$MODE" == interface-denial ]]; then

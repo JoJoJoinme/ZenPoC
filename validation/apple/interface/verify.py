@@ -27,6 +27,34 @@ def copy_project(workspace, channel):
     return project / "ZenPoC.xcodeproj", scheme, hashlib.sha256(app.read_bytes()).hexdigest()
 
 
+def capture_failure_in_copy(project):
+    """Observe a thrown public authorization error. Do not change the success or failure behavior."""
+    source = project.parent / "App/SessionModel.swift"
+    original = ROOT / "App/SessionModel.swift"
+    if source.resolve() == original.resolve() or source.read_bytes() != original.read_bytes():
+        raise ValueError("Expected a fresh copy for diagnostic logging")
+    text = source.read_text()
+    where = '            authorizationError = "未能确认权限。'
+    if text.count(where) != 1:
+        raise ValueError("Authorization error site changed")
+    probe = """            #if targetEnvironment(simulator)
+            let failure = error as NSError
+            let row: [String: Any] = [
+                "domain": failure.domain, "code": failure.code, "type": String(reflecting: type(of: error)),
+                "case": String(describing: error), "description": error.localizedDescription,
+                "os": ProcessInfo.processInfo.operatingSystemVersionString,
+                "authorizationStatus": String(describing: AuthorizationCenter.shared.authorizationStatus)
+            ]
+            if let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                let path = folder.appendingPathComponent("zen-authorization-error.json")
+                try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]).write(to: path, options: .atomic)
+            }
+            #endif
+"""
+    source.write_text(text.replace(where, probe + where))
+    return hashlib.sha256(source.read_bytes()).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -36,17 +64,18 @@ def main():
     prompt.add_argument("--denial", action="store_true", help="Attempt to deny the app's real Screen Time request on a clean simulator")
     prompt.add_argument("--approval", action="store_true", help="Observe a fresh simulator up to device authentication")
     prompt.add_argument("--lab", action="store_true", help="Separately identified lab app with three replacement services")
+    prompt.add_argument("--diagnostic", action="store_true", help="Also capture the error returned in a temporary simulator copy")
     args = parser.parse_args()
     test_class = "ZenInterfaceTests"
     if args.denial:
         test_class = "ZenPermissionTests/testScreenTimeDenial"
     if args.pending:
         test_class = "ZenPermissionTests/testUnansweredRequest"
-    if args.approval:
+    if args.approval or args.diagnostic:
         test_class = "ZenPermissionTests/testRequestAndCheckApproval"
     if args.lab:
         test_class = "FlowTests/testSessionFlow"
-    requesting = args.denial or args.pending or args.approval
+    requesting = args.denial or args.pending or args.approval or args.diagnostic
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     result = {"channel": args.channel, "requestScreenTime": requesting, "test": test_class,
@@ -62,6 +91,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="zen-interface-") as scratch:
         root = Path(scratch)
         project, scheme, digest = copy_project(root, args.channel)
+        if args.diagnostic:
+            status("recordingThrownErrors", scope="Simulator copy logging errors only. No device credentials.",
+                   diagnosticModelSHA256=capture_failure_in_copy(project))
         if args.lab:
             from process.verify import compile_lab
             folder = root / "Lab"
@@ -119,6 +151,14 @@ def main():
             (out / "interface-summary.json").write_text(json.dumps(data, indent=2) + "\n")
             status("checked", passed=data.get("passedTests"), failed=data.get("failedTests"),
                    total=data.get("totalTestCount"), skipped=data.get("skippedTests"))
+        if args.diagnostic:
+            from storage.verify import ctl
+            container = Path(ctl("get_app_container", device, bundle, "data", timeout=100))
+            receipt = container / "Documents/zen-authorization-error.json"
+            if receipt.is_file():
+                record = json.loads(receipt.read_text())
+                (out / "authorization-error.json").write_text(json.dumps(record, indent=2) + "\n")
+                print("Observation of the thrown authorization error", record, flush=True)
         testing.check_returncode()
         if not (result.get("passed") == result["expectedTests"] == result.get("total") and
                 result.get("failed") == 0 and result.get("skipped") == 0):
