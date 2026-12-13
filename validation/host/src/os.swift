@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Logger {
+public struct Logger: Sendable {
   public init(subsystem: String, category: String) {}
   public func error(_ message: String) {
     FileHandle.standardError.write(Data((message + "\n").utf8))

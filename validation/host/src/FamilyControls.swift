@@ -1,6 +1,6 @@
 import Foundation
 
-public enum AuthorizationStatus {
+public enum AuthorizationStatus: Sendable {
     case notDetermined, denied, approved, approvedWithDataAccess
 }
 public enum Member { case individual }

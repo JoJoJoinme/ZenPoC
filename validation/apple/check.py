@@ -246,6 +246,7 @@ def main():
     parser.add_argument("--udid", help="指定要测试的现有目标")
     parser.add_argument("--launch", action="store_true", help="安装构建并启动主程序")
     parser.add_argument("--require-sdk-major", type=int, help="限制所选 SDK 的主版本（无签名归档可省略）")
+    parser.add_argument("--strict-concurrency", action="store_true", help="启用 Swift 完整并发检查，将 Swift 警告视为错误")
     parser.add_argument("--archive", type=Path, help="保留无签名验收归档，目标为新的 .xcarchive 路径")
     parser.add_argument("--report", type=Path, help="成功时保存无签名原生验收 JSON")
     args = parser.parse_args()
@@ -279,11 +280,16 @@ def main():
         command = ["xcodebuild", "-project", str(ROOT / "ZenPoC.xcodeproj"), "-scheme", scheme,
                    "-configuration", configuration, "-sdk", name, "-destination", destination,
                    "-derivedDataPath", str(derived)]
+        if args.strict_concurrency:
+            command.extend(["SWIFT_STRICT_CONCURRENCY=complete", "SWIFT_TREAT_WARNINGS_AS_ERRORS=YES"])
         if args.mode == "sdk":
             archive = args.archive.resolve() if args.archive else Path(scratch) / f"{scheme}.xcarchive"
             archive.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([*command, "-archivePath", str(archive), "CODE_SIGNING_ALLOWED=NO", "archive"], check=True)
             report = check_archive(archive, details, args.channel)
+            if args.strict_concurrency:
+                report["strictConcurrency"] = "complete"
+                report["swiftWarningsAsErrors"] = True
             if args.report:
                 args.report.parent.mkdir(parents=True, exist_ok=True)
                 args.report.write_text(json.dumps(report, indent=2) + "\n")
