@@ -29,6 +29,10 @@ on:
           - permission-diagnostic-ios-27-0
           - interface-pending
           - shared-storage
+          - expiry-ended
+          - expiry-warning
+          - expiry-backup
+          - expiry-ended-ios-27-0
           - settings-category
           - settings-category-ios-27-0
           - settings-visibility
@@ -114,6 +118,10 @@ jobs:
             python3 -u -B validation/apple/interface/verify.py "$results" --channel "${MODE#flow-}" --lab
           elif [[ "$MODE" == process-primary || "$MODE" == process-warning || "$MODE" == process-backup ]]; then
             python3 -u -B validation/apple/process/verify.py "$results" --trigger "${MODE#process-}"
+          elif [[ "$MODE" == expiry-ended-ios-27-0 ]]; then
+            ZEN_SIM_RUNTIME=27.0 python3 -u -B validation/apple/storage/expiry.py "$results" --route ended
+          elif [[ "$MODE" == expiry-ended || "$MODE" == expiry-warning || "$MODE" == expiry-backup ]]; then
+            python3 -u -B validation/apple/storage/expiry.py "$results" --route "${MODE#expiry-}"
           elif [[ "$MODE" == settings-category || "$MODE" == settings-category-ios-27-0 ]]; then
             if [[ "$MODE" == settings-category-ios-27-0 ]]; then
               export ZEN_SIM_RUNTIME=27.0
