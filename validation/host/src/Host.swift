@@ -10,6 +10,8 @@ struct Host {
     let arguments = CommandLine.arguments
     let operation = arguments[1]
     let model = SessionModel()
+    let ledger = ProcessInfo.processInfo.environment["ZEN_REVIEW_GROUP"] == "separate"
+      ? AuditIO.url("group/sessions-v1.json") : AuditIO.url("sessions-v1.json")
     switch ProcessInfo.processInfo.environment["ZEN_REVIEW_AUTH"] {
     case "approved": AuthorizationCenter.shared.scenarioStatus = .approved
     case "approvedWithDataAccess":
@@ -46,7 +48,7 @@ struct Host {
         result["readOnlyPhase"] = value.phase.rawValue
         result["expirySummary"] = value.expirySummary
       case "corrupt-ledger":
-        try Data("{".utf8).write(to: AuditIO.url("sessions-v1.json"))
+        try Data("{".utf8).write(to: ledger)
       case "registered-no-backup", "registered-no-primary":
         let names = DeviceActivityCenter().activities
         DeviceActivityCenter().stopMonitoring(
@@ -100,22 +102,27 @@ struct Host {
     }
     if let error = model.readError { result["readError"] = error }
     if operation != "corrupt-ledger" {
-      let stored = try SessionPersistence.load(AuditIO.url("sessions-v1.json"))
-      result["phase"] = stored.phase.rawValue
-      result["storedCount"] = stored.sessions.count
-      result["pending"] = stored.pending.count
-      if let interrupted = stored.interrupted {
-        result["interruptedUntil"] = interrupted.endTime.timeIntervalSince1970
-        result["interruptedTokens"] = interrupted.allowedApplications.count
-      }
-      result["events"] = stored.events.suffix(5).map(\.message)
-      if let first = stored.sessions.first {
-        let windows = DeviceActivityScheduler.windows(for: first)
-        result["primaryDuration"] = windows.primary.duration
-        result["strict"] = first.isStrict
-        result["backupOffset"] = windows.recovery.start.timeIntervalSince(first.endTime)
-        result["deadline"] = first.endTime.timeIntervalSince1970
-        result["remaining"] = first.timing().remaining
+      do {
+        let stored = try SessionPersistence.withLock { try SessionPersistence.load($0) }
+        result["phase"] = stored.phase.rawValue
+        result["ready"] = stored.isReady
+        result["storedCount"] = stored.sessions.count
+        result["pending"] = stored.pending.count
+        if let interrupted = stored.interrupted {
+          result["interruptedUntil"] = interrupted.endTime.timeIntervalSince1970
+          result["interruptedTokens"] = interrupted.allowedApplications.count
+        }
+        result["events"] = stored.events.suffix(5).map(\.message)
+        if let first = stored.sessions.first {
+          let windows = DeviceActivityScheduler.windows(for: first)
+          result["primaryDuration"] = windows.primary.duration
+          result["strict"] = first.isStrict
+          result["backupOffset"] = windows.recovery.start.timeIntervalSince(first.endTime)
+          result["deadline"] = first.endTime.timeIntervalSince1970
+          result["remaining"] = first.timing().remaining
+        }
+      } catch {
+        result["ledgerReadError"] = error.localizedDescription
       }
     }
     result["registered"] = DeviceActivityCenter().activities.count

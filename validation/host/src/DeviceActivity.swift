@@ -14,7 +14,11 @@ public struct DeviceActivitySchedule {
     self.warningTime = warningTime
     // This double only converts Gregorian components. It cannot test
     // Apple's registration rules, scheduling, time zones, or wakeups.
-    nextInterval = DateInterval(start: intervalStart.date!, end: intervalEnd.date!)
+    if ProcessInfo.processInfo.environment["ZEN_REVIEW_NO_INTERVAL"] == "1" {
+      nextInterval = nil
+    } else {
+      nextInterval = DateInterval(start: intervalStart.date!, end: intervalEnd.date!)
+    }
   }
 }
 

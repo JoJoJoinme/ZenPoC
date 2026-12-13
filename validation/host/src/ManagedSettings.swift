@@ -12,8 +12,8 @@ private func afterWrite(_ step: String) {
 
 // Synthetic identifiers. No real tokens, app inventory or Apple credentials.
 public typealias ApplicationToken = String
-public struct ActivityCategoryToken {}
-public struct WebDomainToken {}
+public struct ActivityCategoryToken { public init() {} }
+public struct WebDomainToken { public init() {} }
 public enum ShieldAction { case primaryButtonPressed }
 public enum ShieldActionResponse { case close, `defer`, openParentalControlsApp }
 open class ShieldActionDelegate {
