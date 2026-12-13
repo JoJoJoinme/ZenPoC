@@ -270,9 +270,19 @@ final class ZenPermissionTests: XCTestCase {
         record("request-sent", app, system)
         // A real consent alert first surfaced after more than a minute
         // in the independent approval case. Give a cold device more time.
-        let deadline = Date().addingTimeInterval(230)
+        let deadline = Date().addingTimeInterval(330)
+        let waiting = app.buttons["正在确认权限…"].firstMatch
         repeat {
-            if let button = prompt(in: system, action: "Don't Allow") ?? prompt(in: app, action: "Don't Allow") {
+            // Allow the system to present the alert before querying its
+            // entire hierarchy. A failed request isn't an explicit refusal.
+            let cont = system.buttons["Continue"].firstMatch
+            let visible = cont.waitForExistence(timeout: 7) || app.buttons["Continue"].firstMatch.exists
+            if !visible && !waiting.exists && request.exists && request.isEnabled {
+                record("returned-without-refusal", app, system)
+                XCTFail("The request completed without a verified refusal")
+                return
+            }
+            if visible, let button = prompt(in: system, action: "Don't Allow") ?? prompt(in: app, action: "Don't Allow") {
                 record("before-denial", app, system)
                 XCTAssertTrue(button.exists && button.isHittable)
                 button.tap()

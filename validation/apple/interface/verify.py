@@ -88,6 +88,14 @@ def main():
               "expectedTests": 1 if requesting or args.lab else 3,
               "sdk": sdk_details("iphonesimulator", 27)}
     _, config = CHANNELS[args.channel]
+    if args.denial:
+        # Inventory only the documented simulator commands. No changes to
+        # privacy controls, device security, credentials, or host settings.
+        with (out / "simulator-help.txt").open("w") as help_log:
+            for subcommand in ([], ["ui"], ["status_bar"]):
+                response = subprocess.run(["xcrun", "simctl", "help", *subcommand],
+                                          capture_output=True, text=True, timeout=35)
+                help_log.write(response.stdout + response.stderr + "\n")
 
     def status(stage, **facts):
         result.update(stage=stage, **facts)
