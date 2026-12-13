@@ -74,7 +74,20 @@ final class FlowTests: XCTestCase {
         let confirm = app.buttons[label].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 15), app.debugDescription)
         if cancelFirst {
-            app.buttons["再检查一下"].firstMatch.tap()
+            let cancel = app.buttons["再检查一下"].firstMatch
+            if cancel.exists {
+                cancel.tap()
+            } else {
+                // iOS 27 can present this as a popover with only the
+                // affirmative button. Dismiss outside its bounds.
+                let backdrop = app.otherElements["PopoverDismissRegion"].firstMatch
+                let sheet = app.sheets["确认开启严格保护？"].firstMatch
+                XCTAssertTrue(backdrop.exists && sheet.exists)
+                let location = backdrop.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.2))
+                XCTAssertFalse(sheet.frame.contains(location.screenPoint))
+                location.tap()
+            }
+            XCTAssertTrue(confirm.waitForNonExistence(timeout: 8))
             XCTAssertTrue(begin.waitForExistence(timeout: 10))
             XCTAssertTrue(begin.isEnabled)
             stage("cancel-before-commit", in: app)
