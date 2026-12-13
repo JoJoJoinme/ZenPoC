@@ -91,3 +91,8 @@ subprocess.run(
      str(src / "ClockBoundaries.swift"), *objects, "-o", str(build / "boundaries")],
     check=True, cwd=build,
 )
+subprocess.run(
+    [*common, "-parse-as-library", *map(str, shared), str(root / "App/SessionModel.swift"),
+     str(src / "ModelProbe.swift"), *objects, "-o", str(build / "model-probe")],
+    check=True, cwd=build,
+)

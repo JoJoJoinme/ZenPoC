@@ -1,0 +1,417 @@
+{
+  "environment": "Swift Linux, simulated authorization / store / monitor registration, injected callbacks, no iOS runtime",
+  "durationSeconds": 5400,
+  "observations": [
+    {
+      "case": "cold_return",
+      "step": "host-sigkill",
+      "elapsed": 0.096,
+      "wall": 1797133566.967,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.048,
+      "deadline": 1797138967,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "end_injected",
+      "step": "host-sigkill",
+      "elapsed": 0.185,
+      "wall": 1797133567.056,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.955,
+      "deadline": 1797138968,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "host-sigkill",
+      "elapsed": 0.27,
+      "wall": 1797133567.141,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.872,
+      "deadline": 1797138968,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "backup_injected",
+      "step": "host-sigkill",
+      "elapsed": 0.345,
+      "wall": 1797133567.216,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.793,
+      "deadline": 1797138968,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "foreground_only",
+      "step": "host-sigkill",
+      "elapsed": 0.403,
+      "wall": 1797133567.275,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.736,
+      "deadline": 1797138968,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "cold_return",
+      "step": "after-kill",
+      "elapsed": 0.436,
+      "wall": 1797133567.307,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5399.7,
+      "deadline": 1797138967,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "end_injected",
+      "step": "after-kill",
+      "elapsed": 0.459,
+      "wall": 1797133567.331,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.673,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "after-kill",
+      "elapsed": 0.502,
+      "wall": 1797133567.373,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.636,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "backup_injected",
+      "step": "after-kill",
+      "elapsed": 0.533,
+      "wall": 1797133567.404,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.601,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "foreground_only",
+      "step": "after-kill",
+      "elapsed": 0.553,
+      "wall": 1797133567.424,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5400.584,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "cold_return",
+      "step": "enter-notDetermined",
+      "elapsed": 0.584,
+      "wall": 1797133567.455,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 5399.553,
+      "deadline": 1797138967,
+      "modelPhase": "LOCKED"
+    },
+    {
+      "case": "cold_return",
+      "step": "t-minus-10",
+      "elapsed": 5391.154,
+      "wall": 1797138958.026,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 8.979,
+      "deadline": 1797138967,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "end_injected",
+      "step": "t-minus-10",
+      "elapsed": 5391.176,
+      "wall": 1797138958.047,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 9.957,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "t-minus-10",
+      "elapsed": 5391.196,
+      "wall": 1797138958.067,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 9.937,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "backup_injected",
+      "step": "t-minus-10",
+      "elapsed": 5391.215,
+      "wall": 1797138958.086,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 9.919,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "foreground_only",
+      "step": "t-minus-10",
+      "elapsed": 5391.233,
+      "wall": 1797138958.104,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 9.9,
+      "deadline": 1797138968,
+      "readOnlyPhase": "LOCKED"
+    },
+    {
+      "case": "cold_return",
+      "step": "at-deadline",
+      "elapsed": 5401.559,
+      "wall": 1797138968.43,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "end_injected",
+      "step": "at-deadline",
+      "elapsed": 5401.592,
+      "wall": 1797138968.463,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "at-deadline",
+      "elapsed": 5401.612,
+      "wall": 1797138968.483,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 0,
+      "deadline": 1797138968,
+      "readOnlyPhase": "RECOVERING"
+    },
+    {
+      "case": "backup_injected",
+      "step": "at-deadline",
+      "elapsed": 5401.633,
+      "wall": 1797138968.504,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 0,
+      "deadline": 1797138968,
+      "readOnlyPhase": "RECOVERING"
+    },
+    {
+      "case": "foreground_only",
+      "step": "at-deadline",
+      "elapsed": 5401.68,
+      "wall": 1797138968.551,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 0,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "cold_return",
+      "step": "t-plus-61",
+      "elapsed": 5462.216,
+      "wall": 1797139029.087,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "end_injected",
+      "step": "t-plus-61",
+      "elapsed": 5462.231,
+      "wall": 1797139029.102,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "t-plus-61",
+      "elapsed": 5462.248,
+      "wall": 1797139029.119,
+      "phase": "LOCKED",
+      "storedCount": 1,
+      "registered": 2,
+      "shield": "allExcept",
+      "allow": [
+        "Maps",
+        "Messages"
+      ],
+      "remaining": 0,
+      "deadline": 1797138968,
+      "readOnlyPhase": "RECOVERING"
+    },
+    {
+      "case": "backup_injected",
+      "step": "t-plus-61",
+      "elapsed": 5462.264,
+      "wall": 1797139029.135,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "foreground_only",
+      "step": "t-plus-61",
+      "elapsed": 5462.281,
+      "wall": 1797139029.152,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 0,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    },
+    {
+      "case": "no_callback",
+      "step": "user-pressed-shield-after-expiry",
+      "elapsed": 5462.312,
+      "wall": 1797139029.183,
+      "phase": "UNLOCKED",
+      "storedCount": 0,
+      "registered": 2,
+      "shield": "none",
+      "readOnlyPhase": "UNLOCKED"
+    }
+  ]
+}

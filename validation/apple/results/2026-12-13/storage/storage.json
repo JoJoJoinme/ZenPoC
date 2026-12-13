@@ -1,0 +1,83 @@
+{
+  "scope": "No authorization, no sessions, no OS restrictions",
+  "events": [
+    {
+      "step": "prepareBuilds",
+      "elapsed": 3.3
+    },
+    {
+      "step": "newSimulator",
+      "elapsed": 57.0,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+      "bundle": "io.github.jojojoinme.zenpoc",
+      "group": "group.io.github.jojojoinme.zenpoc"
+    },
+    {
+      "step": "install",
+      "elapsed": 129.3
+    },
+    {
+      "step": "dateWindows",
+      "elapsed": 314.2,
+      "matched": 96
+    },
+    {
+      "step": "write",
+      "elapsed": 314.2,
+      "version": 41,
+      "status": "matched",
+      "reason": null,
+      "excludedFromBackup": true,
+      "flagBytes": 0
+    },
+    {
+      "step": "upgradeInPlace",
+      "elapsed": 318.1
+    },
+    {
+      "step": "update",
+      "elapsed": 323.8,
+      "version": 42,
+      "status": "matched",
+      "reason": null,
+      "excludedFromBackup": true,
+      "flagBytes": 0
+    },
+    {
+      "step": "retire",
+      "elapsed": 325.8,
+      "version": 42,
+      "status": "matched",
+      "reason": null,
+      "excludedFromBackup": true,
+      "flagBytes": 1
+    },
+    {
+      "step": "simulatorStopped",
+      "elapsed": 331.2
+    },
+    {
+      "step": "simulatorBooted",
+      "elapsed": 415.2
+    },
+    {
+      "step": "recover",
+      "elapsed": 479.6,
+      "version": 42,
+      "status": "matched",
+      "reason": null,
+      "excludedFromBackup": true,
+      "flagBytes": 0
+    },
+    {
+      "step": "passed",
+      "elapsed": 479.6
+    }
+  ],
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  }
+}

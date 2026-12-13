@@ -1,0 +1,280 @@
+{
+  "binaries": {
+    "debug": {
+      "extension": "b3e6a92ca30c3b67ee8b587236502b1acffd1cd10d80de56ca241969842c81b0",
+      "host": "bbcc24f4482f8c0b787e474605ffcebdb9790cbb41e0847256abaad53912c48c"
+    },
+    "release": {
+      "extension": "ccec1e44e3b637dedb0473f68a2e30b05f77db29034423ba5712d69a6f17149a",
+      "host": "20754f2bc270cde66d3c60db8ad9a1435d3b86bbeb83bb41ec01b9deb903fd0b"
+    }
+  },
+  "complete": true,
+  "csvSHA256": "e30f0d811df158b56e417c1107deb94b248d03e7eccfb135d9cdba15592fca0a",
+  "runs": {
+    "debug-strict-120": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 7261.808,
+      "exit": 0,
+      "logSHA256": "063d4c3bc1e14342fb93e684451bc4f72d49d948b24432b0acaebd9872915ff3",
+      "minutes": 120,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "02c72f39f5851e233090b59a4082d917ed01af1660d3cc7ea54415ed10096d0f"
+    },
+    "debug-strict-16": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 1021.029,
+      "exit": 0,
+      "logSHA256": "48d69e70dfe0c48976a2f842e7f8ca22df18d397bb0a2fa704ece1f1d931a02e",
+      "minutes": 16,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "d0bda158f840cb714b6953dcb8cdedde40ae44a6fd3639186250bfa9a8614762"
+    },
+    "debug-strict-30": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 1861.207,
+      "exit": 0,
+      "logSHA256": "dcb554a5071d6244a89180bf4b882c18a90b1c6f7869da9f2bdee21801f1f19a",
+      "minutes": 30,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "1e0e7141a55f7862e04024b9c72d96a185d26f491337be5e69cac10935dca7d3"
+    },
+    "debug-strict-5": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 360.784,
+      "exit": 0,
+      "logSHA256": "0333379142cbb4630042717d64ee20be72f8a0f0dd64e2f2e117d127fa35e3fe",
+      "minutes": 5,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "15cb32b12e846f29f9e56f990462562afdc9c9e17f3165062c11a5f237f10368"
+    },
+    "debug-strict-60": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 3661.396,
+      "exit": 0,
+      "logSHA256": "8bd7f4b1ec286e9f4d41251ff77caadbd521ad32b6bf878e8271eeab2ace2567",
+      "minutes": 60,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "161faae90323d700143b61c3e1867e1e0530d154e78f515136a649217864cd3b"
+    },
+    "debug-strict-90": {
+      "build": "debug",
+      "cases": 7,
+      "elapsed": 5461.625,
+      "exit": 0,
+      "logSHA256": "9e6b688c592c685ecbd4ce1c826eb9360bd14a7b0e399c2a6fdcc0d6a89b116e",
+      "minutes": 90,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "0d2891470eb88693cd7534125e0d1de415f90fa5eb1d026e926a43a3d44ca6d9"
+    },
+    "debug-timed-120": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 7262.62,
+      "exit": 0,
+      "logSHA256": "b63e3108ce93e601f34e4b22bbe12192aeeed65817a3d6e8c526c73a64735bfe",
+      "minutes": 120,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "92d62b44d3d3f20610ffe0633dbe87beeb33a15d5a0417d7d27dce4aae742a0c"
+    },
+    "debug-timed-16": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 1021.837,
+      "exit": 0,
+      "logSHA256": "ecef409990e53ebbeef31777e202e492d3179ffce6b89e7c8f74d5032c6b4f47",
+      "minutes": 16,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "387bec136b1827c733b1c0f80060874f284639f1b0e7e47b36b0b84b54813829"
+    },
+    "debug-timed-30": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 1862.016,
+      "exit": 0,
+      "logSHA256": "a5f39a49bd3a703988b274686a629c12ecf218d11021e6527306c5b92733c234",
+      "minutes": 30,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "6889a0f737a865c9b91fcb7d824554ce9d5f5edf68ef59b022c9cdabf16199c2"
+    },
+    "debug-timed-5": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 362.586,
+      "exit": 0,
+      "logSHA256": "9660afa6bb33f4e8a3048bcd03e2e8d8b659f40f46f45338cc17f3db40bb8de4",
+      "minutes": 5,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "5b859e76ce07cd5c9727a0c710f0a0ead2f4e7ff317bf0a6b9306bffe20e3dda"
+    },
+    "debug-timed-60": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 3662.252,
+      "exit": 0,
+      "logSHA256": "19705f07ee610d7eb72548204327d4cf3aaee39d1accd6e88264ed3c72945c0e",
+      "minutes": 60,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "eee0c4c9d06e93615fce0c58e1debe970ccd92c3429ec1bfa2cfe419eff6fe64"
+    },
+    "debug-timed-90": {
+      "build": "debug",
+      "cases": 5,
+      "elapsed": 5462.427,
+      "exit": 0,
+      "logSHA256": "921f56c9c93ff04d8222d3092b2c432065d2d73a46d97d6a0c83107b9c0331df",
+      "minutes": 90,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "2509fed4218dd86e3cc161658fff480786ee825453e4504212b7ee844ffbc7da"
+    },
+    "release-strict-120": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 7261.208,
+      "exit": 0,
+      "logSHA256": "31a7a2ef0f352d1a8800387ac3b3e30cdf8cbcb263456360ee32696561154a23",
+      "minutes": 120,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "3e8d846eb40c10899b4a6c510154283a794ecee17ba04f6d505141a984482703"
+    },
+    "release-strict-16": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 1021.429,
+      "exit": 0,
+      "logSHA256": "4eee02abf9f4ebe870714d70e0b8fd086b646f09a66ebd20ced8dd51d238961f",
+      "minutes": 16,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "4d4c7fc39791207defb32ac5ba856977e59de1032dfeb435ecbaede47b9e7b32"
+    },
+    "release-strict-30": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 1861.609,
+      "exit": 0,
+      "logSHA256": "39bacf2d2cf5c454946ea89a4f2c56c6a741e2a658be1a1c85a452b5f0aa7442",
+      "minutes": 30,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "e0f27b301e005f1cde38f9df7c93c674dfee9066e08b6a1d4a791139dfc9fe1b"
+    },
+    "release-strict-5": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 361.191,
+      "exit": 0,
+      "logSHA256": "56b6f42464fd2998671e84b1da27376b4edf1630028e6180f26112a4f10de2a5",
+      "minutes": 5,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "c166a11a1702d54d67c3843ab1c55a0dd383e4fd746219b2ce86d9677daf513a"
+    },
+    "release-strict-60": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 3660.797,
+      "exit": 0,
+      "logSHA256": "18da612c019e1f6a713fea4a186b9b4a2f3052b3763450c3b27a870377a51c83",
+      "minutes": 60,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "d9d2b1a42c0e9776881e0941f43bb4f849077810e3b1f1c5589f73e86c0b7749"
+    },
+    "release-strict-90": {
+      "build": "release",
+      "cases": 7,
+      "elapsed": 5461.017,
+      "exit": 0,
+      "logSHA256": "bfbd001209ee7a0bd365d652a4898638c923af234b7a1216cc2f9430899b143c",
+      "minutes": 90,
+      "mode": "strict",
+      "networkChecks": 3,
+      "observationSHA256": "a47c87dc4ebeccb993485e3d32a58bf9dfba967d59521027abb3607b46919930"
+    },
+    "release-timed-120": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 7262.014,
+      "exit": 0,
+      "logSHA256": "98676c4776b424cd43b40959d4e86425be1564712b6cd81a457fa3828f2417a9",
+      "minutes": 120,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "307c0a494e00c7a985eb6066215c3196f6c525f91b8823b38d0cd84e77b537f4"
+    },
+    "release-timed-16": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 1022.29,
+      "exit": 0,
+      "logSHA256": "98b9c3a79c71c7e254ccbd714b64f916eefcc81793f5da474d20dfbd30a394cb",
+      "minutes": 16,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "af23e8ad6f0c11406445fe44324eaf61f7335b74fd19469d4d43b79c30690450"
+    },
+    "release-timed-30": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 1862.527,
+      "exit": 0,
+      "logSHA256": "79c61a331a8135ee69fcee7786938fa2c44abe5e7da124573dc24f2e03329438",
+      "minutes": 30,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "a17046b2b40279c52ee9a397f68c5e696c2daf93e3aadcd9cf1e598e75b8cb6a"
+    },
+    "release-timed-5": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 361.994,
+      "exit": 0,
+      "logSHA256": "664858155f47f363671d4f69a9819e08aba403bedc6660ba3bd4d25c0b4942d1",
+      "minutes": 5,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "7004a9a2810a08314a2ee4d3e18bdb92d0b4d6e8e2c97c5b845beddc9ccf2d7f"
+    },
+    "release-timed-60": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 3662.609,
+      "exit": 0,
+      "logSHA256": "7d669d52e743e407caa46a9126dde11ab8eb2bc0af1b08ae76e69729bd005c03",
+      "minutes": 60,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "55fad33f9e80800169be630112770a99bbd41ffa9d133f6145e0651bacfd6cd2"
+    },
+    "release-timed-90": {
+      "build": "release",
+      "cases": 5,
+      "elapsed": 5461.829,
+      "exit": 0,
+      "logSHA256": "5edf9cb7d7228b912f97db4dfe9a19df840bce2f3298507d04f6b1db6800c15b",
+      "minutes": 90,
+      "mode": "timed",
+      "networkChecks": 3,
+      "observationSHA256": "13f37aa554fb1c01259c929d88a4708ee6ff066d68ec7192f2dd0d8d0c80c554"
+    }
+  }
+}

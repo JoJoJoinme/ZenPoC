@@ -1,0 +1,72 @@
+{
+  "trial": "9a7587a7a6",
+  "hardware": false,
+  "authorizationRequested": false,
+  "scope": "SpringBoard menu observation only. No session or delete confirmation.",
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "building",
+      "time": 1797137624.736485
+    },
+    {
+      "stage": "boot",
+      "time": 1797137665.90169,
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    },
+    {
+      "stage": "testBeforeReboot",
+      "time": 1797137748.484006
+    },
+    {
+      "stage": "baseline",
+      "time": 1797138099.7401469,
+      "before": "--",
+      "after": "--",
+      "marker": false
+    },
+    {
+      "stage": "request",
+      "time": 1797138099.742196,
+      "before": "--",
+      "after": "11",
+      "marker": false
+    },
+    {
+      "stage": "stopped",
+      "time": 1797138103.6952121
+    },
+    {
+      "stage": "bootedAgain",
+      "time": 1797138186.7758982
+    },
+    {
+      "stage": "testAfterReboot",
+      "time": 1797138186.858874
+    },
+    {
+      "stage": "reopen",
+      "time": 1797138362.6717901,
+      "before": "11",
+      "after": "11",
+      "marker": true
+    },
+    {
+      "stage": "clear",
+      "time": 1797138362.673076,
+      "before": "11",
+      "after": "--",
+      "marker": true
+    },
+    {
+      "stage": "observed",
+      "time": 1797138362.673325
+    }
+  ]
+}

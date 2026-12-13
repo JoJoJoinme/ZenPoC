@@ -1,0 +1,962 @@
+[
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 5,
+    "rebootAt" : 30,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 240,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 5,
+    "rebootAt" : 75,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 195,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 5,
+    "rebootAt" : 150,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 120,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 225,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 45,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 30,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 240,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 75,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 195,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 150,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 120,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 225,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 45,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 30,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 240,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 75,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 195,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 150,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 120,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 225,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 45,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 30,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 240,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 75,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 195,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 150,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 120,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 5,
+    "rebootAt" : 225,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 45,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 96,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 834,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 240,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 690,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 480,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 450,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 210,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 96,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 834,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 16,
+    "rebootAt" : 240,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 690,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 480,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 450,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 210,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 96,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 834,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 240,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 690,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 480,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 450,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 210,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 96,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 834,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 240,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 690,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 480,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 450,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 16,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 210,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 180,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1590,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 450,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 420,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 180,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1590,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 450,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 30,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 420,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 180,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1590,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 450,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 420,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 180,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1590,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 450,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 30,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 420,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 360,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3210,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 360,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3210,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 60,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 360,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3210,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 360,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3210,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 900,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 60,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 870,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 540,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4830,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4020,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 4050,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 540,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4830,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4020,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 4050,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 540,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4830,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 90,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4020,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 4050,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 540,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4830,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 1350,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 4020,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 2700,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 2670,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 90,
+    "rebootAt" : 4050,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1320,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 6450,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 5370,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 3600,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3570,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 5400,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 60
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 6450,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 5370,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 3600,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3570,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 5400,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 6450,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "continuous",
+    "durationMinutes" : 120,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 5370,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 3600,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3570,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 5400,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 3600
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 720,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 6450,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 1800,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 5370,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 3600,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 3570,
+    "uptimeAtStart" : 86400
+  },
+  {
+    "basis" : "reboot-fallback",
+    "durationMinutes" : 120,
+    "rebootAt" : 5400,
+    "remainingAtEnd" : 0,
+    "remainingAtEndPlus60IfNoEarlierCallback" : 0,
+    "stoppedSeconds" : 30,
+    "uptimeAtEnd" : 1770,
+    "uptimeAtStart" : 86400
+  }
+]

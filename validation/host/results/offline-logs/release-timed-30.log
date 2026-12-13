@@ -1,0 +1,31 @@
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+cold_return host-sigkill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.933, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+end_injected host-sigkill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.898, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+no_callback host-sigkill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.863, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+backup_injected host-sigkill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.822, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+foreground_only host-sigkill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.786, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+cold_return after-kill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.769, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+end_injected after-kill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.756, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+no_callback after-kill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.74, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+backup_injected after-kill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.727, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+foreground_only after-kill {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.709, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+cold_return enter-notDetermined {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 1800.692, 'deadline': 1797142624, 'modelPhase': 'LOCKED'}
+cold_return t-minus-10 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 9.988, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+end_injected t-minus-10 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 9.964, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+no_callback t-minus-10 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 9.949, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+backup_injected t-minus-10 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 9.934, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+foreground_only t-minus-10 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 9.919, 'deadline': 1797142624, 'readOnlyPhase': 'LOCKED'}
+cold_return at-deadline {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+end_injected at-deadline {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+no_callback at-deadline {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 0, 'deadline': 1797142624, 'readOnlyPhase': 'RECOVERING'}
+backup_injected at-deadline {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 0, 'deadline': 1797142624, 'readOnlyPhase': 'RECOVERING'}
+foreground_only at-deadline {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 0, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+cold_return t-plus-61 {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+end_injected t-plus-61 {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+no_callback t-plus-61 {'phase': 'LOCKED', 'storedCount': 1, 'registered': 2, 'shield': 'allExcept', 'allow': ['Maps', 'Messages'], 'remaining': 0, 'deadline': 1797142624, 'readOnlyPhase': 'RECOVERING'}
+backup_injected t-plus-61 {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+foreground_only t-plus-61 {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 0, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+no_callback user-pressed-shield-after-expiry {'phase': 'UNLOCKED', 'storedCount': 0, 'registered': 2, 'shield': 'none', 'readOnlyPhase': 'UNLOCKED'}
+PASS: 5 killed hosts with controlled callback delivery
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation

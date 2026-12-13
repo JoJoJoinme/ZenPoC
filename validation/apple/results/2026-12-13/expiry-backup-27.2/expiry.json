@@ -1,0 +1,230 @@
+{
+  "trial": "fbb9a14f06",
+  "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+  "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+  "route": "backup",
+  "physicalDevice": false,
+  "authorizationRequested": false,
+  "systemWake": false,
+  "actualSession": false,
+  "registration": false,
+  "scope": "Synthetic expired ledger, no tokens. Real simulator store. Explicit monitor call in a test app.",
+  "monitorSHA256": "87ae3a0edf677561ba84ffbec6b3fcb165f27f66b5db4ac0235162ee786e5ea1",
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "building",
+      "elapsed": 0.0
+    },
+    {
+      "stage": "created",
+      "elapsed": 30.1948,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    },
+    {
+      "stage": "warm",
+      "elapsed": 303.6186,
+      "after": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+      "events": [],
+      "finished": 1797141007.256906,
+      "nonce": "05d60bc8-c440-46f2-a098-161164824db4",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "IDLE",
+      "phaseBefore": "IDLE",
+      "pid": 5351,
+      "sessionsAfter": 0,
+      "sessionsBefore": 0,
+      "started": 1797141007.2461228,
+      "step": "warm",
+      "trial": "fbb9a14f06"
+    },
+    {
+      "stage": "seed",
+      "elapsed": 307.3021,
+      "after": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+      "deadline": 1797141310,
+      "events": [
+        "Synthetic expiry control"
+      ],
+      "finished": 1797141011.021879,
+      "id": "BC39C6D7-E356-4DC1-9F47-B567CC40CC42",
+      "nonce": "64afced7-d508-40c8-8fbe-43d519f1053f",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "LOCKED",
+      "phaseBefore": "IDLE",
+      "pid": 5432,
+      "sessionsAfter": 1,
+      "sessionsBefore": 0,
+      "start": 1797141009.438299,
+      "started": 1797141009.438105,
+      "step": "seed",
+      "tokens": 0,
+      "trial": "fbb9a14f06"
+    },
+    {
+      "stage": "terminated",
+      "elapsed": 307.7025,
+      "pid": 5432
+    },
+    {
+      "stage": "stopped",
+      "elapsed": 311.812
+    },
+    {
+      "stage": "rebooted",
+      "elapsed": 373.1939
+    },
+    {
+      "stage": "inspect",
+      "elapsed": 437.2432,
+      "after": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+      "deadline": 1797141310,
+      "events": [
+        "Synthetic expiry control"
+      ],
+      "finished": 1797141140.935556,
+      "id": "BC39C6D7-E356-4DC1-9F47-B567CC40CC42",
+      "nonce": "473a0fcc-8f50-438b-ba02-786369ab0a14",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "LOCKED",
+      "phaseBefore": "LOCKED",
+      "pid": 6834,
+      "sessionsAfter": 1,
+      "sessionsBefore": 1,
+      "start": 1797141009.438299,
+      "started": 1797141140.916469,
+      "step": "inspect",
+      "tokens": 0,
+      "trial": "fbb9a14f06"
+    },
+    {
+      "stage": "waiting",
+      "elapsed": 483.1482,
+      "target": 1797141355
+    },
+    {
+      "stage": "backup",
+      "elapsed": 754.1125,
+      "after": {
+        "active": false,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+      "deadline": 1797141310,
+      "events": [
+        "Synthetic expiry control",
+        "RECOVERING monitor.start.zen.session.recovery.BC39C6D7-E356-4DC1-9F47-B567CC40CC42",
+        "EXPIRED clock=continuous BC39C6D7-E356-4DC1-9F47-B567CC40CC42 deadline_delta_seconds=148",
+        "UNLOCKED active=0"
+      ],
+      "finished": 1797141458.3355742,
+      "id": "BC39C6D7-E356-4DC1-9F47-B567CC40CC42",
+      "injectedAt": 1797141458.250969,
+      "nonce": "f375962a-3921-4e45-aae1-38134fea0d25",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "UNLOCKED",
+      "phaseBefore": "RECOVERING",
+      "pid": 13331,
+      "sessionsAfter": 0,
+      "sessionsBefore": 1,
+      "start": 1797141009.438299,
+      "started": 1797141458.2503018,
+      "step": "backup",
+      "tokens": 0,
+      "trial": "fbb9a14f06"
+    },
+    {
+      "stage": "verify",
+      "elapsed": 758.2745,
+      "after": {
+        "active": false,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": false,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "bundle": "dev.zenpoc.expiry.xfbb9a14f06",
+      "events": [
+        "Synthetic expiry control",
+        "RECOVERING monitor.start.zen.session.recovery.BC39C6D7-E356-4DC1-9F47-B567CC40CC42",
+        "EXPIRED clock=continuous BC39C6D7-E356-4DC1-9F47-B567CC40CC42 deadline_delta_seconds=148",
+        "UNLOCKED active=0"
+      ],
+      "finished": 1797141462.429409,
+      "nonce": "d5a3bb6a-a660-4fae-8e83-76cd6d9651f4",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "UNLOCKED",
+      "phaseBefore": "UNLOCKED",
+      "pid": 13347,
+      "sessionsAfter": 0,
+      "sessionsBefore": 0,
+      "started": 1797141462.423397,
+      "step": "verify",
+      "trial": "fbb9a14f06"
+    },
+    {
+      "stage": "complete",
+      "elapsed": 758.2766,
+      "delayToCleanup": 148.3356
+    }
+  ]
+}

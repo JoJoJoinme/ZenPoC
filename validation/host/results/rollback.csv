@@ -1,0 +1,13 @@
+rollbackSeconds,reboot,durationMinutes,afterRollbackRemainingSeconds,beforeFirstEventRemainingSeconds,afterFirstEventPhase,after63sManualPhase,releaseEvent,releaseOffsetOnOutsideClock,outcome
+90,0,5,150.047,148.431,LOCKED,,deadline,3.89,on-injected-end
+90,0,16,810.746,808.275,LOCKED,,deadline,3.804,on-injected-end
+90,0,60,3450.37,3447.234,LOCKED,,deadline,3.652,on-injected-end
+90,1,5,149.767,229.264,LOCKED,LOCKED,manual,96.716,late-manual
+90,1,16,810.534,889.112,LOCKED,LOCKED,manual,97.018,late-manual
+90,1,60,3450.282,3528.002,LOCKED,LOCKED,manual,96.829,late-manual
+3600,0,5,149.912,148.097,LOCKED,,deadline,3.879,on-injected-end
+3600,0,16,810.487,808.354,LOCKED,,deadline,4.213,on-injected-end
+3600,0,60,3450.055,3447.586,LOCKED,,deadline,3.807,on-injected-end
+3600,1,5,149.249,0,UNLOCKED,,callback,-137.337,early-on-recovery
+3600,1,16,809.982,0,UNLOCKED,,callback,-797.593,early-on-recovery
+3600,1,60,3450.717,0,UNLOCKED,,callback,-3437.931,early-on-recovery

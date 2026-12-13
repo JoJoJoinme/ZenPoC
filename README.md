@@ -4,6 +4,8 @@
 
 [只用 iPhone 安装](distribution/iphone.md) · [手机指南](distribution/Zen-iPhone-Guide.pdf) · [分发权限申请](distribution/family-controls-request.txt) · [云端构建](https://github.com/JoJoJoinme/ZenPoC/actions/workflows/testflight.yml)
 
+**当前进度**　Xcode 27.1 已归档内部版和正式版。尚未完成 Apple 分发签名、TestFlight 安装或 iPhone 验收。以下是代码行为和验收目标。请勿把它当作防卸载、禁止撤权或准点放行的承诺。
+
 ## 一次专注能保护到什么程度
 
 | 能力 | 普通专注 | 严格保护（新会话默认开启，开始前可关闭） |
@@ -15,7 +17,7 @@
 | 强制重启 | 沿用原截止时间 | 同样沿用原截止，重启后遇到暂时无法登记时多重试一次。首次解锁前读不到受保护文件时不主动清空限制 |
 | 恢复目标 | 到期后一分钟内自动恢复 | 同时恢复删除 App 和日期时间设置。到点没有执行机会时，需等系统唤醒或手动核对 |
 
-**已向系统请求和实际生效需要分开验证。** 严格模式启动时会查验主、备监控和三项设置。出现不匹配会撤回这次启动，不能静默变成普通专注。Apple 决定[最终执行哪些设置](https://developer.apple.com/documentation/managedsettings/managedsettingsstore)。[限制删除](https://developer.apple.com/documentation/managedsettings/applicationsettings/denyappremoval-swift.property)作用于整台设备，无法指定只保护 Zen。个人授权没有家长授权附带的防删除能力。「删除 App」「卸载 App」和「从主屏幕移除」需分别验证。
+**向系统写入请求后，还要验证实际效果。** 严格模式启动时会查验主、备监控和三项设置。出现不匹配会撤回这次启动，不能静默变成普通专注。Apple 决定[最终执行哪些设置](https://developer.apple.com/documentation/managedsettings/managedsettingsstore)。[限制删除](https://developer.apple.com/documentation/managedsettings/applicationsettings/denyappremoval-swift.property)作用于整台设备，无法指定只保护 Zen。个人授权没有家长授权附带的防删除能力。「删除 App」「卸载 App」和「从主屏幕移除」需分别验证。
 
 **撤权仍由机主控制。** iOS 27 可在「设置 → 屏幕时间 → 密码与管理」锁定屏幕时间设置，为部分更改增加密码验证。Zen 无法设置、读取或检查密码，也无法要求系统只在这次专注中锁住撤权开关。请实际核对屏幕时间列表和 Zen 的单独设置入口。确认撤权后不沿用旧令牌，也不会未经用户确认再次施加限制。[Apple 个人授权](https://developer.apple.com/videos/play/wwdc2022/110336/) · [iOS 27 密码说明](https://support.apple.com/zh-cn/guide/iphone/create-change-remove-a-screen-time-passcode-iph272b4c4bd/ios) · [撤权后令牌失效](https://developer.apple.com/documentation/familycontrols/familyactivityselection)
 
@@ -37,6 +39,13 @@
 
 ## 验证记录
 
-[修复与验证结果](validation/RESULTS.md) · [手机验收报告](distribution/Zen-Verification.pdf) · [主机回归与复现](validation/host/README.md)
+[手机验收报告](distribution/Zen-Verification.pdf) · [16 项结论与失败记录](validation/RESULTS.md) · [分项数据表](distribution/Zen-Test-Results.xlsx) · [Xcode 与模拟器](validation/apple/README.md) · [主机回归](validation/host/README.md) · [离线重启](validation/host/guest/README.md)
 
-主机试验运行项目 Swift 代码，替代授权、监控登记和设置服务，按设定时间送达回调。模拟器可验证编译、界面和调度日期。实际防删除、撤权验证要求、电话与信息可用性、重启后持续限制和自动恢复延迟均须在签名 iPhone 上测量。旧版的[模拟器授权实验](validation/apple/results/consent/README.md)在要求设备认证时停止。
+- iPhone 16 Pro 模拟器在 iOS 27.0 和 27.2 下都未获得个人授权。主、备监控登记均被系统拒绝。未授权时，防删除和自动时间也能读回已请求。重启模拟器后两项读值仍在，主屏仍显示「删除 App」。实际删除并重装临时程序后，标记消失，旧请求仍可读取。Zen 前台恢复能清空旧设置。[重装记录](validation/apple/results/2026-12-13/reinstall-27.2/discard.json) · [重启后菜单原图](validation/apple/results/2026-12-13/menu-27.2/afterBoot.png)
+- 未授权对照里，写入真实的全类别屏蔽后，另一临时 App 仍能从主屏打开并操作。两个版本的首次授权提示分别点「不允许」后，正式版的选择、开始均不可用。[拒绝后的画面](validation/apple/results/2026-12-13/denial-final-27.2/after-decline.png)
+- 在独立测试包中三次实际等待 5 分钟，结束主程序、重启模拟器、读取同一截止，分别送入主结束、备用预警、备用开始事件，均能清理模拟限制。另在无网 Linux 虚拟机里实际重启内核。测试程序决定何时调用扩展，不能据此推断 iOS 的唤醒延迟。
+- 另用未授权的真实模拟器存储和不含用户选择的合成记录验证过期清理。测试程序直接调用监控代码后，三项请求均能清空。一轮[启动等待超过一分钟](validation/apple/results/2026-12-13/expiry-backup-27.2/expiry.json)，到第 148.34 秒才清理。[提前启动观察进程](validation/apple/results/2026-12-13/expiry-ready-27.2/expiry.json)的一轮在第 45.46 秒读到已清理。未观测系统唤醒。
+- 主机刻意漏掉所有回调，或三次事件都因[文件锁占用](validation/host/results/suspension.csv)而失败时，模拟限制可残留超过一分钟。点屏蔽页核对才恢复。
+- [调慢时钟再重启](validation/host/results/rollback.csv)也有风险。5 分钟虚拟机样本调慢 90 秒后重启，按外部计时晚 63 秒点屏蔽页仍受限，晚 96 秒再次核对才清理。调回开始前再重启则提前放行。发布前必须用签名设备验证防删除、撤权入口、通信、自动时间、低电量、强制重启连续性及恢复时延。
+
+[设备管理路线的独立核对](validation/management/README.md)只验证了 Apple 公开的字段定义，没有对手机安装管理配置。

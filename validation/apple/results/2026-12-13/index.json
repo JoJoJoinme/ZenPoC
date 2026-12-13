@@ -1,0 +1,965 @@
+{
+  "dateUTC": "2026-12-13",
+  "appSourceAt": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+  "physicaliPhone": false,
+  "signedForDistribution": false,
+  "submittedToApple": false,
+  "runs": {
+    "compiler": {
+      "actionRun": 49062930982,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49062930982",
+      "commit": "def0a6d45eb6f7fc284b98ecad09b695cb748407",
+      "conclusion": "success",
+      "artifact": "ios-27-compiler-check-1",
+      "artifactSHA256": "f62395c8c84609d22baaa1c58545772fd05fb057b8719a6fdc59f283fcdf35e5",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "strict-internal.json": "541258b56695bc970a44f3d74f5be5868b07a6b4db0975f2bc4ceb8987e1c867",
+        "strict-release.json": "60ebd88e704d8a158665be58bd44488e49d175ecd034ae084974ef9e3dd98958"
+      }
+    },
+    "calendar-before": {
+      "actionRun": 49061632557,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49061632557",
+      "commit": "eea2ff64fa7f35a09a82900da9c9f0a96afe8ad7",
+      "conclusion": "success",
+      "artifact": "ios-27-calendar-boundaries-1",
+      "artifactSHA256": "4a1c8b6107b85d6f92f1c36f4d7ecb53cad1d93ed2027005600a961a5a64337f",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "App/ZenApp.swift",
+        "Shared/DeviceActivityScheduler.swift",
+        "Shared/ZenEngine.swift",
+        "Shared/ZenPolicy.swift"
+      ],
+      "evidenceSHA256": {
+        "calendar.json": "a1240763089403f587bfa75e6872caa3b8eb6628f252a0abea84d6127ae96ff9"
+      }
+    },
+    "calendar-27.1": {
+      "actionRun": 49064126301,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49064126301",
+      "commit": "c2e4a0e63e59fca9ba0cade0c11537acaa2a280a",
+      "conclusion": "success",
+      "artifact": "ios-27-calendar-ios-27-1-1",
+      "artifactSHA256": "6eab20580eef78393db2ddbb45141e6114b15c721b673a84112441b55bed1c6f",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "calendar.json": "c39c4ac70b11b445abe836c3a22efcfa910cca70aa6d0a7bc1588979f614f112"
+      }
+    },
+    "life-27.0": {
+      "actionRun": 49063233241,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063233241",
+      "commit": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+      "conclusion": "success",
+      "artifact": "ios-27-release-ios-27-0-1",
+      "artifactSHA256": "489bc8e858b33a43290871ce6a5058edb5277fcea90bcec29dcedb9a9394dbf6",
+      "productDifferencesFromTestVersion": [],
+      "appLaunches": {
+        "model": "iPhone 16 Pro",
+        "pids": [
+          17451,
+          19708,
+          21004
+        ],
+        "windowsMatched": 36
+      },
+      "evidenceSHA256": {
+        "intervals-after-simulator-boot.json": "e5e7336b6f32b922b7d041789e2d2b7e7a2d7899949e6a4ca647d5a6e0b77a7c",
+        "intervals-after-terminate.json": "9270b261d6881808d3dec11ba9050dda8929cf4ea5045f219153d30a05235b04",
+        "lifecycle.json": "73c3c07eb1690806154c23e173b01a03b2a5066cf3322723d97662b2e6f7c6fb",
+        "next-interval.json": "91913c9efbf73ea53920f0e8eecb802af63e512ff06af5f6e1bb43257ce263fe"
+      }
+    },
+    "life-27.2": {
+      "actionRun": 49063236464,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063236464",
+      "commit": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+      "conclusion": "success",
+      "artifact": "ios-27-simulator-restart-1",
+      "artifactSHA256": "7ad613b7568af31cf3b2cc911f1658e071db4046820ad4eb0492639cf5a8628b",
+      "productDifferencesFromTestVersion": [],
+      "appLaunches": {
+        "model": "iPhone 16 Pro",
+        "pids": [
+          5682,
+          6758,
+          7881
+        ],
+        "windowsMatched": 36
+      },
+      "evidenceSHA256": {
+        "archive.json": "4635db280f88055463da5a04ed26899ad7ab0d19d1127ed2dee5d9fa4f91b4a7",
+        "intervals-after-simulator-boot.json": "0b69ea179af97b64bb2bdc21b421abd5bdb95cd3a9906d724e939a8053975c44",
+        "intervals-after-terminate.json": "1c55f720948f65fda53b3aec226c1986dedadf52594975d976c479402cc9af5f",
+        "lifecycle.json": "eb3a8e2c69f7555eeb4b7bd51a7917e05f1eb8989513d77c5fd1fc5e26a8d57d",
+        "next-interval.json": "fa0031988cab3bd89e70d1e34cfa02e5ecdffffa2964ef6700a37703eff77651"
+      }
+    },
+    "max-27.2": {
+      "actionRun": 49063240212,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063240212",
+      "commit": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+      "conclusion": "success",
+      "artifact": "ios-27-store-screenshots-1",
+      "artifactSHA256": "ee7c8190276b3a0124b21644dedcd169f90ca945c27d082ae5de33bb986d7d90",
+      "productDifferencesFromTestVersion": [],
+      "appLaunches": {
+        "model": "iPhone 16 Pro Max",
+        "pids": [
+          5978
+        ],
+        "windowsMatched": 12
+      },
+      "evidenceSHA256": {
+        "next-interval.json": "edd051825830960b0d349132ec63887eda3f4ee0382eb2a42d04b7e29dfc5ab1"
+      }
+    },
+    "interface-release": {
+      "actionRun": 49063228888,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063228888",
+      "commit": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+      "conclusion": "success",
+      "artifact": "ios-27-interface-release-1",
+      "artifactSHA256": "300df743cc91d0db937486afed2790f1bd7827767ae7de65724f13c8c891bf01",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "interface.json": "b9ce21450c3a45d1047960700de1fdefd5d1f0867d4c27aba968837a3e3178af"
+      }
+    },
+    "interface-internal": {
+      "actionRun": 49063225195,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063225195",
+      "commit": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+      "conclusion": "success",
+      "artifact": "ios-27-interface-internal-1",
+      "artifactSHA256": "94ff38b728f4ea68726912707750dc41167135b3c575ce0c261aaa7d0e7894b6",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "interface.json": "e753603079e16fd70fcb09f0bffbbd7cca51553f7e084c568bc4224a0cb80bc3"
+      }
+    },
+    "permission-27.0": {
+      "actionRun": 49060762221,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49060762221",
+      "commit": "b1618c3ee833e575d828bfc41bc92f8d13f9717e",
+      "conclusion": "failure",
+      "artifact": "ios-27-authorization-ios-27-0-1",
+      "artifactSHA256": "92cbcdca3d62fdb605b34b64200d300843284253f1c6462b4e7a3162895da612",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "App/ZenApp.swift",
+        "Shared/DeviceActivityScheduler.swift",
+        "Shared/ZenEngine.swift",
+        "Shared/ZenPolicy.swift"
+      ],
+      "unapprovedAtLastObservation": true,
+      "evidenceSHA256": {
+        "zen-authorization.json": "8f0d615d576a241806930b45ca8b6dec60944610a42a8aa61b513f3d438dd961"
+      }
+    },
+    "permission-27.2": {
+      "actionRun": 49060054043,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49060054043",
+      "commit": "e4daf78681b9e975c7bad8dbdbb8b0f72a9ac508",
+      "conclusion": "failure",
+      "artifact": "ios-27-authorization-passcode-1",
+      "artifactSHA256": "c9ea43697e6375a5bd645206cc3bde770246da8f3a2018cb9ac3c473c10da9d7",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "App/ZenApp.swift",
+        "Shared/DeviceActivityScheduler.swift",
+        "Shared/ZenEngine.swift",
+        "Shared/ZenPolicy.swift"
+      ],
+      "unapprovedAtLastObservation": true,
+      "evidenceSHA256": {
+        "zen-authorization.json": "e289a53b9052d3c20974fe3f48228fc425f0aa02c66209aa14c3dfd8a6cf5336"
+      }
+    },
+    "permission-minimal": {
+      "actionRun": 49061924722,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49061924722",
+      "commit": "b07275c27ed0c03a61f77894324f7dbcb2f0bb21",
+      "conclusion": "failure",
+      "artifact": "ios-27-authorization-minimal-1",
+      "artifactSHA256": "31ac0bc609ee99459ef0b5e13a123c0a6baad7f9b46c77e77dfa96eea368b247",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "App/ZenApp.swift",
+        "Shared/DeviceActivityScheduler.swift",
+        "Shared/ZenEngine.swift",
+        "Shared/ZenPolicy.swift"
+      ],
+      "unapprovedAtLastObservation": true,
+      "evidenceSHA256": {
+        "zen-authorization.json": "d1ec86f9fbd36dfa5144ff0616cecc6018e3a43a6df00df14d2c97ae75e4d462"
+      }
+    },
+    "denial-first": {
+      "actionRun": 49061389879,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49061389879",
+      "commit": "1b564dfb243bccfe1d57310990249db34583966e",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-denial-1",
+      "artifactSHA256": "e48b2a0d92b31578607952a4e36c262ce37e35c5ea95cb653a02a741d63184b8",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "App/ZenApp.swift",
+        "Shared/DeviceActivityScheduler.swift",
+        "Shared/ZenEngine.swift",
+        "Shared/ZenPolicy.swift"
+      ],
+      "assertionFailures": [
+        "failed - No verified Zen Screen Time dialog appeared. No system UI was tapped."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "b5d791bf524e5aa24f07682d2526a16c0714d7449e99c9f537d727df19141136"
+      }
+    },
+    "pending": {
+      "actionRun": 49062638869,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49062638869",
+      "commit": "99c26a7506f517f1146e4bec93ff96d482a22710",
+      "conclusion": "success",
+      "artifact": "ios-27-interface-pending-1",
+      "artifactSHA256": "79d18f3337c49d763d8881b3be0941f4bf9a76d397e1b67b00fd1a28089b022d",
+      "productDifferencesFromTestVersion": [
+        "App/SessionModel.swift",
+        "Shared/ZenEngine.swift"
+      ],
+      "evidenceSHA256": {
+        "interface.json": "bf3a8e31d0864967f097966888433956cdcbd026ec1aa2b7c7e0e146e9ed8cf0",
+        "waiting.png": "ff4113dcad10a10e205f62b36bd1e75936e9903f6f9c4a50582bccbdc2f23158"
+      }
+    },
+    "pending-alert": {
+      "actionRun": 49064129594,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49064129594",
+      "commit": "c2e4a0e63e59fca9ba0cade0c11537acaa2a280a",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-pending-1",
+      "artifactSHA256": "ca458266d70b4dae15b78f53e29023cce432f30290b40c5a25a3cb868564d112",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "XCTAssertTrue failed"
+      ],
+      "evidenceSHA256": {
+        "interface.json": "c8277c5fa136d0e6df06f8d4ad789d204b397e64267fd5dd5bc860ac3096ef76",
+        "system-dialog.png": "7ad1ac87428c1cef4f8dc259fb88198ee8fc5b09a143ccd14f7818d60562ac3b"
+      }
+    },
+    "process-primary": {
+      "actionRun": 49063563241,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49063563241",
+      "commit": "39d186b24f7ac5dd2fe5834fa001176bddd44132",
+      "conclusion": "success",
+      "artifact": "ios-27-process-primary-1",
+      "artifactSHA256": "75ed738dcb25a3c5d3ee714166a81517a39a65245f72ad61b30d837f217513e0",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "process.json": "29356132022f6e274659d3fe899ac2c4275a1a98667d2717aa68c99644e606b0"
+      }
+    },
+    "process-warning": {
+      "actionRun": 49064882544,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49064882544",
+      "commit": "de8161ffab60152c3cfde062d48c91163d51d228",
+      "conclusion": "success",
+      "artifact": "ios-27-process-warning-1",
+      "artifactSHA256": "8a21a55b097e5dc5073c72ff0971b662d4e10d3650c1b5608a15b6b3eb0592ec",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "process.json": "66b1fc35a7c5dc3e935c429622718c52af9cd145c676e8a469474cf56dfe1ffb"
+      }
+    },
+    "process-backup": {
+      "actionRun": 49064886358,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49064886358",
+      "commit": "de8161ffab60152c3cfde062d48c91163d51d228",
+      "conclusion": "success",
+      "artifact": "ios-27-process-backup-1",
+      "artifactSHA256": "3f62820e118a72e1b7d4bd1317c26c59263d1b3321e2f09bc2a0dc9ccd17280f",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "process.json": "ec679964408fc1cc432c246ba0585ebcb5e6e7404bd8086f0b056a1aa1c85ff7"
+      }
+    },
+    "approval": {
+      "actionRun": 49065024068,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49065024068",
+      "commit": "fe5dcb4b1137e476b121eed9c33c507c3874af18",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-approval-1",
+      "artifactSHA256": "888fbc2ee116fb4d43e28f6d3978da874af9080ace8c0461f11ee9af22ed2376",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "XCTAssertTrue failed - No verified approval. Stop before any credential entry."
+      ],
+      "simulatorActions": [
+        "Continue",
+        "Allow with Passcode"
+      ],
+      "evidenceSHA256": {
+        "allow-with-passcode.png": "f44541e9652e4626d95fd8e5ca286960d13e531ab70e74519f7d3364e890953e",
+        "interface.json": "3abe260f51a134a3618006c52edbe2791811e0ab59e11c3ccda8a25ddbc20b45",
+        "not-approved.png": "b7f6d0dae1a6026d73c9fa790655f8ae951bb23d40c9e420b7eaa7842bfb367b"
+      }
+    },
+    "denial-repeat": {
+      "actionRun": 49065027267,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49065027267",
+      "commit": "fe5dcb4b1137e476b121eed9c33c507c3874af18",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-denial-1",
+      "artifactSHA256": "376c90cf76657e0704be8198559afe321aada573674d92934cdb1ff1d9d2b91a",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "failed - No verified Zen Screen Time dialog appeared. No system UI was tapped."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "01b08b3fb1ad87fb19171bb95171ae363556cb5fb7f11ef7733b05425384f830"
+      }
+    },
+    "unapproved-timers": {
+      "actionRun": 49065297914,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49065297914",
+      "commit": "e47931bd942ff76700e919c69ff1daf0255abb5e",
+      "conclusion": "success",
+      "artifact": "ios-27-timer-unapproved-1",
+      "artifactSHA256": "1c69132ed8f4487a00afb97624b1dd055695175c0bb49882ea5aaf5632f78d73",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "register.json": "640cec62d1aa2ea6f3d11c15c2b0acc343abf2a8f7ac1fef7a0123df8e25ed51",
+        "stop.json": "e018abe41d1a36a70d0905da81737472050aa849f39634580130e96bb49d631c",
+        "timers.json": "85e8fc7e25e614e84a1ef0caf777929a556fc42b67a8aced0fc78fad8a90099b"
+      }
+    },
+    "diagnostic-first": {
+      "actionRun": 49066156082,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066156082",
+      "commit": "d2b5ceddf1df32ac78ea967f1cabc07977dc9501",
+      "conclusion": "failure",
+      "artifact": "ios-27-permission-diagnostic-1",
+      "artifactSHA256": "600252780df4e0b64872638d5881398e456e361b69bb7b9763a5bf2760a1a33c",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "XCTAssertTrue failed - No verified approval. Stop before any credential entry."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "29bcc63898f1023baadfbdfc96f9700428c525fcffda23eb5a7b082225fed531"
+      }
+    },
+    "flow-internal": {
+      "actionRun": 49066205440,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066205440",
+      "commit": "999e85b9d9057f552556897ce86faaecf5aaea7e",
+      "conclusion": "success",
+      "artifact": "ios-27-flow-internal-1",
+      "artifactSHA256": "90bc4184bd013725dac92ad0499d2fe9e3c0777560da7af3ecbb5ef33a450e5c",
+      "productDifferencesFromTestVersion": [],
+      "observations": [
+        "blocked-Category",
+        "blocked-Web",
+        "cancel-before-commit",
+        "missing-removal-protection",
+        "ordinary",
+        "ordinary-revoked",
+        "strict",
+        "strict-relaunch",
+        "strict-revoked",
+        "new-choice-required",
+        "resumed-original-end"
+      ],
+      "evidenceSHA256": {
+        "interface.json": "f3be5e7f1d8252b78ecb43bca8fcba791f8f4d0f3a3b4a8c53ff922f32f093ab"
+      }
+    },
+    "unapproved-27.0": {
+      "actionRun": 49067048481,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49067048481",
+      "commit": "727d32fc7cd5cd6072623e0ce510fe81ce5d6bea",
+      "conclusion": "success",
+      "artifact": "ios-27-timer-unapproved-ios-27-0-1",
+      "artifactSHA256": "b48bad33c36d185b7349123d80ea4b0923eeab70f360f7abbc326d404b25ccce",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "register.json": "960c17fc88581592e6d4b460911d4e4f16ebb1e75d8aae8e4d4472acd20109f9",
+        "stop.json": "5a6f388e72e44df5301973eb46b4094465bb4b59de51b53171c34dc86191af44",
+        "timers.json": "2ee2c195e60ff168cd9892c74bd11617365f09b43fd76beae633c1fbffd854b0"
+      }
+    },
+    "diagnostic-27.0": {
+      "actionRun": 49066159721,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066159721",
+      "commit": "d2b5ceddf1df32ac78ea967f1cabc07977dc9501",
+      "conclusion": "failure",
+      "artifact": "ios-27-permission-diagnostic-ios-27-0-1",
+      "artifactSHA256": "9dda88228edf921ef7f95e10daeb12b3920b8b279296d441fc7090e55f8d7309",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "XCTAssertTrue failed - No verified approval. Stop before any credential entry."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "b563396d4df0c8baac6356a04cac70921a81532a2672d3830de21e54b8aa413f"
+      }
+    },
+    "denial-timeout": {
+      "actionRun": 49066253097,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066253097",
+      "commit": "199b4550b1c8839fe503d84affd4d081ac784953",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-denial-1",
+      "artifactSHA256": "01686686967ac66067e14c32fb5819edbfa71a879ba10e2f23351963bbf4a308",
+      "productDifferencesFromTestVersion": [],
+      "observation": "No verified dialog before timeout. Incomplete XCTest run.",
+      "evidenceSHA256": {
+        "interface.json": "da3a56a22def6ab51ec2859d0aed0fc03bdd3be7b1578970c03a4b46bcd43c60"
+      }
+    },
+    "denial-27.0": {
+      "actionRun": 49066249216,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066249216",
+      "commit": "199b4550b1c8839fe503d84affd4d081ac784953",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-denial-ios-27-0-1",
+      "artifactSHA256": "220b04adcf3ca45342830536867295b4dc27d323ab489090ce408a9254c5a7b1",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "failed - No verified Zen Screen Time dialog appeared. No system UI was tapped."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "b178d0642159b1d60b7916c68dc7634c503026accc2dbecd53a1d04d51290023"
+      }
+    },
+    "settings-27.0": {
+      "actionRun": 49067995553,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49067995553",
+      "commit": "cd9b93505bd5e6b8d168fb000c521e1c08bd6a60",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-readback-ios-27-0-1",
+      "artifactSHA256": "868af27e21398140c9d074be61ac2d25e183f33fd6fc38dd5202e02fa07bee67",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "measure.json": "3bcbe48c6c89a8ad9e49a2521a8d54eb4c4aa2ed2092b80100ec0a4716854cbe",
+        "reinstall.json": "de72e53c54813c5d0d450abe8f98a56a37b572d40bbfbfbb95bc1ca9e43118ae",
+        "restart.json": "50af2de08459939146ddbf050a27a4e41ef88354dc085c9fa7f437de4e51069a",
+        "settings.json": "a0f82b0335b50ab210f6c65dd54d7671d1418d4778fd3f1a468c63e669184336"
+      }
+    },
+    "settings-27.2": {
+      "actionRun": 49067991892,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49067991892",
+      "commit": "cd9b93505bd5e6b8d168fb000c521e1c08bd6a60",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-readback-1",
+      "artifactSHA256": "3e6ae7d7f05b8a19fd0e416ef554c8a516930bfdee13d3b1215dd56e4bdeea61",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "measure.json": "3b33e12aba1891b6a3134f9642dd1e56386ac0f509b2313064cf88ccb1d9f49c",
+        "reinstall.json": "07acf8d6300eb602e0a9ac460a65445cf492d0062cdc9ddd59094badcfd534fc",
+        "restart.json": "ab1ecd3bf71061d98d86bf188750eab713d49f8094b3bc006c4a8b5edb9dcacc",
+        "settings.json": "dd025017a426701c848ef471746437211652b9d7fd497483058c4c257e776627"
+      }
+    },
+    "flow-release": {
+      "actionRun": 49068645065,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49068645065",
+      "commit": "d5cc77b2e09befb780baa4b0424b5d573e82f4db",
+      "conclusion": "success",
+      "artifact": "ios-27-flow-release-1",
+      "artifactSHA256": "fc7edd80c1d570105155be6416b7be02a9bee18ce6abcd14a038bd216738c686",
+      "productDifferencesFromTestVersion": [],
+      "observations": [
+        "blocked-Category",
+        "blocked-Web",
+        "cancel-before-commit",
+        "missing-removal-protection",
+        "ordinary",
+        "ordinary-revoked",
+        "strict",
+        "strict-relaunch",
+        "strict-revoked",
+        "new-choice-required",
+        "resumed-original-end"
+      ],
+      "evidenceSHA256": {
+        "interface.json": "e2f6b18569f77f2279fa5afa53e33f7418f3c2514beaa7a61bcb11ce0b5bbd0e"
+      }
+    },
+    "menu-27.2": {
+      "actionRun": 49068867399,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49068867399",
+      "commit": "2b6dbe615926852af74d96298a9a6465372fb260",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-menu-1",
+      "artifactSHA256": "6e5a51150c3eb657a64e6ddaa03d083ebd67332280f9f3c5dfdd30135aa98a2a",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "afterBoot.png": "28a149696d6c785e272a17bcb28109808e1c415b38d682160cdda9b3d6e97b66",
+        "baseline.json": "5c87afe3d6066c440186cd901d28b11140c812872e0eb85a3defc3355646e18b",
+        "choices.json": "e4bfeeab49c57db649c00012cdceb89f9b20a3cc033748fed28ea2b2a6b63d66",
+        "clear.json": "7e780f5d5a8d6d860123b65c41ada4a3e34003f311233eadd2f4420054bff5ce",
+        "removal.json": "a003da5f3ac46301b1752e1b91a31ebdb282051079f54267a5296b680254b58b",
+        "reopen.json": "729bffa7cc21341c12f5b6824877a2a9fe89b3baf5c2a1fc3ca14fcb390c4765",
+        "request.json": "44f5f4f76dbce55be10b0c219fa1874015c7c5e9cf3579761b4990ccf3738d06"
+      }
+    },
+    "menu-27.0": {
+      "actionRun": 49068871148,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49068871148",
+      "commit": "2b6dbe615926852af74d96298a9a6465372fb260",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-menu-ios-27-0-1",
+      "artifactSHA256": "7b1ad3c4e3fe06a9a95297a713ea39994a74c9f195f8f94d786429198923296d",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "afterBoot.png": "24871e9ff7afdd941610c4c66dfadec71b6ff18ee5c65af0c45e1065c33d0a18",
+        "baseline.json": "ab53c41fc7c6f65a4d87cbb1cc6aa123b03385c138755c01af4e126d2d7f5794",
+        "choices.json": "cbaae3d53431e974e0c05cd42c35e330f1498eafda94de3fba4e3d1df09cb08b",
+        "clear.json": "0aef5b0199edb5f2fa935dd9275f6028c46aecaec0f5b4c3aa8f8c16929f2e89",
+        "removal.json": "30ea3cae10adae6a07bdc86a2645bdcc33ec95ea79808eab63d46d80a95d9041",
+        "reopen.json": "fd880833a02fde28d891c4b8437d105e20232d3b8c3efc0d1af1e4afae07350a",
+        "request.json": "9d2ef3ebd68f1e9f8c0b65612363aee2e18b836ef824970ca33f5809fc292a6b"
+      }
+    },
+    "denial-late": {
+      "actionRun": 49068652257,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49068652257",
+      "commit": "d5cc77b2e09befb780baa4b0424b5d573e82f4db",
+      "conclusion": "failure",
+      "artifact": "ios-27-interface-denial-1",
+      "artifactSHA256": "fcdf7260668a96fcc7193d53eeb5acb3ea7130105c5952ff00013b4c92c89437",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "failed - No verified Zen Screen Time dialog appeared. No system UI was tapped."
+      ],
+      "evidenceSHA256": {
+        "interface.json": "3da00d534107a5590d3287e6c460d0375c98ca95010ae7e89231e007780b001c"
+      }
+    },
+    "diagnostic-passcode": {
+      "actionRun": 49069340569,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49069340569",
+      "commit": "e6563ceb62ffdd978ecb73f7b38ad41421f847df",
+      "conclusion": "failure",
+      "artifact": "ios-27-permission-diagnostic-1",
+      "artifactSHA256": "0a24e99b88055589eb6022c2555036a06e0a752e3a89ff01373474691ae85c0e",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "XCTAssertTrue failed - No verified approval. Stop before any credential entry."
+      ],
+      "simulatorActions": [
+        "Continue",
+        "Allow with Passcode"
+      ],
+      "observedPasscodeSheet": "Enter iPhone Passcode for “Zen 专注”",
+      "evidenceSHA256": {
+        "authentication.png": "87f40159d0ae6509ab4ac26f63ef5466c98b6054c54f892fe4c0cf0ed8c11f19",
+        "interface.json": "030f7e025f72640f96a58272bb0bf83287e3a7be268fc20664689a9c6a69599c"
+      }
+    },
+    "diagnostic-27.0-repeat": {
+      "actionRun": 49069343863,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49069343863",
+      "commit": "e6563ceb62ffdd978ecb73f7b38ad41421f847df",
+      "conclusion": "failure",
+      "artifact": "ios-27-permission-diagnostic-ios-27-0-1",
+      "artifactSHA256": "56bbb57b90e97207121da735a317c0126039787f1fb16f31ba56c4f3ba99ea46",
+      "productDifferencesFromTestVersion": [],
+      "assertionFailures": [
+        "Failed to get matching snapshots: Timed out while evaluating UI query."
+      ],
+      "simulatorActions": [
+        "Continue"
+      ],
+      "evidenceSHA256": {
+        "interface.json": "fd2b68908b272b2ab254b99ad9f90335843dda13429ffba98f7c56dcd40c44b2"
+      }
+    },
+    "preferences": {
+      "actionRun": 49070134619,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070134619",
+      "commit": "50e7dc297f6ee270a956c985e975c19f841768e9",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-visibility-1",
+      "artifactSHA256": "b029e4d63f1805c8c876a0979f40191ff94de875d243fd187f48a852a5afb5e3",
+      "productDifferencesFromTestVersion": [],
+      "visibleInSimulator": [
+        "ZEN_SETTINGS baseline root screenTime=false battery=false",
+        "ZEN_SETTINGS baseline general pass=0 dateAndTime=false storage=false",
+        "ZEN_SETTINGS baseline general pass=1 dateAndTime=false storage=false",
+        "ZEN_SETTINGS baseline general pass=2 dateAndTime=false storage=false",
+        "ZEN_SETTINGS requested root screenTime=false battery=false",
+        "ZEN_SETTINGS requested general pass=0 dateAndTime=false storage=false",
+        "ZEN_SETTINGS requested general pass=1 dateAndTime=false storage=false",
+        "ZEN_SETTINGS requested general pass=2 dateAndTime=false storage=false"
+      ],
+      "evidenceSHA256": {
+        "baseline-general-2.png": "1a6c95b36a4326968b7d8dadba4ebf1af72c3e08e818dcc652e35a1d09dd4aa4",
+        "baseline-settings.png": "d8248c3b660feb6511cafefb388b4ee6f0957678862b7ef44351a5a994fc98fb",
+        "baseline.json": "ec6aa5d69497dc37ccc87994cb3f389ef121fc9a0c3ac1f7919f2151ad9013f8",
+        "clear.json": "40266b6ea74edfa67806b4e6caa5fce61fddb8d1456dec32401879695072b349",
+        "removal.json": "45b0103687ee932a41bf995e3f3f7f1c18ddde5b32a01ef04e5b2430b670278b",
+        "request.json": "f9b8bde9334625e9bf47fc56ece84d5e32295dea875fc1619381a77c28ae927c"
+      }
+    },
+    "discard-27.0": {
+      "actionRun": 49069972915,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49069972915",
+      "commit": "a1e8d937ff5904263b1fe806b28f1f3fb586591d",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-discard-ios-27-0-1",
+      "artifactSHA256": "523e331ab54a39c9304b15cc38a5c5c8f6fd0e276e56d246635eac430497251f",
+      "productDifferencesFromTestVersion": [],
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new",
+        "ZEN_DISCARD confirmed Zen2099074",
+        "ZEN_DISCARD disappeared Zen2099074"
+      ],
+      "attachmentSHA256": {
+        "selection.png": "354965d9ed218170c20f3bdba117813e27d9d9f479e0850210dbc2f6bf25a531",
+        "confirmation.png": "2324e85e542de17b80a28b5fe44e1dc8729c2f05b2b593f748807b689c69a804",
+        "after.png": "b982887d3fd6f30f57d0b84b3cda250076f464307a5947b4d2289892eb755d3f"
+      },
+      "evidenceSHA256": {
+        "discard.json": "2e76885e0d4d0336293b4999b3d938312218ed3ad3bf6ced6360b292fe822f6a"
+      }
+    },
+    "calendar-27.2": {
+      "actionRun": 49070228004,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070228004",
+      "commit": "50e7dc297f6ee270a956c985e975c19f841768e9",
+      "conclusion": "success",
+      "artifact": "ios-27-calendar-boundaries-1",
+      "artifactSHA256": "479f8ce8eb4522e466a533bb5e59c5790e0e4fd2657bc9eedf7da8b838af903d",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "calendar.json": "93157f5c964dfe6e79d8db044e03f139bd62a19b952e7dd1798378195a2be9f2"
+      }
+    },
+    "calendar-27.0": {
+      "actionRun": 49070231446,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070231446",
+      "commit": "50e7dc297f6ee270a956c985e975c19f841768e9",
+      "conclusion": "success",
+      "artifact": "ios-27-calendar-ios-27-0-1",
+      "artifactSHA256": "0e2ed89e2de638c725e52896a14a39f2fb4d14ef5b9f606e021b382d4f1dce45",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "calendar.json": "b7153070e912f9e41c747d1a9618fa5d4b0727098585a5fa008e15db41edd387"
+      }
+    },
+    "storage": {
+      "actionRun": 49070234824,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070234824",
+      "commit": "50e7dc297f6ee270a956c985e975c19f841768e9",
+      "conclusion": "success",
+      "artifact": "ios-27-shared-storage-1",
+      "artifactSHA256": "26d7a98e2e8e48bed3e19d01fca507ea5a68ea0d1c9061ce3f33d8c77d89166a",
+      "productDifferencesFromTestVersion": [],
+      "evidenceSHA256": {
+        "recover.json": "70c0ec542e35a23c8c709348041e0a7486633697ea5c00acaef8adc93cc3dbdb",
+        "retire.json": "02eccbc2bd8a64ea7e0365044fa07eda2e77b4cc78915db2a50bbcf46425405b",
+        "storage.json": "eadb6b1dec4867d42065e7e9f534741785e4976f1682ca768adff90c6c0122f5",
+        "update.json": "a04affcd29327b9e4f264de7e6f65e952744e37e1d0e70b33017ae94810e1eeb",
+        "write.json": "a4fde086b0cbd188cdd3e1348b2fbdb3efd6c23ca65f0bfd6c7d252dc1eb566b"
+      }
+    },
+    "reinstall-27.2": {
+      "actionRun": 49070767698,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070767698",
+      "commit": "a445868ae47d6ed22dca1bfebff8109d4e1c8056",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-reinstall-1",
+      "artifactSHA256": "f2e8a36268f9106a9331e0776b912fdd5a9caf0d19bb1a24774d8b9190dfca7b",
+      "productDifferencesFromTestVersion": [],
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new",
+        "ZEN_DISCARD confirmed Zen37c00c0",
+        "ZEN_DISCARD disappeared Zen37c00c0"
+      ],
+      "attachmentSHA256": {
+        "selection.png": "93ef714e9c9ba9b862f14cdbf9cc0bc85d0b7458648c72bc3949fd02c2581d3b",
+        "confirmation.png": "73c8be4782cbc929ba27463a914364dcefe89af11ea3448dc2ba1e532c37ee16",
+        "after.png": "e799bc5dbe52e4b95f16433febcb4209b95a2beb9ac4375a9c26c5262eb8fb5e"
+      },
+      "evidenceSHA256": {
+        "discard.json": "720798c235d713bc7146519520dc92ac49c570fb6787b6458e5650c5c6de56f0"
+      }
+    },
+    "reinstall-27.0": {
+      "actionRun": 49070771194,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070771194",
+      "commit": "a445868ae47d6ed22dca1bfebff8109d4e1c8056",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-reinstall-ios-27-0-1",
+      "artifactSHA256": "96b19e82680c9d5d4f5136258edfe3ff556f4d701129c33c14307cd607e45c11",
+      "productDifferencesFromTestVersion": [],
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new",
+        "ZEN_DISCARD confirmed Zen7fc6184",
+        "ZEN_DISCARD disappeared Zen7fc6184"
+      ],
+      "attachmentSHA256": {
+        "selection.png": "b0469d2393f5937b6c6385a4eff6f19c10ffd583b5a7c5a4e0e28cefae47dc63",
+        "confirmation.png": "776021bca5a8ed15c3f9a9afacac492508c174c3adee94526f045fec4b485008",
+        "after.png": "b914b632cc290550dea6bd049739e1aec8582c815af4466aaf04a287a98287d3"
+      },
+      "evidenceSHA256": {
+        "discard.json": "5d335372f85226c4f7d309ee52dcc979f1a8bf0c2753a97b01325cd9ba2bdb9c"
+      }
+    },
+    "discard-27.2": {
+      "actionRun": 49070774744,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49070774744",
+      "commit": "a445868ae47d6ed22dca1bfebff8109d4e1c8056",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-discard-1",
+      "artifactSHA256": "9da73c382e1d540fa66ea97d3035a4b91aade52576f6ee4a3236f86b8a66f272",
+      "productDifferencesFromTestVersion": [],
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new",
+        "ZEN_DISCARD confirmed Zene992a69",
+        "ZEN_DISCARD disappeared Zene992a69"
+      ],
+      "attachmentSHA256": {
+        "selection.png": "9c9b4b5b0ca44e751f0f7609aabb1165755a703272f4f9fba04d71dd4d26f37f",
+        "confirmation.png": "d1fd4ef77bed2736e1a129b7aab6217a355becd3f481a09038470edfc30d26c3",
+        "after.png": "c762817c5d11898812cfe0d31d625c28c0a10b4bf6440fb3de1f2b55461307d2"
+      },
+      "evidenceSHA256": {
+        "discard.json": "4e643214b28d9c0bc1f1fbbfb5321123ed66d8c4f17fa3c124f96c950514a747"
+      }
+    },
+    "denial-final-27.0": {
+      "actionRun": 49071052234,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49071052234",
+      "commit": "b71c2bd03dbaa5bed056294b98535c6896013bad",
+      "conclusion": "success",
+      "artifact": "ios-27-interface-denial-ios-27-0-1",
+      "artifactSHA256": "5e1798d4b7072012de3412dcc040db2cf358df596a327e8a33d377b2bbb136c6",
+      "productDifferencesFromTestVersion": [],
+      "simulatorActions": [
+        "Don't Allow"
+      ],
+      "disabledAfterDenial": [
+        "选择允许的 App",
+        "开始 30 分钟专注"
+      ],
+      "evidenceSHA256": {
+        "after-decline.png": "a167b8b2970bbf6cd5df2fc85bd2dda37f5f3b96ba98b757b5d7b2be053ba3bf",
+        "before-decline.png": "2bd8d7c56a6d3ed864f13cd556eeb303a494276beb8c8d63631b3c2e28f1ed4d",
+        "interface.json": "800cfec4c59e86b2c9903e9834ff1dfda0a1dc007057a9e49e0baecadba16b5d"
+      }
+    },
+    "denial-final-27.2": {
+      "actionRun": 49071048804,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49071048804",
+      "commit": "b71c2bd03dbaa5bed056294b98535c6896013bad",
+      "conclusion": "success",
+      "artifact": "ios-27-interface-denial-1",
+      "artifactSHA256": "27d6ddcb975c8f18c2beb123e0548342fd7fe2a0a07c6506974a9e2d41d4e965",
+      "productDifferencesFromTestVersion": [],
+      "simulatorActions": [
+        "Don't Allow"
+      ],
+      "disabledAfterDenial": [
+        "选择允许的 App",
+        "开始 30 分钟专注"
+      ],
+      "evidenceSHA256": {
+        "after-decline.png": "cdf5e77092fbd113a0342b0bb589cf5a96a9a631a5e87c576707093b4ca85845",
+        "before-decline.png": "e66738ec8feff36ae6f36afd5c8e4d37837b6092427992b8a946e0cad0669674",
+        "interface.json": "c9333557d535232536fc9538186e6b83e2a510d33fd1df32f454b8782eca7c88"
+      }
+    },
+    "category-27.2": {
+      "actionRun": 49071971155,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49071971155",
+      "commit": "ec11e16b4278c0ea8643112fb550501d05245197",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-category-1",
+      "artifactSHA256": "8da0d83c91ef87a5d551932bc9acf97c13876b93a27e595b0adfd7fdde538fba",
+      "productDifferencesFromTestVersion": [],
+      "readbackAfterRequest": "all",
+      "attachmentSHA256": {
+        "before.png": "85d19330273bcc2ae816499dd51e70dc03a19a8a105173abe0cba7d6edb61f11",
+        "whileRequested.png": "85d19330273bcc2ae816499dd51e70dc03a19a8a105173abe0cba7d6edb61f11",
+        "afterDeletion.png": "575d60c848da87a845cbddaa17ac2cb29e69cbda0224d8ca2e8c95e6c0ea1cb7",
+        "selection.png": "5c1826bdb4be61b32c39a21004089aa54d80dcf87ad98e3a165778820a439132",
+        "confirmation.png": "b9a21352d59d997ee0b13b9d690f7f7b936d4193b322ac1c1ca3ccaf044defa7",
+        "after.png": "c970d1ea2b4c758eb2281cfb83cc687870bff75482f381a62ed34e1cb8462f7c"
+      },
+      "changedSampleButton": {
+        "before": true,
+        "whileRequested": true,
+        "afterDeletion": true
+      },
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new category=all",
+        "ZEN_DISCARD confirmed Zen5f06fcd",
+        "ZEN_DISCARD disappeared Zen5f06fcd"
+      ],
+      "evidenceSHA256": {
+        "discard.json": "7bce6cdfc1cbc6b13e3db3cb7bffd9c1cb4467820f737b048cd83a5da2445abb",
+        "whileRequested.png": "85d19330273bcc2ae816499dd51e70dc03a19a8a105173abe0cba7d6edb61f11"
+      }
+    },
+    "category-27.0": {
+      "actionRun": 49071975834,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49071975834",
+      "commit": "ec11e16b4278c0ea8643112fb550501d05245197",
+      "conclusion": "success",
+      "artifact": "ios-27-settings-category-ios-27-0-1",
+      "artifactSHA256": "f7b044f0905331d37deea4d8501a494c811d14c32dafbc2d8e7ab383e7e5c377",
+      "productDifferencesFromTestVersion": [],
+      "readbackAfterRequest": "all",
+      "attachmentSHA256": {
+        "before.png": "5369b9e4bc7478f2b7993d98e8d95351ce678415154a085a240fd452e6cbb062",
+        "whileRequested.png": "5369b9e4bc7478f2b7993d98e8d95351ce678415154a085a240fd452e6cbb062",
+        "afterDeletion.png": "8f535436470202cae600860817c25e9c7dbf6b75618eaa3b87b3b993efe59089",
+        "selection.png": "cc6c64c0355c1136bd55bf555a77ead4d8dc868a812a0bf04e1f78085d8924b6",
+        "confirmation.png": "b903724cec6c690100614e3b0c607e184560c9b99b705da8f2d2b0bcba942ed4",
+        "after.png": "1e0312aee7c0065737a204eb93e591ef40c35eed8dc4b408f82603783255bf3d"
+      },
+      "changedSampleButton": {
+        "before": true,
+        "whileRequested": true,
+        "afterDeletion": true
+      },
+      "uiObservations": [
+        "ZEN_DISCARD observed Recorded request -- 11 new category=all",
+        "ZEN_DISCARD confirmed Zen1bf9c4a",
+        "ZEN_DISCARD disappeared Zen1bf9c4a"
+      ],
+      "evidenceSHA256": {
+        "discard.json": "a12ca67fafa2bb71384672c8a02a044aea1f244ad26958a2a57625baf23f2645",
+        "whileRequested.png": "5369b9e4bc7478f2b7993d98e8d95351ce678415154a085a240fd452e6cbb062"
+      }
+    },
+    "expiry-ended-27.0": {
+      "actionRun": 49072828588,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49072828588",
+      "commit": "210d06431ef444857f9efa0a9f9874e0dea2499b",
+      "conclusion": "success",
+      "artifact": "ios-27-expiry-ended-ios-27-0-1",
+      "artifactSHA256": "2e1504fe26d2253fad103c174ad9dda7bc667a8cc0afeda23754e69d2e8b279d",
+      "productDifferencesFromTestVersion": [],
+      "injectedMonitorCleanupSeconds": 7.6178,
+      "evidenceSHA256": {
+        "expiry.json": "f54119aada7e1c65e0ad828201cf98a44205bb8a3991bf0e4ba951f2f7788818"
+      }
+    },
+    "incomplete-ended-27.2": {
+      "actionRun": 49072824726,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49072824726",
+      "commit": "210d06431ef444857f9efa0a9f9874e0dea2499b",
+      "conclusion": "failure",
+      "artifact": "ios-27-expiry-ended-1",
+      "artifactSHA256": "45b9249d605f67996f923d1ac08ac3a813ae949f63c969b97997968b8bdc95e8",
+      "productDifferencesFromTestVersion": [],
+      "stageBeforeTimeout": "inspect",
+      "toolFailure": "subprocess.TimeoutExpired: Command '['xcrun', 'simctl', 'terminate', '01C0D5E8-CF4D-4C65-A36D-E851CCA384DD', 'dev.zenpoc.expiry.xc5714c53d3']' timed out after 45 seconds",
+      "evidenceSHA256": {
+        "expiry.json": "17c6897e4f8698c4c82b3621f68db18e64382b5dbf93155282d37e76188e205f"
+      }
+    },
+    "expiry-backup-27.2": {
+      "actionRun": 49073153499,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49073153499",
+      "commit": "210d06431ef444857f9efa0a9f9874e0dea2499b",
+      "conclusion": "success",
+      "artifact": "ios-27-expiry-backup-1",
+      "artifactSHA256": "9799f5b92b73cfd89f47f3e2678a61cac4d326157cc6156e46b2769ff0e40056",
+      "productDifferencesFromTestVersion": [],
+      "injectedMonitorCleanupSeconds": 148.3356,
+      "evidenceSHA256": {
+        "expiry.json": "6ba5b1a48c63bc51779dae6e6917c46323135a9fb44c1d9f8e51cc60bc21ed3f"
+      }
+    },
+    "expiry-warning-27.2": {
+      "actionRun": 49073150023,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49073150023",
+      "commit": "210d06431ef444857f9efa0a9f9874e0dea2499b",
+      "conclusion": "success",
+      "artifact": "ios-27-expiry-warning-1",
+      "artifactSHA256": "965da277457befa0638fd564893d01322f62d3bb5883008e86a383ca3a55fff2",
+      "productDifferencesFromTestVersion": [],
+      "injectedMonitorCleanupSeconds": 48.1613,
+      "evidenceSHA256": {
+        "expiry.json": "def8a5b46d8084f5b6348fdd9d608016d1d62cf9d445cbf85e58e7c96202831c"
+      }
+    },
+    "expiry-ended-27.2": {
+      "actionRun": 49073902075,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49073902075",
+      "commit": "ab1eda13600760f51aece30c7d9f27dcf73c0511",
+      "conclusion": "success",
+      "artifact": "ios-27-expiry-ended-1",
+      "artifactSHA256": "020fa7d94dd418635821249db6059f309a7f158e0117ff976139c5b77aa50e49",
+      "productDifferencesFromTestVersion": [],
+      "injectedMonitorCleanupSeconds": 8.1898,
+      "evidenceSHA256": {
+        "expiry.json": "7090b6fb0e89a3489e909d10a0199b258aa1ded9bd23ef326dac06fdf36e66b6"
+      }
+    },
+    "expiry-ready-27.2": {
+      "actionRun": 49074331527,
+      "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49074331527",
+      "commit": "1bc1ccb2ae30f8888088f4ab01045d53c0481f44",
+      "conclusion": "success",
+      "artifact": "ios-27-expiry-backup-ready-1",
+      "artifactSHA256": "8c48be40cc9e978c369a97cc3111f28631687c2c0c067c6a25bc5c592fa3b6b2",
+      "productDifferencesFromTestVersion": [],
+      "injectedMonitorCleanupSeconds": 45.4584,
+      "evidenceSHA256": {
+        "expiry.json": "bb416002a38568a1ffb07e617ea54d7adb003c0ff33f29f37e29452664790858"
+      }
+    }
+  },
+  "calendar": {
+    "production": {
+      "matches": 2916,
+      "mismatches": 0
+    },
+    "utcControl": {
+      "mismatches": 108
+    },
+    "oldVersion27.2": {
+      "mismatches": 36,
+      "total": 972
+    }
+  },
+  "sourceFiles": {
+    "App/Assets.xcassets/AppIcon.appiconset/Contents.json": "0ef14e6b9207d92a12211d3d8ac585433b2689463c85c3ba8f2dadd605f81353",
+    "App/Assets.xcassets/AppIcon.appiconset/Zen.png": "be0fb8781109213fd681e5844708b158c9031e9df0583df2777ae0b30df22ba8",
+    "App/Assets.xcassets/Contents.json": "7b225591af0371e8fea9f152cab6dd13013bf49ed2b277380503c4501698cbb7",
+    "App/SessionModel.swift": "b7704d8a78817a0881ffb166e99f5d611b9bd0ab9094927bd518bc0c9616e2e3",
+    "App/SimulatorChecks.swift": "ebc11becfdb45d93e2ff87a242864a64a0a170ffa76858fa3eaddbe7cbd960c6",
+    "App/ZenApp.swift": "40a74dbfb6fef6396a96efa9886342220a0559c6cb1e77148c69e0a3f87de1fc",
+    "Shared/DeviceActivityScheduler.swift": "6836612b1782c618a073b5d283faa7c6e061e1a406ca08e5f8d32f3b43b2e13c",
+    "Shared/SessionPersistence.swift": "7bbbba3fa64c7dacf653c488d1916a6767af52ac6213580ee50c7e7a8dcf9528",
+    "Shared/ZenEngine.swift": "b6165cc179dbb455061c709c8ff4ba6d4ed6a8cd9d99677f7285d73d7f4c3f41",
+    "Shared/ZenPolicy.swift": "498f8143fe164e66bc597530d1e792f84c9a159625bbcebe7bb9831b0c127d47",
+    "Shared/ZenSession.swift": "5cf1cb5ca9ef2497c93b6f63fd57500da6de8a6832cf7935730df24d4b43aa29",
+    "Config/PrivacyInfo.xcprivacy": "ed501e59634fc16b16e0835d11646a64d781d2e1bdacc148e7582be3fbc855dd",
+    "Config/Signing.xcconfig": "c868d1a7f3c810de46a8718777591eefe7e0692b1f955c5c09046c39d712afd9",
+    "Config/ZenApp-Info.plist": "aaa4d53915aea8cbbdf394a45b844f2248377971fd2a4a275840b3526014a78a",
+    "Config/ZenApp.entitlements": "dafa08030b08c44c00cf537e464d0e6fa2abbd806ae9395e13608baf5407f844",
+    "Config/ZenMonitor-Info.plist": "0960e1e61ed336717d44b864c6faac5d3e9384d98127c3d9a6f998d1f3fecb3b",
+    "Config/ZenMonitor.entitlements": "dafa08030b08c44c00cf537e464d0e6fa2abbd806ae9395e13608baf5407f844",
+    "Config/ZenShield-Info.plist": "785f0c7dec4d9fe2ab8a85e7b9821cd1d9994ae5dfc4d8daec0774129af47475",
+    "Config/ZenShield.entitlements": "7167fc2f37abd0fa0e054b0493e9de25923bac2ec085174087da11cdd3ca66f8",
+    "Config/ZenShieldAction-Info.plist": "5db32db80e58b3518ee677080fac94bd200ac2ee35dfadac88f0e029918592e9",
+    "Config/ZenShieldAction.entitlements": "dafa08030b08c44c00cf537e464d0e6fa2abbd806ae9395e13608baf5407f844",
+    "Monitor/ZenMonitor.swift": "87ae3a0edf677561ba84ffbec6b3fcb165f27f66b5db4ac0235162ee786e5ea1",
+    "Shield/ZenShield.swift": "12baa85276df04d9a4af99b85c10064a64ec66d7d4307c973a99400a23df72e1",
+    "ShieldAction/ZenShieldAction.swift": "5408bf648b70a41cefaa259e1523a6f7eaa68c76589a512e9dd72afcb4529df9",
+    "ZenPoC.xcodeproj/project.pbxproj": "d50cb8b6e11c1ea23ffd6958aff3724c68bf8c0a8fc65e76c0c323a81bbbb792",
+    "ZenPoC.xcodeproj/xcshareddata/xcschemes/ZenAcceptance.xcscheme": "bd72bef9c7c755a9c06417570ba7e107ad54e8208eb69276a10f1d0ca1514919",
+    "ZenPoC.xcodeproj/xcshareddata/xcschemes/ZenApp.xcscheme": "841c7c6b1234140db030314c2437355daadb3495f2df605b569282e1c17d9bc6"
+  },
+  "calendarSHA256": "325832d5d2e43acc6c216037618a8a94776a403ca84d5e61520dcb29521412ef"
+}

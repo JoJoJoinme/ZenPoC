@@ -1,0 +1,52 @@
+{
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "diagnostic": false,
+  "observations": [
+    {
+      "numberOfWindows": 324,
+      "mismatches": {
+        "east6": 0,
+        "east8": 0,
+        "production": 0,
+        "utc": 12,
+        "west6": 0
+      },
+      "name": "default",
+      "requested": null,
+      "observed": "GMT"
+    },
+    {
+      "numberOfWindows": 324,
+      "mismatches": {
+        "east6": 0,
+        "east8": 0,
+        "production": 0,
+        "utc": 12,
+        "west6": 0
+      },
+      "name": "shanghai",
+      "requested": "Asia/Shanghai",
+      "observed": "Asia/Shanghai"
+    },
+    {
+      "numberOfWindows": 324,
+      "mismatches": {
+        "east6": 0,
+        "east8": 0,
+        "production": 0,
+        "utc": 12,
+        "west6": 0
+      },
+      "name": "new-york",
+      "requested": "America/New_York",
+      "observed": "America/New_York"
+    }
+  ],
+  "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+}

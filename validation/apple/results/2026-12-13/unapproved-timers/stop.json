@@ -1,0 +1,14 @@
+{
+  "authorizationAfter": "Not Determined",
+  "authorizationBefore": "Not Determined",
+  "events": [],
+  "final": [],
+  "id": "D98ECDC2-23FC-43C2-A823-E3267021C691",
+  "initial": [],
+  "os": "Version 27.2 (Build 24B8117)",
+  "pid": 9286,
+  "stage": "observed",
+  "started": 1797135936.73034,
+  "step": "stop",
+  "time": 1797135937.800871
+}

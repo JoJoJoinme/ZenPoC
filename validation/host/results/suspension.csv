@@ -1,0 +1,17 @@
+build,strict,condition,failedCallbacks,firstClear,observedAtSeconds,stillRestrictedAtMinute,final
+debug,0,free,0,primary-end,0.1346,0,UNLOCKED
+debug,0,until10,1,backup-will-start,15.1364,0,UNLOCKED
+debug,0,until30,2,backup-start,45.1356,0,UNLOCKED
+debug,0,until65,3,manual,65.1437,1,UNLOCKED
+debug,1,free,0,primary-end,0.1364,0,UNLOCKED
+debug,1,until10,1,backup-will-start,15.1528,0,UNLOCKED
+debug,1,until30,2,backup-start,45.1286,0,UNLOCKED
+debug,1,until65,3,manual,65.1507,1,UNLOCKED
+release,0,free,0,primary-end,0.1397,0,UNLOCKED
+release,0,until10,1,backup-will-start,15.1224,0,UNLOCKED
+release,0,until30,2,backup-start,45.1244,0,UNLOCKED
+release,0,until65,3,manual,65.1579,1,UNLOCKED
+release,1,free,0,primary-end,0.1404,0,UNLOCKED
+release,1,until10,1,backup-will-start,15.1382,0,UNLOCKED
+release,1,until30,2,backup-start,45.1357,0,UNLOCKED
+release,1,until65,3,manual,65.1194,1,UNLOCKED

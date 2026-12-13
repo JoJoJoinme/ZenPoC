@@ -1,0 +1,2807 @@
+{
+  "scope": "Linux SIGSTOP while idle or paused after a simulated shield write. Not iOS power or scheduling.",
+  "binaries": {
+    "debug": {
+      "host": "bbcc24f4482f8c0b787e474605ffcebdb9790cbb41e0847256abaad53912c48c",
+      "extension": "b3e6a92ca30c3b67ee8b587236502b1acffd1cd10d80de56ca241969842c81b0"
+    },
+    "release": {
+      "host": "20754f2bc270cde66d3c60db8ad9a1435d3b86bbeb83bb41ec01b9deb903fd0b",
+      "extension": "ccec1e44e3b637dedb0473f68a2e30b05f77db29034423ba5712d69a6f17149a"
+    }
+  },
+  "cases": [
+    {
+      "build": "debug",
+      "strict": false,
+      "condition": "free",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7522,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9454,
+          "elapsed": 298.8068,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 0.1346,
+          "elapsed": 300.8868,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0739,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1358,
+          "elapsed": 315.888,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0704,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1271,
+          "elapsed": 345.8793,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0726,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0581,
+          "elapsed": 360.8103,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0623,
+          "elapsed": 365.8145,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.0953,
+          "elapsed": 365.8474,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "UNLOCKED active=0",
+            "RECOVERING monitor.willStart.zen.session.recovery.CC062ADE-04EA-4C8F-A7B4-356DE3A1DE60",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.CC062ADE-04EA-4C8F-A7B4-356DE3A1DE60",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1831653,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": false,
+      "condition": "until10",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.8122,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9458,
+          "elapsed": 298.8664,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.142,
+          "elapsed": 303.9542,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0565,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.4EFDB110-0290-420F-A46E-F69A946ACD2E: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 10.0597,
+          "elapsed": 310.872,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1364,
+          "elapsed": 315.9486,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0839,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1216,
+          "elapsed": 345.9338,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0627,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0532,
+          "elapsed": 360.8653,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1024,
+          "elapsed": 360.9146,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "RECOVERING monitor.willStart.zen.session.recovery.4EFDB110-0290-420F-A46E-F69A946ACD2E",
+            "EXPIRED clock=continuous 4EFDB110-0290-420F-A46E-F69A946ACD2E deadline_delta_seconds=15",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.4EFDB110-0290-420F-A46E-F69A946ACD2E",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1434016,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": false,
+      "condition": "until30",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7858,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.945,
+          "elapsed": 298.8407,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1385,
+          "elapsed": 303.9243,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0711,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.BE89EA79-C111-4214-B680-FA1DBF718FC0: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1195,
+          "elapsed": 316.9053,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0656,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.BE89EA79-C111-4214-B680-FA1DBF718FC0: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 30.1166,
+          "elapsed": 330.9024,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1356,
+          "elapsed": 345.9213,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0668,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0543,
+          "elapsed": 360.8401,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1062,
+          "elapsed": 360.892,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING BE89EA79-C111-4214-B680-FA1DBF718FC0 deadline=1797140333.0",
+            "COMMIT BE89EA79-C111-4214-B680-FA1DBF718FC0 primary and backup confirmed",
+            "RECOVERING monitor.start.zen.session.recovery.BE89EA79-C111-4214-B680-FA1DBF718FC0",
+            "EXPIRED clock=continuous BE89EA79-C111-4214-B680-FA1DBF718FC0 deadline_delta_seconds=45",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.187646,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": false,
+      "condition": "until65",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7763,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.944,
+          "elapsed": 298.8324,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1424,
+          "elapsed": 303.9188,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0611,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.861B856C-E1CB-478D-BA46-645FFA757C07: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1564,
+          "elapsed": 316.9327,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0812,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.861B856C-E1CB-478D-BA46-645FFA757C07: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-start",
+          "offset": 46.1374,
+          "elapsed": 346.9137,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0697,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.start.zen.session.recovery.861B856C-E1CB-478D-BA46-645FFA757C07: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0536,
+          "elapsed": 360.8299,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0606,
+          "elapsed": 365.8369,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "read-only",
+          "offset": 65.1033,
+          "elapsed": 365.8796,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "manual",
+          "offset": 65.1437,
+          "elapsed": 365.92,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.169,
+          "elapsed": 365.9454,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 861B856C-E1CB-478D-BA46-645FFA757C07 deadline=1797140333.0",
+            "COMMIT 861B856C-E1CB-478D-BA46-645FFA757C07 primary and backup confirmed",
+            "RECOVERING shield.checkDeadline",
+            "EXPIRED clock=continuous 861B856C-E1CB-478D-BA46-645FFA757C07 deadline_delta_seconds=65",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1830573,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": true,
+      "condition": "free",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.8025,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9477,
+          "elapsed": 298.8548,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 0.1364,
+          "elapsed": 300.939,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0608,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1447,
+          "elapsed": 315.9473,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0737,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1182,
+          "elapsed": 345.9208,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0661,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0514,
+          "elapsed": 360.8539,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.06,
+          "elapsed": 365.8626,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.1005,
+          "elapsed": 365.9031,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "UNLOCKED active=0",
+            "RECOVERING monitor.willStart.zen.session.recovery.5AF664FE-F924-4E1B-B81F-312806E5A39F",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.5AF664FE-F924-4E1B-B81F-312806E5A39F",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1415353,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": true,
+      "condition": "until10",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7879,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9449,
+          "elapsed": 298.843,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1378,
+          "elapsed": 303.9257,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.0813,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.5B9F8C45-21D0-44A3-85CD-8C02BC141EE5: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 10.0703,
+          "elapsed": 310.8582,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1528,
+          "elapsed": 315.9407,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0857,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1277,
+          "elapsed": 345.9156,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0709,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.053,
+          "elapsed": 360.8409,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1049,
+          "elapsed": 360.8927,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "RECOVERING monitor.willStart.zen.session.recovery.5B9F8C45-21D0-44A3-85CD-8C02BC141EE5",
+            "EXPIRED clock=continuous 5B9F8C45-21D0-44A3-85CD-8C02BC141EE5 deadline_delta_seconds=15",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.5B9F8C45-21D0-44A3-85CD-8C02BC141EE5",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1657815,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": true,
+      "condition": "until30",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7256,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9453,
+          "elapsed": 298.7803,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1411,
+          "elapsed": 303.8667,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.0523,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.96E30779-EE65-4C23-B267-50CA7C550DCA: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1399,
+          "elapsed": 316.8655,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 15,
+          "invoked": 15.0807,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.96E30779-EE65-4C23-B267-50CA7C550DCA: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 30.0783,
+          "elapsed": 330.8039,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1286,
+          "elapsed": 345.8543,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0635,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0541,
+          "elapsed": 360.7798,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1088,
+          "elapsed": 360.8344,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 96E30779-EE65-4C23-B267-50CA7C550DCA deadline=1797140333.0",
+            "COMMIT 96E30779-EE65-4C23-B267-50CA7C550DCA primary and backup confirmed",
+            "RECOVERING monitor.start.zen.session.recovery.96E30779-EE65-4C23-B267-50CA7C550DCA",
+            "EXPIRED clock=continuous 96E30779-EE65-4C23-B267-50CA7C550DCA deadline_delta_seconds=45",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.2394018,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "debug",
+      "strict": true,
+      "condition": "until65",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.8112,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9451,
+          "elapsed": 298.8661,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1464,
+          "elapsed": 303.9576,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.06,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.00608883-5256-4C11-B095-9DFE490AAEAD: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1441,
+          "elapsed": 316.9552,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 15,
+          "invoked": 15.0821,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.00608883-5256-4C11-B095-9DFE490AAEAD: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-start",
+          "offset": 46.1149,
+          "elapsed": 346.9261,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 45,
+          "invoked": 45.0679,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.start.zen.session.recovery.00608883-5256-4C11-B095-9DFE490AAEAD: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0515,
+          "elapsed": 360.8627,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0639,
+          "elapsed": 365.8751,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "read-only",
+          "offset": 65.1044,
+          "elapsed": 365.9156,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "manual",
+          "offset": 65.1507,
+          "elapsed": 365.9619,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.1733,
+          "elapsed": 365.9845,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 00608883-5256-4C11-B095-9DFE490AAEAD deadline=1797140333.0",
+            "COMMIT 00608883-5256-4C11-B095-9DFE490AAEAD primary and backup confirmed",
+            "RECOVERING shield.checkDeadline",
+            "EXPIRED clock=continuous 00608883-5256-4C11-B095-9DFE490AAEAD deadline_delta_seconds=65",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1455607,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": false,
+      "condition": "free",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7579,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9444,
+          "elapsed": 298.8134,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 0.1397,
+          "elapsed": 300.8976,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.07,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1454,
+          "elapsed": 315.9032,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.051,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1185,
+          "elapsed": 345.8763,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0667,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.06,
+          "elapsed": 360.8178,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0665,
+          "elapsed": 365.8243,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.0996,
+          "elapsed": 365.8575,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "UNLOCKED active=0",
+            "RECOVERING monitor.willStart.zen.session.recovery.B853849A-4AD4-4DC1-82BC-259146D97DF0",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.B853849A-4AD4-4DC1-82BC-259146D97DF0",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.2099545,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": false,
+      "condition": "until10",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7873,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9431,
+          "elapsed": 298.8442,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1336,
+          "elapsed": 303.9209,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0698,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.EFC38C8B-ABF7-460E-9771-80ADF4F52B16: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 10.0674,
+          "elapsed": 310.8547,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1224,
+          "elapsed": 315.9097,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0633,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1227,
+          "elapsed": 345.91,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0747,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0535,
+          "elapsed": 360.8408,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1029,
+          "elapsed": 360.8902,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "RECOVERING monitor.willStart.zen.session.recovery.EFC38C8B-ABF7-460E-9771-80ADF4F52B16",
+            "EXPIRED clock=continuous EFC38C8B-ABF7-460E-9771-80ADF4F52B16 deadline_delta_seconds=15",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.EFC38C8B-ABF7-460E-9771-80ADF4F52B16",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1877465,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": false,
+      "condition": "until30",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.8094,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9437,
+          "elapsed": 298.8656,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1395,
+          "elapsed": 303.9489,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0705,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.68152C20-F957-4341-8453-E17728DC8BE6: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1288,
+          "elapsed": 316.9382,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0716,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.68152C20-F957-4341-8453-E17728DC8BE6: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 30.0652,
+          "elapsed": 330.8746,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1244,
+          "elapsed": 345.9338,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0674,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0539,
+          "elapsed": 360.8633,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1093,
+          "elapsed": 360.9187,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 68152C20-F957-4341-8453-E17728DC8BE6 deadline=1797140333.0",
+            "COMMIT 68152C20-F957-4341-8453-E17728DC8BE6 primary and backup confirmed",
+            "RECOVERING monitor.start.zen.session.recovery.68152C20-F957-4341-8453-E17728DC8BE6",
+            "EXPIRED clock=continuous 68152C20-F957-4341-8453-E17728DC8BE6 deadline_delta_seconds=45",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1600628,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": false,
+      "condition": "until65",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.8107,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9495,
+          "elapsed": 298.8613,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1429,
+          "elapsed": 303.9536,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0707,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.38E29045-5A43-493A-A3FE-D576309981A3: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1322,
+          "elapsed": 316.9429,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0759,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.38E29045-5A43-493A-A3FE-D576309981A3: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-start",
+          "offset": 46.1215,
+          "elapsed": 346.9322,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0613,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.start.zen.session.recovery.38E29045-5A43-493A-A3FE-D576309981A3: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0566,
+          "elapsed": 360.8673,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0615,
+          "elapsed": 365.8722,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "read-only",
+          "offset": 65.1019,
+          "elapsed": 365.9126,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "manual",
+          "offset": 65.1579,
+          "elapsed": 365.9686,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.1716,
+          "elapsed": 365.9823,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 38E29045-5A43-493A-A3FE-D576309981A3 deadline=1797140333.0",
+            "COMMIT 38E29045-5A43-493A-A3FE-D576309981A3 primary and backup confirmed",
+            "RECOVERING shield.checkDeadline",
+            "EXPIRED clock=continuous 38E29045-5A43-493A-A3FE-D576309981A3 deadline_delta_seconds=65",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1445565,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": true,
+      "condition": "free",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7722,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9425,
+          "elapsed": 298.8299,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 0.1404,
+          "elapsed": 300.9126,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 0,
+          "invoked": 0.0671,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1468,
+          "elapsed": 315.919,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0788,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1175,
+          "elapsed": 345.8897,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0704,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0503,
+          "elapsed": 360.8225,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0604,
+          "elapsed": 365.8326,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.1169,
+          "elapsed": 365.8891,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "UNLOCKED active=0",
+            "RECOVERING monitor.willStart.zen.session.recovery.E468DA3B-050A-422A-BDC2-105AA5FD49E9",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.E468DA3B-050A-422A-BDC2-105AA5FD49E9",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.1905613,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": true,
+      "condition": "until10",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7367,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9475,
+          "elapsed": 298.7892,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1446,
+          "elapsed": 303.8813,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.0735,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.3912814D-38F0-4CD8-94E3-4C6676A48997: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 10.0709,
+          "elapsed": 310.8076,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 15.1382,
+          "elapsed": 315.8749,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 15,
+          "invoked": 15.0785,
+          "callbackError": ""
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1261,
+          "elapsed": 345.8628,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0534,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0512,
+          "elapsed": 360.7879,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1156,
+          "elapsed": 360.8523,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "RECOVERING monitor.willStart.zen.session.recovery.3912814D-38F0-4CD8-94E3-4C6676A48997",
+            "EXPIRED clock=continuous 3912814D-38F0-4CD8-94E3-4C6676A48997 deadline_delta_seconds=15",
+            "UNLOCKED active=0",
+            "RECOVERING monitor.start.zen.session.recovery.3912814D-38F0-4CD8-94E3-4C6676A48997",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.227107,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": true,
+      "condition": "until30",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7772,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9431,
+          "elapsed": 298.8341,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.1425,
+          "elapsed": 303.9197,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.0737,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1271,
+          "elapsed": 316.9043,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 15,
+          "invoked": 15.071,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "kill",
+          "offset": 30.1113,
+          "elapsed": 330.8885,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "backup-start",
+          "offset": 45.1357,
+          "elapsed": 345.9129,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "requested": 45,
+          "invoked": 45.0625,
+          "callbackError": ""
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.0518,
+          "elapsed": 360.829,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 60.1132,
+          "elapsed": 360.8904,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6 deadline=1797140333.0",
+            "COMMIT 7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6 primary and backup confirmed",
+            "RECOVERING monitor.start.zen.session.recovery.7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6",
+            "EXPIRED clock=continuous 7AA4F6BE-9AC1-43C5-BB76-5FB034DB61F6 deadline_delta_seconds=45",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.180045,
+      "deadline": 1797140333,
+      "exit": -9
+    },
+    {
+      "build": "release",
+      "strict": true,
+      "condition": "until65",
+      "steps": [
+        {
+          "action": "suspended",
+          "offset": -300.7351,
+          "elapsed": 0.0,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "before",
+          "offset": -1.9479,
+          "elapsed": 298.7872,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "primary-end",
+          "offset": 3.138,
+          "elapsed": 303.8731,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 0,
+          "invoked": 0.0613,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.end.zen.session.848A887C-AC45-4207-B120-1346F45DB69D: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-will-start",
+          "offset": 16.1436,
+          "elapsed": 316.8788,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 15,
+          "invoked": 15.0717,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.willStart.zen.session.recovery.848A887C-AC45-4207-B120-1346F45DB69D: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "backup-start",
+          "offset": 46.1136,
+          "elapsed": 346.8487,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          },
+          "requested": 45,
+          "invoked": 45.0722,
+          "callbackError": "Session operation failed: 系统正在处理另一项专注操作。请稍后重试。\nFailed to reconcile monitor.start.zen.session.recovery.848A887C-AC45-4207-B120-1346F45DB69D: 系统正在处理另一项专注操作。请稍后重试。"
+        },
+        {
+          "action": "one-minute",
+          "offset": 60.058,
+          "elapsed": 360.7932,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": true,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "kill",
+          "offset": 65.0589,
+          "elapsed": 365.794,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "read-only",
+          "offset": 65.086,
+          "elapsed": 365.8212,
+          "state": {
+            "phase": "LOCKED",
+            "sessions": 1,
+            "held": false,
+            "shield": {
+              "all": {
+                "except": [
+                  "Example"
+                ]
+              }
+            },
+            "active": true,
+            "denyRemoval": true,
+            "automaticTime": true
+          }
+        },
+        {
+          "action": "manual",
+          "offset": 65.1194,
+          "elapsed": 365.8545,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          }
+        },
+        {
+          "action": "verified",
+          "offset": 65.1596,
+          "elapsed": 365.8948,
+          "state": {
+            "phase": "UNLOCKED",
+            "sessions": 0,
+            "held": false,
+            "shield": null,
+            "active": false,
+            "denyRemoval": null,
+            "automaticTime": null
+          },
+          "events": [
+            "ARMING 848A887C-AC45-4207-B120-1346F45DB69D deadline=1797140333.0",
+            "COMMIT 848A887C-AC45-4207-B120-1346F45DB69D primary and backup confirmed",
+            "RECOVERING shield.checkDeadline",
+            "EXPIRED clock=continuous 848A887C-AC45-4207-B120-1346F45DB69D deadline_delta_seconds=65",
+            "UNLOCKED active=0"
+          ]
+        }
+      ],
+      "stop": 19,
+      "start": 1797140032.232686,
+      "deadline": 1797140333,
+      "exit": -9
+    }
+  ]
+}

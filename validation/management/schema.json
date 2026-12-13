@@ -1,0 +1,42 @@
+{
+  "schemaOnly": true,
+  "installedProfileCount": 0,
+  "physicalDevice": false,
+  "automaticRemovalObserved": false,
+  "sources": {
+    "mdm/profiles/TopLevel.yaml": {
+      "gitBlob": "088579f77784071b51c0641d9b563a6a71c1f525",
+      "sha256": "67c2bc2747b7aa7a06956e1c71e3fd6c6ae4ca46002cf38c97109539d887f902",
+      "url": "https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/TopLevel.yaml"
+    },
+    "mdm/profiles/com.apple.applicationaccess.yaml": {
+      "gitBlob": "c503cae4e54bfefc3b81dce33d7d9770efcf8760",
+      "sha256": "f82e996b25943f1d00e594753678d185ab45160a7e9dabe2c1f77bf55befaf73",
+      "url": "https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.applicationaccess.yaml"
+    },
+    "declarative/declarations/configurations/app.settings.yaml": {
+      "gitBlob": "0f6991f8f363069fc763482b2298217ce1b61973",
+      "sha256": "559b55f46c6359a4d1e7e4a54661540af58fa14de3846835ffeac3515f5b0843",
+      "url": "https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/declarative/declarations/configurations/app.settings.yaml"
+    }
+  },
+  "profileMetadata": {
+    "seconds": "DurationUntilRemoval",
+    "date": "RemovalDate",
+    "both": "earliest",
+    "PayloadExpirationDate": "update prompt"
+  },
+  "supervisedRestrictionsNotUserEnrollment": [
+    "allowAppRemoval",
+    "allowEnablingRestrictions",
+    "forceAutomaticDateAndTime",
+    "allowListedAppBundleIDs"
+  ],
+  "screenTimeDisableRisk": "allowEnablingRestrictions",
+  "iOS27Deprecated": "allowListedAppBundleIDs",
+  "declarativeAppSettings": {
+    "requiresSupervision": true,
+    "allowed": "intersection",
+    "denied": "union"
+  }
+}

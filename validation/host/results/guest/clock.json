@@ -1,0 +1,473 @@
+{
+  "trial": "clock-9q2xtfkk",
+  "scope": "TCG guest, no virtual NIC, ext4, real Linux reboots, synthetic services and host-triggered callbacks.",
+  "physicalDevice": false,
+  "appleScreenTime": false,
+  "kernel": "vmlinuz-6.12.117+deb13-cloud-amd64",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "binaries": {
+    "host": "20754f2bc270cde66d3c60db8ad9a1435d3b86bbeb83bb41ec01b9deb903fd0b",
+    "extension": "ccec1e44e3b637dedb0473f68a2e30b05f77db29034423ba5712d69a6f17149a"
+  },
+  "events": [
+    {
+      "action": "boot",
+      "outsideTime": 1797136587.708,
+      "elapsed": 7.768,
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 5.34,
+      "guestTime": 1797136587,
+      "net": "lo"
+    },
+    {
+      "action": "arm",
+      "outsideTime": 1797136589.137,
+      "elapsed": 9.198,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 6.79,
+      "guestTime": 1797136589,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 5,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797136889,
+        "denyRemoval": true,
+        "events": [
+          "RECOVERING app.beforeStart",
+          "IDLE active=0",
+          "ARMING 36426482-3988-4BA2-BD1A-DE3B91469A19 deadline=1797136889.0",
+          "COMMIT 36426482-3988-4BA2-BD1A-DE3B91469A19 primary and backup confirmed"
+        ],
+        "modelActiveCount": 1,
+        "modelPhase": "LOCKED",
+        "operation": "arm-hold",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "ready": false,
+        "registered": 2,
+        "remaining": 300.2389592617842,
+        "requests": 0,
+        "shield": "allExcept",
+        "startReturned": true,
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      },
+      "exitSignal": 9,
+      "duration": 300
+    },
+    {
+      "action": "plus",
+      "outsideTime": 1797136589.225,
+      "elapsed": 9.286,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 6.88,
+      "guestTime": 1797140189,
+      "net": "lo"
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136589.426,
+      "elapsed": 9.487,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 7.08,
+      "guestTime": 1797140189,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797136889,
+        "denyRemoval": true,
+        "events": [
+          "RECOVERING app.beforeStart",
+          "IDLE active=0",
+          "ARMING 36426482-3988-4BA2-BD1A-DE3B91469A19 deadline=1797136889.0",
+          "COMMIT 36426482-3988-4BA2-BD1A-DE3B91469A19 primary and backup confirmed"
+        ],
+        "expirySummary": "正在核对限制，暂不能判断到期处理方式。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "readOnlyPhase": "RECOVERING",
+        "ready": false,
+        "registered": 2,
+        "remaining": 0,
+        "requests": 0,
+        "shield": "allExcept",
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      }
+    },
+    {
+      "action": "callback",
+      "outsideTime": 1797136589.667,
+      "elapsed": 9.728,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 7.32,
+      "guestTime": 1797140189,
+      "net": "lo"
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136589.962,
+      "elapsed": 10.023,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 7.59,
+      "guestTime": 1797140189,
+      "net": "lo",
+      "snapshot": {
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": false,
+        "denyRemoval": false,
+        "events": [
+          "ARMING 36426482-3988-4BA2-BD1A-DE3B91469A19 deadline=1797136889.0",
+          "COMMIT 36426482-3988-4BA2-BD1A-DE3B91469A19 primary and backup confirmed",
+          "RECOVERING monitor.start.zen.session.36426482-3988-4BA2-BD1A-DE3B91469A19",
+          "EXPIRED clock=continuous 36426482-3988-4BA2-BD1A-DE3B91469A19 deadline_delta_seconds=3300",
+          "UNLOCKED active=0"
+        ],
+        "expirySummary": "监控扩展收到系统回调，在原定截止后约 3300 秒处理了到期。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "UNLOCKED",
+        "readOnlyPhase": "UNLOCKED",
+        "ready": true,
+        "registered": 2,
+        "requests": 0,
+        "shield": "none",
+        "storeActive": false,
+        "storedCount": 0
+      }
+    },
+    {
+      "action": "earlyReleaseAfterForwardClock",
+      "outsideTime": 1797136589.964,
+      "elapsed": 10.025,
+      "elapsedSeconds": 0.825
+    },
+    {
+      "action": "arm",
+      "outsideTime": 1797136590.619,
+      "elapsed": 10.68,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 8.27,
+      "guestTime": 1797140190,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 5,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797140491,
+        "denyRemoval": true,
+        "events": [
+          "RECOVERING app.beforeStart",
+          "IDLE active=0",
+          "ARMING CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline=1797140491.0",
+          "COMMIT CAC1D773-C80C-4C3A-9F89-C532087606F7 primary and backup confirmed"
+        ],
+        "modelActiveCount": 1,
+        "modelPhase": "LOCKED",
+        "operation": "arm-hold",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "ready": false,
+        "registered": 2,
+        "remaining": 300.7200758457184,
+        "requests": 0,
+        "shield": "allExcept",
+        "startReturned": true,
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      },
+      "exitSignal": 9,
+      "duration": 300
+    },
+    {
+      "action": "minus",
+      "outsideTime": 1797136590.716,
+      "elapsed": 10.777,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 8.37,
+      "guestTime": 1797136590,
+      "net": "lo"
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136590.909,
+      "elapsed": 10.97,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 8.56,
+      "guestTime": 1797136590,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797140491,
+        "denyRemoval": true,
+        "events": [
+          "RECOVERING app.beforeStart",
+          "IDLE active=0",
+          "ARMING CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline=1797140491.0",
+          "COMMIT CAC1D773-C80C-4C3A-9F89-C532087606F7 primary and backup confirmed"
+        ],
+        "expirySummary": "专注尚未结束。请在到期后先试受限 App，再查看记录。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "readOnlyPhase": "LOCKED",
+        "ready": false,
+        "registered": 2,
+        "remaining": 300.3551765221008,
+        "requests": 0,
+        "shield": "allExcept",
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      }
+    },
+    {
+      "action": "callback",
+      "outsideTime": 1797136591.116,
+      "elapsed": 11.177,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 8.77,
+      "guestTime": 1797136590,
+      "net": "lo"
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136591.322,
+      "elapsed": 11.383,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 8.98,
+      "guestTime": 1797136590,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797140491,
+        "denyRemoval": true,
+        "events": [
+          "IDLE active=0",
+          "ARMING CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline=1797140491.0",
+          "COMMIT CAC1D773-C80C-4C3A-9F89-C532087606F7 primary and backup confirmed",
+          "RECOVERING monitor.start.zen.session.CAC1D773-C80C-4C3A-9F89-C532087606F7",
+          "LOCKED active=1"
+        ],
+        "expirySummary": "专注尚未结束。请在到期后先试受限 App，再查看记录。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "readOnlyPhase": "LOCKED",
+        "ready": false,
+        "registered": 2,
+        "remaining": 299.93944012210085,
+        "requests": 0,
+        "shield": "allExcept",
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      }
+    },
+    {
+      "action": "backwardClockBudgetRetained",
+      "outsideTime": 1797136591.323,
+      "elapsed": 11.384,
+      "remaining": 299.93944012210085
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136879.852,
+      "elapsed": 299.913,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 297.5,
+      "guestTime": 1797136879,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797140491,
+        "denyRemoval": true,
+        "events": [
+          "IDLE active=0",
+          "ARMING CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline=1797140491.0",
+          "COMMIT CAC1D773-C80C-4C3A-9F89-C532087606F7 primary and backup confirmed",
+          "RECOVERING monitor.start.zen.session.CAC1D773-C80C-4C3A-9F89-C532087606F7",
+          "LOCKED active=1"
+        ],
+        "expirySummary": "专注尚未结束。请在到期后先试受限 App，再查看记录。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "readOnlyPhase": "LOCKED",
+        "ready": false,
+        "registered": 2,
+        "remaining": 11.425367042100788,
+        "requests": 0,
+        "shield": "allExcept",
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      }
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136893.837,
+      "elapsed": 313.898,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 311.49,
+      "guestTime": 1797136893,
+      "net": "lo",
+      "snapshot": {
+        "allow": [
+          "Maps",
+          "Messages"
+        ],
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": true,
+        "backupOffset": 45,
+        "deadline": 1797140491,
+        "denyRemoval": true,
+        "events": [
+          "IDLE active=0",
+          "ARMING CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline=1797140491.0",
+          "COMMIT CAC1D773-C80C-4C3A-9F89-C532087606F7 primary and backup confirmed",
+          "RECOVERING monitor.start.zen.session.CAC1D773-C80C-4C3A-9F89-C532087606F7",
+          "LOCKED active=1"
+        ],
+        "expirySummary": "正在核对限制，暂不能判断到期处理方式。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "LOCKED",
+        "primaryDuration": 960,
+        "readOnlyPhase": "RECOVERING",
+        "ready": false,
+        "registered": 2,
+        "remaining": 0,
+        "requests": 0,
+        "shield": "allExcept",
+        "storeActive": true,
+        "storedCount": 1,
+        "strict": true
+      }
+    },
+    {
+      "action": "deadline",
+      "outsideTime": 1797136894.063,
+      "elapsed": 314.123,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 311.71,
+      "guestTime": 1797136893,
+      "net": "lo"
+    },
+    {
+      "action": "inspect",
+      "outsideTime": 1797136894.27,
+      "elapsed": 314.33,
+      "slot": "b",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 311.91,
+      "guestTime": 1797136893,
+      "net": "lo",
+      "snapshot": {
+        "authorizationReadsOnMainActor": 0,
+        "automaticTime": false,
+        "denyRemoval": false,
+        "events": [
+          "RECOVERING monitor.start.zen.session.CAC1D773-C80C-4C3A-9F89-C532087606F7",
+          "LOCKED active=1",
+          "RECOVERING monitor.end.zen.session.CAC1D773-C80C-4C3A-9F89-C532087606F7",
+          "EXPIRED clock=continuous CAC1D773-C80C-4C3A-9F89-C532087606F7 deadline_delta_seconds=-3597",
+          "UNLOCKED active=0"
+        ],
+        "expirySummary": "监控扩展收到系统回调，比原定截止早约 3597 秒处理了到期。",
+        "operation": "inspect",
+        "pending": 0,
+        "phase": "UNLOCKED",
+        "readOnlyPhase": "UNLOCKED",
+        "ready": true,
+        "registered": 2,
+        "requests": 0,
+        "shield": "none",
+        "storeActive": false,
+        "storedCount": 0
+      }
+    },
+    {
+      "action": "backwardClockReleasedOnInjectedEvent",
+      "outsideTime": 1797136894.271,
+      "elapsed": 314.331,
+      "elapsedSeconds": 303.65
+    },
+    {
+      "action": "halt",
+      "outsideTime": 1797136894.429,
+      "elapsed": 314.49,
+      "slot": "a",
+      "guestBoot": "7449e8dd-d0ae-447d-9e8b-c959c15569a2",
+      "guestAge": 312.07,
+      "guestTime": 1797136893,
+      "net": "lo"
+    },
+    {
+      "action": "cleanStop",
+      "outsideTime": 1797136894.438,
+      "elapsed": 314.499
+    },
+    {
+      "action": "passed",
+      "outsideTime": 1797136894.439,
+      "elapsed": 314.5
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "trial": "c5714c53d3",
+  "bundle": "dev.zenpoc.expiry.xc5714c53d3",
+  "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+  "route": "ended",
+  "physicalDevice": false,
+  "authorizationRequested": false,
+  "systemWake": false,
+  "actualSession": false,
+  "registration": false,
+  "scope": "Synthetic expired ledger, no tokens. Real simulator store. Explicit monitor call in a test app.",
+  "monitorSHA256": "87ae3a0edf677561ba84ffbec6b3fcb165f27f66b5db4ac0235162ee786e5ea1",
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "building",
+      "elapsed": 0.0
+    },
+    {
+      "stage": "created",
+      "elapsed": 42.9496,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    },
+    {
+      "stage": "warm",
+      "elapsed": 489.8424,
+      "after": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "bundle": "dev.zenpoc.expiry.xc5714c53d3",
+      "events": [],
+      "finished": 1797140960.175757,
+      "nonce": "01703a67-9abe-47bb-bff1-12594148ca5f",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "IDLE",
+      "phaseBefore": "IDLE",
+      "pid": 13472,
+      "sessionsAfter": 0,
+      "sessionsBefore": 0,
+      "started": 1797140960.161481,
+      "step": "warm",
+      "trial": "c5714c53d3"
+    },
+    {
+      "stage": "seed",
+      "elapsed": 495.9478,
+      "after": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "unset",
+        "category": "unset",
+        "denyRemoval": "unset"
+      },
+      "bundle": "dev.zenpoc.expiry.xc5714c53d3",
+      "deadline": 1797141265,
+      "events": [
+        "Synthetic expiry control"
+      ],
+      "finished": 1797140966.3433409,
+      "id": "EF774C14-C82E-4DED-B0C7-AB06520A4C88",
+      "nonce": "87c80353-21eb-49c9-8ff9-bc6d0c8b1d60",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "LOCKED",
+      "phaseBefore": "IDLE",
+      "pid": 13619,
+      "sessionsAfter": 1,
+      "sessionsBefore": 0,
+      "start": 1797140964.740905,
+      "started": 1797140964.740501,
+      "step": "seed",
+      "tokens": 0,
+      "trial": "c5714c53d3"
+    },
+    {
+      "stage": "terminated",
+      "elapsed": 496.5714,
+      "pid": 13619
+    },
+    {
+      "stage": "stopped",
+      "elapsed": 500.5881
+    },
+    {
+      "stage": "rebooted",
+      "elapsed": 584.5117
+    },
+    {
+      "stage": "inspect",
+      "elapsed": 647.2758,
+      "after": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "authorization": "Not Determined",
+      "before": {
+        "active": true,
+        "automaticTime": "true",
+        "category": "all",
+        "denyRemoval": "true"
+      },
+      "bundle": "dev.zenpoc.expiry.xc5714c53d3",
+      "deadline": 1797141265,
+      "events": [
+        "Synthetic expiry control"
+      ],
+      "finished": 1797141116.869036,
+      "id": "EF774C14-C82E-4DED-B0C7-AB06520A4C88",
+      "nonce": "0e763b39-1c17-4723-b62e-8e57c0d16c42",
+      "os": "Version 27.2 (Build 24B8117)",
+      "phaseAfter": "LOCKED",
+      "phaseBefore": "LOCKED",
+      "pid": 14798,
+      "sessionsAfter": 1,
+      "sessionsBefore": 1,
+      "start": 1797140964.740905,
+      "started": 1797141116.860865,
+      "step": "inspect",
+      "tokens": 0,
+      "trial": "c5714c53d3"
+    }
+  ]
+}

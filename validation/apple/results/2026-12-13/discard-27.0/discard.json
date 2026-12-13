@@ -1,0 +1,57 @@
+{
+  "trial": "2099074893",
+  "label": "Zen2099074",
+  "bundle": "dev.zenpoc.discard.x2099074893",
+  "authorizationRequested": false,
+  "scope": "Unapproved empty disposable simulator fixture, not an actual Zen session",
+  "appleDevice": false,
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "buildingUniqueApp",
+      "time": 1797138422.805474
+    },
+    {
+      "stage": "created",
+      "time": 1797138465.975753,
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+    },
+    {
+      "stage": "installed",
+      "time": 1797138730.364854
+    },
+    {
+      "stage": "afterTest",
+      "time": 1797138845.114047,
+      "exit": 0,
+      "installed": false
+    },
+    {
+      "stage": "reinstalled",
+      "time": 1797138854.332341,
+      "changedContainer": true
+    },
+    {
+      "stage": "newLaunch",
+      "time": 1797138858.737115,
+      "record": {
+        "action": "clear",
+        "after": "--",
+        "authorization": "Not Determined",
+        "before": "11",
+        "groupMarkerAtLaunch": false,
+        "marker": false,
+        "os": "Version 27.0 (Build 24A434)",
+        "pid": 6558,
+        "time": 1797138858.472168,
+        "trial": "2099074893"
+      }
+    }
+  ]
+}

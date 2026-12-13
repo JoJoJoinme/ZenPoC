@@ -1,0 +1,57 @@
+{
+  "scope": "No consent request, no tokens, no usage thresholds, no settings, no Zen session",
+  "hardware": false,
+  "api": "DeviceActivityCenter.startMonitoring",
+  "events": [
+    {
+      "stage": "buildingDisposableTimer",
+      "time": 1797135532.0728729
+    },
+    {
+      "stage": "freshSimulator",
+      "time": 1797135588.19856,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro"
+    },
+    {
+      "stage": "resolvedContainer",
+      "time": 1797135910.18403
+    },
+    {
+      "stage": "register",
+      "time": 1797135932.3098052,
+      "os": "Version 27.2 (Build 24B8117)",
+      "pid": 9163,
+      "visibleCount": 0,
+      "eventsObserved": 0
+    },
+    {
+      "stage": "startMonitoring",
+      "time": 1797135932.316031,
+      "normalReturns": 0,
+      "thrownErrors": [
+        "unauthorized",
+        "unauthorized"
+      ]
+    },
+    {
+      "stage": "stop",
+      "time": 1797135937.914355,
+      "os": "Version 27.2 (Build 24B8117)",
+      "pid": 9286,
+      "visibleCount": 0,
+      "eventsObserved": 0
+    },
+    {
+      "stage": "controlCompleted",
+      "time": 1797135937.918199,
+      "successOfExperimentDoesNotImplyAuthorization": true
+    }
+  ],
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  }
+}

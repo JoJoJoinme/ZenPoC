@@ -1,0 +1,4 @@
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+PASS: 384 synthetic cases. No actual reboot or OS scheduling measured.
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation

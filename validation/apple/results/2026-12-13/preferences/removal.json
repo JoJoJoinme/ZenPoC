@@ -1,0 +1,53 @@
+{
+  "trial": "10ccd1a2b4",
+  "hardware": false,
+  "authorizationRequested": false,
+  "scope": "General settings visibility only on an unapproved empty simulator",
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "building",
+      "time": 1797138536.011426
+    },
+    {
+      "stage": "boot",
+      "time": 1797138564.00995,
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    },
+    {
+      "stage": "testSettingsAvailability",
+      "time": 1797138634.0212789
+    },
+    {
+      "stage": "baseline",
+      "time": 1797138956.744868,
+      "before": "--",
+      "after": "--",
+      "marker": false
+    },
+    {
+      "stage": "request",
+      "time": 1797138956.749313,
+      "before": "--",
+      "after": "11",
+      "marker": false
+    },
+    {
+      "stage": "clear",
+      "time": 1797138956.752325,
+      "before": "11",
+      "after": "--",
+      "marker": true
+    },
+    {
+      "stage": "settingsExamined",
+      "time": 1797138956.753425
+    }
+  ]
+}

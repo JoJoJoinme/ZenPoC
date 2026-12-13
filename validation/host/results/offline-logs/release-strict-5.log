@@ -1,0 +1,32 @@
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation
+primary sigkill -300.8 LOCKED
+warning_only sigkill -300.73 LOCKED
+backup_only sigkill -300.661 LOCKED
+reboot_model sigkill -300.599 LOCKED
+reselect sigkill -300.535 LOCKED
+no_wake sigkill -300.472 LOCKED
+never_resumed sigkill -300.414 LOCKED
+reselect revoked -289.967 INTERRUPTED
+never_resumed revoked -289.944 INTERRUPTED
+reboot_model protected_file -289.907 LOCKED
+reboot_model settings_restored_by_injected_start -279.956 LOCKED
+reselect resume_after_explicit_selection -279.891 LOCKED
+warning_only early_warning -29.971 LOCKED
+primary before_end -4.975 LOCKED
+warning_only before_end -4.941 LOCKED
+backup_only before_end -4.924 LOCKED
+reboot_model before_end -4.904 LOCKED
+reselect before_end -4.886 LOCKED
+no_wake before_end -4.865 LOCKED
+never_resumed before_end -4.822 INTERRUPTED
+primary primary_end 0.232 UNLOCKED
+reboot_model primary_end 0.257 UNLOCKED
+reselect primary_end 0.284 UNLOCKED
+never_resumed interrupted_timer_elapsed 0.303 FAILED_SAFE
+warning_only backup_start_warning 15.031 UNLOCKED
+backup_only backup_start 45.042 UNLOCKED
+no_wake no_delivery 60.018 LOCKED
+no_wake manual_shield 60.059 UNLOCKED
+PASS: 7 killed hosts. Callback delivery and reboots simulated, elapsed time real.
+Verified ENETUNREACH for IPv4, IPv6, TCP and UDP at socket creation

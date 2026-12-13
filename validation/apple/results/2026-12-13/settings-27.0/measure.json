@@ -1,0 +1,36 @@
+{
+  "anotherInstance": {
+    "denyAppRemoval": "true",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "true"
+  },
+  "before": {
+    "denyAppRemoval": "unset",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "unset"
+  },
+  "cleared": {
+    "denyAppRemoval": "unset",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "unset"
+  },
+  "finalStatus": "Not Determined",
+  "id": "d61120aa-96af-40b9-850e-6d96f9850863",
+  "immediate": {
+    "denyAppRemoval": "true",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "true"
+  },
+  "initialStatus": "Not Determined",
+  "markerAtLaunch": false,
+  "markerMatches": false,
+  "os": "Version 27.0 (Build 24A434)",
+  "pid": 5907,
+  "sameInstance": {
+    "denyAppRemoval": "true",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "true"
+  },
+  "stage": "finished",
+  "step": "measure"
+}

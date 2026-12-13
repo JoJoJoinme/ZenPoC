@@ -1,0 +1,16 @@
+{
+  "before": {
+    "denyAppRemoval": "unset",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "unset"
+  },
+  "finalStatus": "Not Determined",
+  "id": "d61120aa-96af-40b9-850e-6d96f9850863",
+  "initialStatus": "Not Determined",
+  "markerAtLaunch": true,
+  "markerMatches": true,
+  "os": "Version 27.0 (Build 24A434)",
+  "pid": 6095,
+  "stage": "finished",
+  "step": "restart"
+}

@@ -1,0 +1,80 @@
+{
+  "scope": "No authorization, no tokens, no shields, no session; effective policy not measured",
+  "api": "ManagedSettingsStore",
+  "hardware": false,
+  "events": [
+    {
+      "stage": "building",
+      "time": 1797136996.914939
+    },
+    {
+      "stage": "newSimulator",
+      "time": 1797137039.091904,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro"
+    },
+    {
+      "stage": "measure",
+      "time": 1797137311.439639,
+      "os": "Version 27.2 (Build 24B8117)",
+      "markerMatches": false,
+      "before": {
+        "denyAppRemoval": "unset",
+        "isActive": "true",
+        "requireAutomaticDateAndTime": "unset"
+      }
+    },
+    {
+      "stage": "cleared",
+      "time": 1797137311.444157,
+      "readback": {
+        "denyAppRemoval": "true",
+        "isActive": "true",
+        "requireAutomaticDateAndTime": "true"
+      },
+      "final": {
+        "denyAppRemoval": "unset",
+        "isActive": "true",
+        "requireAutomaticDateAndTime": "unset"
+      }
+    },
+    {
+      "stage": "restart",
+      "time": 1797137315.4148731,
+      "os": "Version 27.2 (Build 24B8117)",
+      "markerMatches": true,
+      "before": {
+        "denyAppRemoval": "unset",
+        "isActive": "true",
+        "requireAutomaticDateAndTime": "unset"
+      }
+    },
+    {
+      "stage": "uninstalledAfterClear",
+      "time": 1797137317.801929
+    },
+    {
+      "stage": "reinstall",
+      "time": 1797137345.794762,
+      "os": "Version 27.2 (Build 24B8117)",
+      "markerMatches": false,
+      "before": {
+        "denyAppRemoval": "unset",
+        "isActive": "true",
+        "requireAutomaticDateAndTime": "unset"
+      }
+    },
+    {
+      "stage": "controlCompleted",
+      "time": 1797137345.79661,
+      "markerSurvived": false,
+      "containerChanged": true
+    }
+  ],
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  }
+}

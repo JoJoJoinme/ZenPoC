@@ -1,0 +1,43 @@
+{
+  "attempts": [
+    {
+      "datesMatch": true,
+      "elapsed": 0.06093299388885498,
+      "end": 1797136231,
+      "error": "unauthorized",
+      "errorCode": 4,
+      "errorDomain": "DeviceActivity.DeviceActivityCenter.MonitoringError",
+      "eventCount": 0,
+      "name": "clock.D98ECDC2-23FC-43C2-A823-E3267021C691.primary",
+      "reason": "\u6b64\u5e94\u7528\u7a0b\u5e8f\u5c1a\u672a\u83b7\u5f97\u4f7f\u7528Family Controls\u7684\u6388\u6743\u3002",
+      "returned": false,
+      "start": 1797135271
+    },
+    {
+      "datesMatch": true,
+      "elapsed": 0.011722922325134277,
+      "end": 1797137236,
+      "error": "unauthorized",
+      "errorCode": 4,
+      "errorDomain": "DeviceActivity.DeviceActivityCenter.MonitoringError",
+      "eventCount": 0,
+      "name": "clock.D98ECDC2-23FC-43C2-A823-E3267021C691.recovery",
+      "reason": "\u6b64\u5e94\u7528\u7a0b\u5e8f\u5c1a\u672a\u83b7\u5f97\u4f7f\u7528Family Controls\u7684\u6388\u6743\u3002",
+      "returned": false,
+      "start": 1797136276
+    }
+  ],
+  "authorizationAfter": "Not Determined",
+  "authorizationBefore": "Not Determined",
+  "deadline": 1797136231,
+  "events": [],
+  "final": [],
+  "id": "D98ECDC2-23FC-43C2-A823-E3267021C691",
+  "initial": [],
+  "os": "Version 27.2 (Build 24B8117)",
+  "pid": 9163,
+  "stage": "observed",
+  "started": 1797135930.8349771,
+  "step": "register",
+  "time": 1797135932.069211
+}

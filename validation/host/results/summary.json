@@ -1,0 +1,207 @@
+{
+  "revision": "ef6c6b793b2d7af41f391aed86f4bfbe1bf0d0fc",
+  "platform": "Linux x86_64, Swift 6.1.2, real processes and elapsed time",
+  "services": "test doubles for FamilyControls, ManagedSettings and DeviceActivity. No iOS restrictions or physical reboot.",
+  "binaries": [
+    "swiftc -strict-concurrency=complete -warnings-as-errors",
+    "swiftc -O -strict-concurrency=complete -warnings-as-errors"
+  ],
+  "sourceSHA256": {
+    "Shared/SessionPersistence.swift": "7bbbba3fa64c7dacf653c488d1916a6767af52ac6213580ee50c7e7a8dcf9528",
+    "Shared/ZenPolicy.swift": "498f8143fe164e66bc597530d1e792f84c9a159625bbcebe7bb9831b0c127d47",
+    "Shared/ZenSession.swift": "5cf1cb5ca9ef2497c93b6f63fd57500da6de8a6832cf7935730df24d4b43aa29",
+    "Shared/ZenEngine.swift": "b6165cc179dbb455061c709c8ff4ba6d4ed6a8cd9d99677f7285d73d7f4c3f41",
+    "Shared/DeviceActivityScheduler.swift": "6836612b1782c618a073b5d283faa7c6e061e1a406ca08e5f8d32f3b43b2e13c",
+    "Monitor/ZenMonitor.swift": "87ae3a0edf677561ba84ffbec6b3fcb165f27f66b5db4ac0235162ee786e5ea1",
+    "ShieldAction/ZenShieldAction.swift": "5408bf648b70a41cefaa259e1523a6f7eaa68c76589a512e9dd72afcb4529df9",
+    "App/SessionModel.swift": "b7704d8a78817a0881ffb166e99f5d611b9bd0ab9094927bd518bc0c9616e2e3"
+  },
+  "eachBuild": {
+    "regressionTests": 64,
+    "competingCallbackGroups": 72,
+    "processesPerGroup": 6,
+    "clockGridRows": 96,
+    "clockZones": [
+      "GMT",
+      "Asia/Shanghai",
+      "America/New_York",
+      "Australia/Lord_Howe",
+      "Pacific/Apia",
+      "Europe/Berlin",
+      "Asia/Kathmandu",
+      "Pacific/Chatham",
+      "America/Los_Angeles",
+      "Africa/Casablanca",
+      "Asia/Tehran",
+      "America/St_Johns"
+    ],
+    "clockWindowsPerZone": 72,
+    "yearWindowsPerZone": 468,
+    "clockSequencesPerZone": 4320,
+    "strict-reboot": {
+      "cases": 384,
+      "sameCSVInBothBuilds": true,
+      "sha256": "8d9b552c73ace737a78482015472bb18ad31eedb96158de853793727c003c668"
+    },
+    "migrations": {
+      "cases": 156,
+      "sameCSVInBothBuilds": true,
+      "sha256": "0405c2496165c92a192ef1b0c55877ccac45672829a79c6187e7ca136b27da39"
+    },
+    "overlap": {
+      "cases": 510,
+      "sameCSVInBothBuilds": true,
+      "sha256": "08317781b037bfa6a5dba54df92d000246d38258d553a5c45595c874f92e796c"
+    },
+    "admission": {
+      "cases": 408,
+      "sameCSVInBothBuilds": true,
+      "sha256": "88284d747d9f565c85cd613d1132c6404077334df489533892a5949b6ceecff2"
+    }
+  },
+  "coverage": {
+    "regressionTests": 64,
+    "concurrentCallbackGroups": 72,
+    "outcome": "pass",
+    "lines": {
+      "count": 1235,
+      "covered": 1201,
+      "percent": 97.24696356275304
+    }
+  },
+  "asan": {
+    "regressionTests": 64,
+    "concurrentCallbackGroups": 72,
+    "outcome": "pass"
+  },
+  "tsan": {
+    "regressionTests": 64,
+    "concurrentCallbackGroups": 72,
+    "outcome": "pass"
+  },
+  "packaging": {
+    "tests": 19,
+    "liveAppleSigning": false
+  },
+  "model": {
+    "cases": 19,
+    "interruptedTasks": 16,
+    "sha256": "21f1514f105e25e7932ca55d1ed05e7a6fa8053b4e3c6c6f262ac764a335e9e0",
+    "builds": [
+      "debug",
+      "release",
+      "asan",
+      "tsan",
+      "coverage"
+    ],
+    "sameCSVAcrossBuilds": true,
+    "extendedCoverage": {
+      "count": 1235,
+      "covered": 1210,
+      "percent": 97.97570850202429
+    }
+  },
+  "releaseExecutables": {
+    "host": "20754f2bc270cde66d3c60db8ad9a1435d3b86bbeb83bb41ec01b9deb903fd0b",
+    "extension": "ccec1e44e3b637dedb0473f68a2e30b05f77db29034423ba5712d69a6f17149a"
+  },
+  "offline": {
+    "scope": "Separate Linux subprocess tree. Inherited seccomp filter denies socket creation. No physical iPhone or Screen Time services.",
+    "minutes": [
+      5,
+      16,
+      30,
+      60,
+      90,
+      120
+    ],
+    "killedHosts": 144,
+    "regressionTestsPerBuild": 64,
+    "simulatedRestartCasesPerBuild": 384,
+    "withoutCallbackStillRestrictedAtOrAfter60Seconds": 24,
+    "reports": 24,
+    "batchSHA256": "fdf860938aaa96d6de2f02354ae3adf7cb661d758a5fac7ef16f608f212a3cec",
+    "supersededPilot": {
+      "shellExit": 1,
+      "individualSuccessfulExits": 12,
+      "matchingObservations": 72,
+      "counted": false
+    }
+  },
+  "realElapsed": {
+    "minutes": [
+      5,
+      16,
+      30,
+      60,
+      90,
+      120
+    ],
+    "reports": 24,
+    "killedHosts": 144,
+    "mockCallbacks": true,
+    "realAppleWakeups": 0,
+    "withoutCallbackStillRestrictedAtOrAfter60Seconds": 24,
+    "manualShieldRecoveryAfterMiss": 24,
+    "eventObservationRangesAfterDeadlineSeconds": {
+      "at-deadline": [
+        0.426,
+        1.433
+      ],
+      "backup_start": [
+        45.023,
+        45.083
+      ],
+      "backup_start_warning": [
+        15.029,
+        15.055
+      ],
+      "interrupted_timer_elapsed": [
+        0.224,
+        0.348
+      ],
+      "manual_shield": [
+        60.038,
+        60.084
+      ],
+      "primary_end": [
+        0.225,
+        0.366
+      ],
+      "t-plus-61": [
+        61.066,
+        61.135
+      ],
+      "user-pressed-shield-after-expiry": [
+        61.107,
+        61.183
+      ]
+    }
+  },
+  "suspension": {
+    "cases": 16,
+    "minutes": 5,
+    "foregroundProcessStopped": 16,
+    "threeCallbacksBlocked": 4,
+    "sha256": "55db915d41832c6b852ba940a8d8ccd03cee8cd8fef5db8d03414c10fd03e374"
+  },
+  "late": {
+    "cases": 36,
+    "minutes": [
+      5,
+      16,
+      90
+    ],
+    "noManualRecoveryUntilSeconds": 1010,
+    "warningOnly": 12,
+    "endOnly": 12,
+    "noCallback": 12,
+    "sha256": "ae4c19ecb82819475b5dfe33c60823b33bbae5b6666e2399f3dcea0f54d80d30"
+  },
+  "accessOrder": {
+    "casesPerBuild": 48,
+    "sameCSVAcrossBuilds": true,
+    "denialSeen": 36,
+    "sha256": "51e1c7fd5d54711828ce8ba407140eae98b1137f2e05a85e7bb14284d35ca83a"
+  }
+}

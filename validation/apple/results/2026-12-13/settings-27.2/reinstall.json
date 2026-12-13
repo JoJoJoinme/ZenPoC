@@ -1,0 +1,16 @@
+{
+  "before": {
+    "denyAppRemoval": "unset",
+    "isActive": "true",
+    "requireAutomaticDateAndTime": "unset"
+  },
+  "finalStatus": "Not Determined",
+  "id": "a5328566-e1f2-4ec0-878c-1619ff2d7ed8",
+  "initialStatus": "Not Determined",
+  "markerAtLaunch": false,
+  "markerMatches": false,
+  "os": "Version 27.2 (Build 24B8117)",
+  "pid": 5343,
+  "stage": "finished",
+  "step": "reinstall"
+}

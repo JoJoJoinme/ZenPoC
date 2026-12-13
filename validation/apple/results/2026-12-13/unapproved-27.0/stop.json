@@ -1,0 +1,14 @@
+{
+  "authorizationAfter": "Not Determined",
+  "authorizationBefore": "Not Determined",
+  "events": [],
+  "final": [],
+  "id": "3179FB48-A81E-4B58-88B9-F1408E0C73DC",
+  "initial": [],
+  "os": "Version 27.0 (Build 24A434)",
+  "pid": 8040,
+  "stage": "observed",
+  "started": 1797136686.6059542,
+  "step": "stop",
+  "time": 1797136687.653954
+}

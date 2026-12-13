@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Prepare only private guest files. Do not install anything or mount a disk on the host.
+set -euo pipefail
+: "${ZEN_BUILD:?Set ZEN_BUILD to the host replay build}"
+: "${ZEN_VM:?Use a fresh empty work directory}"
+: "${ZEN_KERNEL:?Set ZEN_KERNEL to a local Debian cloud vmlinuz image}"
+: "${ZEN_BLOCK:?Set ZEN_BLOCK to the corresponding virtio_blk.ko.xz}"
+busybox="$(command -v busybox)"
+file "$busybox" |grep -Eq 'statically linked|static-pie' || { echo 'Requires a static busybox';exit 1; }
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$ZEN_VM"
+mkdir "$ZEN_VM/fs"
+guest="$ZEN_VM/fs"
+mkdir -p "$guest"/{bin,dev,sys,proc,tmp,etc,state,test,usr/share/zoneinfo,lib64,lib}
+cp "$busybox" "$guest/bin/busybox"
+cp "$script_dir/init.sh" "$guest/init"
+chmod 755 "$guest/init"
+cp "$ZEN_BUILD/"{host,extension,Info.plist} "$guest/test/"
+ldd "$guest/test/host" "$guest/test/extension" |awk '$2=="=>" && substr($3,1,1)=="/" {print $3}' |sort -u > "$ZEN_VM/dependencies.txt"
+while read -r dep; do cp -Lf "$dep" "$guest/lib/"; done < "$ZEN_VM/dependencies.txt"
+cp -L /lib64/ld-linux-x86-64.so.2 "$guest/lib64/"
+cp /usr/share/zoneinfo/UTC "$guest/etc/localtime"
+cp /usr/share/zoneinfo/UTC "$guest/usr/share/zoneinfo/"
+printf 'passwd: files\ngroup: files\nhosts: files\n' > "$guest/etc/nsswitch.conf"
+printf 'root:x:0:0::/tmp:/bin/sh\n' > "$guest/etc/passwd"
+printf 'root:x:0:\n' > "$guest/etc/group"
+xz -dc "$ZEN_BLOCK" > "$guest/virtio_blk.ko"
+cp "$ZEN_KERNEL" "$ZEN_VM/$(basename "$ZEN_KERNEL")"
+(cd "$guest"; find . -print0 | cpio --quiet -o --owner=0:0 --null -H newc) > "$ZEN_VM/initrd.cpio"
+sha256sum "$guest/test/"{host,extension} "$ZEN_VM/initrd.cpio"

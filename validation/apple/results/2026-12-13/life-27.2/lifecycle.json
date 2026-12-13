@@ -1,0 +1,52 @@
+{
+  "scope": "Simulator without an active Zen session",
+  "physicalDeviceReboot": false,
+  "registration": "notRequested",
+  "events": [
+    {
+      "stage": "started",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "sha256": "32a218722559750886a46db205570c289cba7ca0b647d6ec68cd9be67452b969",
+      "stage": "installed",
+      "elapsedSeconds": 1.29
+    },
+    {
+      "sha256": "32a218722559750886a46db205570c289cba7ca0b647d6ec68cd9be67452b969",
+      "stage": "terminated",
+      "elapsedSeconds": 2.59
+    },
+    {
+      "fresh": true,
+      "matchedWindows": 12,
+      "sha256": "1c55f720948f65fda53b3aec226c1986dedadf52594975d976c479402cc9af5f",
+      "stage": "after-terminate",
+      "elapsedSeconds": 17.14
+    },
+    {
+      "stage": "simulatorStopped",
+      "elapsedSeconds": 21.47
+    },
+    {
+      "stage": "bootstatusCompleted",
+      "elapsedSeconds": 111.91
+    },
+    {
+      "sha256": "1c55f720948f65fda53b3aec226c1986dedadf52594975d976c479402cc9af5f",
+      "stage": "simulatorBooted",
+      "elapsedSeconds": 112.25
+    },
+    {
+      "fresh": true,
+      "matchedWindows": 12,
+      "sha256": "0b69ea179af97b64bb2bdc21b421abd5bdb95cd3a9906d724e939a8053975c44",
+      "stage": "after-simulator-boot",
+      "elapsedSeconds": 208.01
+    },
+    {
+      "stage": "complete",
+      "elapsedSeconds": 208.03
+    }
+  ]
+}

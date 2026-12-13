@@ -1,0 +1,40 @@
+{
+  "sdk": "iphoneos",
+  "sdkVersion": "27.1",
+  "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk",
+  "xcode": "Xcode 27.1\nBuild version 27A9275",
+  "scheme": "ZenAcceptance",
+  "configuration": "Acceptance",
+  "codeSigning": false,
+  "bundleID": "io.github.jojojoinme.zenpoc",
+  "binaries": [
+    {
+      "bundle": "io.github.jojojoinme.zenpoc",
+      "executable": "ZenApp",
+      "arch": "arm64",
+      "platform": "iOS",
+      "sdk": "27.1"
+    },
+    {
+      "bundle": "io.github.jojojoinme.zenpoc.monitor",
+      "executable": "ZenMonitor",
+      "arch": "arm64",
+      "platform": "iOS",
+      "sdk": "27.1"
+    },
+    {
+      "bundle": "io.github.jojojoinme.zenpoc.shield",
+      "executable": "ZenShield",
+      "arch": "arm64",
+      "platform": "iOS",
+      "sdk": "27.1"
+    },
+    {
+      "bundle": "io.github.jojojoinme.zenpoc.action",
+      "executable": "ZenShieldAction",
+      "arch": "arm64",
+      "platform": "iOS",
+      "sdk": "27.1"
+    }
+  ]
+}

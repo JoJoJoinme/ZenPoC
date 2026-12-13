@@ -1,0 +1,197 @@
+{
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "model": "iPhone 16 Pro",
+  "trigger": "warning",
+  "scope": "Two simulator apps. Test doubles provide authorization, monitor registry and all settings.",
+  "physicalDevice": false,
+  "actualScreenTime": false,
+  "systemWake": false,
+  "events": [
+    {
+      "stage": "building",
+      "elapsed": 2.996
+    },
+    {
+      "stage": "created",
+      "elapsed": 27.742,
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    },
+    {
+      "stage": "warm-writer",
+      "elapsed": 337.912,
+      "automaticTime": false,
+      "before": "IDLE",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.writer",
+      "denyRemoval": false,
+      "finished": 1797135113.092218,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "IDLE",
+      "pid": 5508,
+      "registered": 0,
+      "sessions": 0,
+      "shield": "none",
+      "simulatedSettings": true,
+      "started": 1797135113.078363,
+      "step": "warm-writer",
+      "uptime": 555.6876050416668
+    },
+    {
+      "stage": "warm-reader",
+      "elapsed": 342.935,
+      "automaticTime": false,
+      "before": "IDLE",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.reader",
+      "denyRemoval": false,
+      "finished": 1797135119.6232882,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "IDLE",
+      "pid": 5729,
+      "registered": 0,
+      "sessions": 0,
+      "shield": "none",
+      "simulatedSettings": true,
+      "started": 1797135119.6026468,
+      "step": "warm-reader",
+      "uptime": 562.20862875
+    },
+    {
+      "stage": "independentContainers",
+      "elapsed": 343.51
+    },
+    {
+      "stage": "begin",
+      "elapsed": 345.599,
+      "allow": [
+        "First",
+        "Second"
+      ],
+      "automaticTime": true,
+      "basis": "continuous",
+      "before": "IDLE",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.writer",
+      "deadline": 1797135423,
+      "denyRemoval": true,
+      "excludedFromBackup": true,
+      "finished": 1797135122.785973,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "LOCKED",
+      "pid": 5762,
+      "registered": 2,
+      "remaining": 300.2152359485626,
+      "sessions": 1,
+      "shield": "allExcept",
+      "simulatedSettings": true,
+      "start": 1797135122.752727,
+      "started": 1797135122.6951818,
+      "step": "begin",
+      "uptime": 565.299619125
+    },
+    {
+      "stage": "writerTerminated",
+      "elapsed": 346.182,
+      "pid": 5762
+    },
+    {
+      "stage": "simulatorStopped",
+      "elapsed": 351.153
+    },
+    {
+      "stage": "simulatorBooted",
+      "elapsed": 414.688
+    },
+    {
+      "stage": "before-deadline",
+      "elapsed": 448.142,
+      "allow": [
+        "First",
+        "Second"
+      ],
+      "automaticTime": true,
+      "basis": "continuous",
+      "before": "LOCKED",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.reader",
+      "deadline": 1797135423,
+      "denyRemoval": true,
+      "excludedFromBackup": true,
+      "finished": 1797135225.553165,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "LOCKED",
+      "pid": 7072,
+      "registered": 2,
+      "remaining": 197.44738495349884,
+      "sessions": 1,
+      "shield": "allExcept",
+      "simulatedSettings": true,
+      "start": 1797135122.752727,
+      "started": 1797135225.5395079,
+      "step": "before-deadline",
+      "uptime": 668.0925474166667
+    },
+    {
+      "stage": "waitingForInjectedEvent",
+      "elapsed": 448.226,
+      "target": 1797135438,
+      "secondsRemaining": 212.24
+    },
+    {
+      "stage": "inject-warning",
+      "elapsed": 673.351,
+      "automaticTime": false,
+      "before": "RECOVERING",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.reader",
+      "denyRemoval": false,
+      "excludedFromBackup": true,
+      "finished": 1797135450.828768,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "UNLOCKED",
+      "pid": 9359,
+      "registered": 2,
+      "sessions": 0,
+      "shield": "none",
+      "simulatedSettings": true,
+      "started": 1797135450.807905,
+      "step": "inject-warning",
+      "uptime": 893.2483692083334
+    },
+    {
+      "stage": "verify-release",
+      "elapsed": 678.127,
+      "automaticTime": false,
+      "before": "UNLOCKED",
+      "bundle": "dev.zenpoc.lab.x8c8adb4ee2c0.reader",
+      "denyRemoval": false,
+      "excludedFromBackup": true,
+      "finished": 1797135455.446763,
+      "ok": true,
+      "os": "Version 27.2 (Build 24B8117)",
+      "phase": "UNLOCKED",
+      "pid": 9479,
+      "registered": 2,
+      "sessions": 0,
+      "shield": "none",
+      "simulatedSettings": true,
+      "started": 1797135455.436379,
+      "step": "verify-release",
+      "uptime": 897.8745297500001
+    },
+    {
+      "stage": "passed",
+      "elapsed": 678.142,
+      "writerRelaunchedAfterArm": false,
+      "deadline": 1797135423,
+      "eventInvokedByHarness": true,
+      "observationOffsetSeconds": 27.829,
+      "beforeDeadlineSeconds": 197.447
+    }
+  ]
+}

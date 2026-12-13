@@ -1,0 +1,20 @@
+{
+  "channel": "release",
+  "requestScreenTime": true,
+  "expectedTests": 1,
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "stage": "checked",
+  "entrySHA256": "faeeff9f82e53b51aed3953b520e5fe018e100ce866f69cdf17967763512a7e2",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-2",
+  "bundle": "io.github.jojojoinme.zenpoc",
+  "exitCode": 65,
+  "passed": 0,
+  "failed": 1,
+  "total": 1,
+  "skipped": 0
+}

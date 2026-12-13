@@ -1,0 +1,159 @@
+{
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+  "framework": "DeviceActivity",
+  "api": "DeviceActivitySchedule.nextInterval",
+  "registration": "notRequested",
+  "trials": [
+    {
+      "clickUTCSeconds": 1797134050.4888139,
+      "windows": [
+        {
+          "returnedEndUTCSeconds": 1797134351,
+          "kind": "primary",
+          "warningSeconds": 30,
+          "matches": true,
+          "startUTCSeconds": 1797133391,
+          "returnedStartUTCSeconds": 1797133391,
+          "endUTCSeconds": 1797134351
+        },
+        {
+          "warningSeconds": 30,
+          "returnedEndUTCSeconds": 1797135356,
+          "returnedStartUTCSeconds": 1797134396,
+          "matches": true,
+          "kind": "recovery",
+          "startUTCSeconds": 1797134396,
+          "endUTCSeconds": 1797135356
+        }
+      ],
+      "durationSeconds": 300,
+      "deadlineUTCSeconds": 1797134351
+    },
+    {
+      "windows": [
+        {
+          "warningSeconds": 30,
+          "returnedStartUTCSeconds": 1797134050,
+          "startUTCSeconds": 1797134050.5190759,
+          "kind": "primary",
+          "endUTCSeconds": 1797135011,
+          "returnedEndUTCSeconds": 1797135011,
+          "matches": true
+        },
+        {
+          "kind": "recovery",
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797136016,
+          "returnedEndUTCSeconds": 1797136016,
+          "matches": true,
+          "startUTCSeconds": 1797135056,
+          "returnedStartUTCSeconds": 1797135056
+        }
+      ],
+      "clickUTCSeconds": 1797134050.5190759,
+      "durationSeconds": 960,
+      "deadlineUTCSeconds": 1797135011
+    },
+    {
+      "deadlineUTCSeconds": 1797135851,
+      "windows": [
+        {
+          "warningSeconds": 30,
+          "returnedEndUTCSeconds": 1797135851,
+          "matches": true,
+          "returnedStartUTCSeconds": 1797134050,
+          "endUTCSeconds": 1797135851,
+          "kind": "primary",
+          "startUTCSeconds": 1797134050.5380158
+        },
+        {
+          "kind": "recovery",
+          "startUTCSeconds": 1797135896,
+          "matches": true,
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797136856,
+          "returnedStartUTCSeconds": 1797135896,
+          "returnedEndUTCSeconds": 1797136856
+        }
+      ],
+      "durationSeconds": 1800,
+      "clickUTCSeconds": 1797134050.5380158
+    },
+    {
+      "deadlineUTCSeconds": 1797137651,
+      "windows": [
+        {
+          "kind": "primary",
+          "startUTCSeconds": 1797134050.5558639,
+          "matches": true,
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797137651,
+          "returnedStartUTCSeconds": 1797134050,
+          "returnedEndUTCSeconds": 1797137651
+        },
+        {
+          "kind": "recovery",
+          "startUTCSeconds": 1797137696,
+          "matches": true,
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797138656,
+          "returnedStartUTCSeconds": 1797137696,
+          "returnedEndUTCSeconds": 1797138656
+        }
+      ],
+      "durationSeconds": 3600,
+      "clickUTCSeconds": 1797134050.5558639
+    },
+    {
+      "deadlineUTCSeconds": 1797139451,
+      "windows": [
+        {
+          "kind": "primary",
+          "startUTCSeconds": 1797134050.571543,
+          "matches": true,
+          "warningSeconds": 30,
+          "returnedStartUTCSeconds": 1797134050,
+          "endUTCSeconds": 1797139451,
+          "returnedEndUTCSeconds": 1797139451
+        },
+        {
+          "kind": "recovery",
+          "startUTCSeconds": 1797139496,
+          "matches": true,
+          "warningSeconds": 30,
+          "returnedStartUTCSeconds": 1797139496,
+          "endUTCSeconds": 1797140456,
+          "returnedEndUTCSeconds": 1797140456
+        }
+      ],
+      "durationSeconds": 5400,
+      "clickUTCSeconds": 1797134050.571543
+    },
+    {
+      "deadlineUTCSeconds": 1797141251,
+      "windows": [
+        {
+          "startUTCSeconds": 1797134050.596184,
+          "kind": "primary",
+          "matches": true,
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797141251,
+          "returnedStartUTCSeconds": 1797134050,
+          "returnedEndUTCSeconds": 1797141251
+        },
+        {
+          "startUTCSeconds": 1797141296,
+          "kind": "recovery",
+          "matches": true,
+          "warningSeconds": 30,
+          "endUTCSeconds": 1797142256,
+          "returnedStartUTCSeconds": 1797141296,
+          "returnedEndUTCSeconds": 1797142256
+        }
+      ],
+      "durationSeconds": 7200,
+      "clickUTCSeconds": 1797134050.596184
+    }
+  ],
+  "status": "matched"
+}

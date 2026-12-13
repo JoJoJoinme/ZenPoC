@@ -17,8 +17,10 @@ class SubmissionChecks(unittest.TestCase):
     def test_private_controls_not_in_distribution_project(self):
         project = (ROOT / "ZenPoC.xcodeproj/project.pbxproj").read_text()
         for extra in ("validation/host", "validation/apple", "AuditIO", "ProbeApp.swift", "ZenConsentUITests",
-                      "ZEN_LAB", "Replay.swift", "LabPermission", "StorageProbe.swift", "CalendarProbe.swift",
-                      "TimerProbe.swift", "TimerMonitor.swift", "FlowTests.swift", "PickerFixture.swift"):
+                      "ZEN_LAB", "ModelProbe.swift", "Replay.swift", "LabPermission", "StorageProbe.swift", "CalendarProbe.swift",
+                      "TimerProbe.swift", "ReadbackProbe.swift", "RemovalProbe.swift", "RemovalTests.swift",
+                      "DiscardTests.swift", "SampleApp.swift", "DeadlineProbe.swift",
+                      "TimerMonitor.swift", "FlowTests.swift", "PickerFixture.swift"):
             self.assertNotIn(extra, project)
         for scheme, config in package.CHANNELS.values():
             source = ROOT / "ZenPoC.xcodeproj/xcshareddata/xcschemes" / f"{scheme}.xcscheme"

@@ -1,0 +1,26 @@
+{
+  "url": "https://github.com/JoJoJoinme/ZenPoC/actions/runs/49066307400",
+  "commit": "a2ecb17d24fa7e5dc1bf8683981c9b4cde29dee5",
+  "operation": "check",
+  "jobs": [
+    {
+      "job": "check",
+      "jobId": 150929335149,
+      "conclusion": "success"
+    },
+    {
+      "job": "upload",
+      "jobId": 150929336791,
+      "conclusion": "skipped"
+    }
+  ],
+  "appStoreConnectUpload": false,
+  "appleDistributionCodeSigning": false,
+  "logExcerpts": [
+    "2026-12-13T04:31:35.7953470Z Ran 19 tests in 0.108s",
+    "2026-12-13T04:32:11.7501620Z ** ARCHIVE SUCCEEDED **",
+    "2026-12-13T04:32:15.3676080Z ZenApp/Release 发布预检通过：io.github.jojojoinme.zenpoc，构建 3.1，iOS SDK 27.1，4 个 arm64 产品的归档权限已读回。",
+    "2026-12-13T04:32:37.2223980Z ** ARCHIVE SUCCEEDED **",
+    "2026-12-13T04:32:39.3929110Z ZenAcceptance/Acceptance 发布预检通过：io.github.jojojoinme.zenpoc，构建 3.1，iOS SDK 27.1，4 个 arm64 产品的归档权限已读回。"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "trial": "1bf9c4a9d3",
+  "label": "Zen1bf9c4a",
+  "bundle": "dev.zenpoc.discard.x1bf9c4a9d3",
+  "authorizationRequested": false,
+  "scope": "Unapproved empty disposable simulator fixture, not an actual Zen session",
+  "appleDevice": false,
+  "sdk": {
+    "sdk": "iphonesimulator",
+    "sdkVersion": "27.1",
+    "sdkPath": "/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk",
+    "xcode": "Xcode 27.1\nBuild version 27A9275"
+  },
+  "events": [
+    {
+      "stage": "buildingUniqueApp",
+      "time": 1797139858.9454908
+    },
+    {
+      "stage": "created",
+      "time": 1797139919.5217779,
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+    },
+    {
+      "stage": "installedSample",
+      "time": 1797140132.8431811
+    },
+    {
+      "stage": "startingTest",
+      "time": 1797140133.495442
+    },
+    {
+      "stage": "testCompleted",
+      "time": 1797140319.409634,
+      "exit": 0
+    },
+    {
+      "stage": "afterTest",
+      "time": 1797140327.621749,
+      "exit": 0,
+      "installed": false
+    },
+    {
+      "stage": "reinstalled",
+      "time": 1797140331.315545
+    },
+    {
+      "stage": "newLaunch",
+      "time": 1797140335.670211,
+      "record": {
+        "action": "clear",
+        "after": "--",
+        "authorization": "Not Determined",
+        "before": "11",
+        "categoryAfter": "unset",
+        "categoryBefore": "all",
+        "groupMarkerAtLaunch": false,
+        "marker": false,
+        "model": {
+          "activeAfter": false,
+          "after": "IDLE",
+          "before": "RECOVERING",
+          "empty": true,
+          "ready": true
+        },
+        "os": "Version 27.0 (Build 24A434)",
+        "pid": 10531,
+        "time": 1797140335.277417,
+        "trial": "1bf9c4a9d3"
+      }
+    }
+  ],
+  "cleanup": "model",
+  "category": "Requested all with no exception tokens",
+  "sample": "dev.zenpoc.sample.x1bf9c4a9d3"
+}

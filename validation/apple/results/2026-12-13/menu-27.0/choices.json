@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "title": "Remove “Zen 专注”?",
+    "hittableChoices": [
+      "Remove from Home Screen",
+      "Delete App",
+      "Cancel"
+    ],
+    "screenshotSHA256": "5a5db4de906957333f940ca7b485c7fa2033e7c925ba00647c7261d263ca0d8a"
+  },
+  "terminated": {
+    "title": "Remove “Zen 专注”?",
+    "hittableChoices": [
+      "Remove from Home Screen",
+      "Delete App",
+      "Cancel"
+    ],
+    "screenshotSHA256": "732556c5ea55c1b4fc0901c29798e1321a8c1ecb8cb72840309d6b79d2df91db"
+  },
+  "afterBoot": {
+    "title": "Remove “Zen 专注”?",
+    "hittableChoices": [
+      "Remove from Home Screen",
+      "Delete App",
+      "Cancel"
+    ],
+    "screenshotSHA256": "24871e9ff7afdd941610c4c66dfadec71b6ff18ee5c65af0c45e1065c33d0a18"
+  },
+  "cleared": {
+    "title": "Remove “Zen 专注”?",
+    "hittableChoices": [
+      "Remove from Home Screen",
+      "Delete App",
+      "Cancel"
+    ],
+    "screenshotSHA256": "4521d5ea1d15eabf95848c0a9eb2e0afa8f663ba113497c78a538de9604639f4"
+  }
+}

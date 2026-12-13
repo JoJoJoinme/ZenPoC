@@ -1,0 +1,11 @@
+{
+  "authorizationStatus": "Not Determined",
+  "before": "Not Determined",
+  "deviceOwnerAuthentication": {
+    "checked": false
+  },
+  "os": "Version 27.2 (Build 24B8117)",
+  "pid": 7570,
+  "stage": "requesting",
+  "timeUTCSeconds": 1797133145.869313
+}
