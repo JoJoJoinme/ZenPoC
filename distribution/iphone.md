@@ -66,6 +66,10 @@
 | upload | 上传 5 / 16 分钟内部测试版，不能选它送审 |
 | upload-release | 上传 30 / 60 / 90 / 120 分钟的正式候选版，仍需本人决定何时送审 |
 
+**仅本次内测需要临时签名时**，在同一个 `testflight` 环境另设变量 `ASC_TEMP_KEY_ID` 和密钥 `ASC_TEMP_PRIVATE_KEY`。选 `upload` 并勾选 `temporary_signing`。团队和 Issuer 沿用原配置。缺少临时密钥时会停止，不会改用常用私钥。这个选项默认关闭，勾选后不能上传正式候选版。预检不读取任何 Apple 密钥。
+
+确认上传任务结束后，撤销本次临时团队密钥并删除这两个临时配置。常用的 `ASC_KEY_ID` 与 `ASC_PRIVATE_KEY` 始终保留。不要把私钥放进工作流输入、仓库文件、普通变量或日志。
+
 ## 6. 在 TestFlight 里找到构建
 
 打开 [App Store Connect](https://appstoreconnect.apple.com/apps) → 本 App → **TestFlight**，等待 Apple 处理完成。出现出口合规提示时按实际情况核对。点 **Internal Testing** 建立内部测试组，加入自己的 App Store Connect 用户并添加新构建。
