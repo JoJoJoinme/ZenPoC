@@ -15,6 +15,7 @@ python3 -B validation/host/test_sessions.py -v
 python3 -B validation/host/model_checks.py "$ZEN_BUILD" "$ZEN_BUILD/model.csv"
 python3 -B -m unittest discover -s distribution -v
 python3 -B validation/host/reboot_replay.py "$ZEN_BUILD" "$ZEN_BUILD/strict-reboot.csv"
+python3 -B validation/host/reboot_replay.py "$ZEN_BUILD" "$ZEN_BUILD/hard-reboot.csv" --hard
 python3 -B validation/host/parallel_callbacks.py "$ZEN_BUILD"
 ~~~
 

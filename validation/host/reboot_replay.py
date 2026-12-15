@@ -4,10 +4,10 @@ No devices, wall clocks or OS permissions are changed. Each process has its
 own temporary ledger and simulated OS settings. A forced boot is NOT performed.
 """
 
+import argparse
 import csv
 import itertools
 import json
-import sys
 import time
 from pathlib import Path
 
@@ -21,11 +21,14 @@ STEPS = ("quarter", "three-quarters", "last-5s", "past-1s",
          "past-15s", "past-30s", "past-45s", "past-60s")
 
 
-def check_one(build, duration, store, uptime, step):
+def check_one(build, duration, store, uptime, step, *, hard=False):
     case = Fixture(build)
     case.env["ZEN_REVIEW_STRICT"] = "1"
+    if hard:
+        case.env["ZEN_REVIEW_HARD"] = "1"
+    allowed = [] if hard else ["Maps", "Phone"]
     try:
-        initial = case.arm_and_kill(duration, "Maps", "Phone")
+        initial = case.arm_and_kill(duration, *allowed)
         assert initial["denyRemoval"] and initial["automaticTime"]
         assert initial["backupOffset"] == 45
         directory = Path(case.tmp.name)
@@ -56,6 +59,9 @@ def check_one(build, duration, store, uptime, step):
                 (directory / (name + ".json")).unlink()
             if store == "missing-all":
                 (directory / "shield.json").unlink()
+                if hard:
+                    for key in ("domains", "filter"):
+                        (directory / (key + ".json")).unlink()
         if store == "inactive":
             (directory / "active.json").write_text("false")
         # The read-only observation must not itself fix a lost rule.
@@ -64,6 +70,7 @@ def check_one(build, duration, store, uptime, step):
             assert before["readOnlyPhase"] == "RECOVERING", before
         if store == "missing-all":
             assert before["shield"] == "none" and not before["denyRemoval"] and not before["automaticTime"]
+            assert before["domains"] == before["filter"] == "none"
         if store == "inactive":
             assert not before["storeActive"]
         # Include each requested backup time and a 15-second delivery delay.
@@ -74,7 +81,8 @@ def check_one(build, duration, store, uptime, step):
         after = case.host("inspect")
         if elapsed < duration:
             assert after["readOnlyPhase"] == "LOCKED" and after["storedCount"] == 1, after
-            assert after["shield"] == "allExcept" and after["allow"] == ["Maps", "Phone"]
+            assert after["shield"] == "allExcept" and after["allow"] == allowed
+            assert after["domains"] == after["filter"] == ("all" if hard else "none")
             assert after["denyRemoval"] and after["automaticTime"] and after["storeActive"]
             assert after["deadline"] == before["deadline"]
             assert 0 < after["remaining"] <= duration - elapsed + 0.01
@@ -87,6 +95,7 @@ def check_one(build, duration, store, uptime, step):
             cleared = after
         assert cleared["storedCount"] == 0 and cleared["readOnlyPhase"] == "UNLOCKED", cleared
         assert not cleared["automaticTime"] and not cleared["denyRemoval"] and cleared["shield"] == "none"
+        assert cleared["domains"] == cleared["filter"] == "none"
         return [duration, store, uptime, step, action, before["readOnlyPhase"],
                 after["readOnlyPhase"], cleared["readOnlyPhase"]]
     finally:
@@ -96,10 +105,14 @@ def check_one(build, duration, store, uptime, step):
 def main():
     if not __debug__:
         raise SystemExit("Enable assertions when recording test evidence.")
-    build, report = map(Path, sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("build", type=Path)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--hard", action="store_true", help="Test Hard focus including loss of both web settings")
+    args = parser.parse_args()
     cases = itertools.product(DURATIONS, STORES, UPTIMES, STEPS)
-    rows = [check_one(build, *args) for args in cases]
-    with report.open("w", newline="") as stream:
+    rows = [check_one(args.build, *case, hard=args.hard) for case in cases]
+    with args.report.open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(("durationSeconds", "simulatedStore", "simulatedUptime", "simulatedClock",
                          "injectedCallback", "before", "after", "final"))
