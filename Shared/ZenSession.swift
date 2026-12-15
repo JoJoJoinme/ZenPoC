@@ -12,11 +12,27 @@ enum ZenPhase: String, Codable {
     case failedSafe = "FAILED_SAFE"
 }
 
+enum ZenFocusMode: String, Codable, Sendable {
+    case custom, hard
+
+    func accepts(exceptionCount: Int) -> Bool {
+        switch self {
+        case .custom: return (1...50).contains(exceptionCount)
+        case .hard: return exceptionCount == 0
+        }
+    }
+}
+
 struct ZenSession: Codable, Identifiable {
     let id: UUID
     let startTime: Date
     let endTime: Date
     private(set) var allowedApplications: Set<ApplicationToken>
+    // Pre-Hard ledgers have no mode. An empty or revoked selection must
+    // never silently upgrade a custom rule to an all-apps restriction.
+    private let focusMode: ZenFocusMode?
+    var mode: ZenFocusMode { focusMode ?? .custom }
+    var hasValidSelection: Bool { mode.accepts(exceptionCount: allowedApplications.count) }
     let recoverySchedule: Bool?
     // A missing key is an old, app-only commitment. Never opt an existing
     // session into device-wide changes during an update.
@@ -29,12 +45,13 @@ struct ZenSession: Codable, Identifiable {
     init(
         id: UUID, startTime: Date, endTime: Date, allowedApplications: Set<ApplicationToken>,
         continuousStart: TimeInterval? = ZenPolicy.continuousTime(), recoverySchedule: Bool? = true,
-        strict: Bool = false
+        strict: Bool = false, mode: ZenFocusMode = .custom
     ) {
         self.id = id
         self.startTime = startTime
         self.endTime = endTime
         self.allowedApplications = allowedApplications
+        self.focusMode = mode
         self.continuousStart = continuousStart
         self.recoverySchedule = recoverySchedule
         self.strictProtection = strict

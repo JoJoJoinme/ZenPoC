@@ -8,7 +8,7 @@ final class ZenShield: ShieldConfigurationDataSource {
             backgroundColor: .systemBackground,
             icon: UIImage(systemName: "moon.fill"),
             title: .init(text: "专注进行中", color: .label),
-            subtitle: .init(text: "到期后，点下方按钮再打开此 App。若仍受限，请打开「Zen 专注」重试。", color: .secondaryLabel),
+            subtitle: .init(text: "到期后，点下方按钮再打开 App 或重新加载网页。若仍受限，请打开「Zen 专注」重试。", color: .secondaryLabel),
             primaryButtonLabel: .init(text: "核对结束时间", color: .white),
             primaryButtonBackgroundColor: .systemIndigo
         )

@@ -132,7 +132,43 @@ final class FlowTests: XCTestCase {
     // All phases intentionally use one fresh group. Every launch starts a new
     // lab process. A true iPhone test still needs to cover the system picker.
     @MainActor func testSessionFlow() {
-        var app = open("approved", missingProtection: true)
+        var app = open("approved")
+        let setup = app.buttons["setup"].firstMatch
+        XCTAssertTrue(setup.waitForExistence(timeout: 45))
+        let hard = app.segmentedControls["focusMode"].buttons["Hard 专注"].firstMatch
+        see(hard, in: app)
+        hard.tap()
+        see(setup, in: app)
+        setup.tap()
+        XCTAssertTrue(app.navigationBars["Hard 专注"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["选择允许的 App"].exists)
+        let toggle = app.switches["strictProtection"].firstMatch
+        see(toggle, in: app)
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        let hardStart = app.buttons["开始 \(minutes) 分钟专注"].firstMatch
+        see(hardStart, in: app)
+        XCTAssertTrue(hardStart.isEnabled)
+        hardStart.tap()
+        let hardConfirm = app.buttons["开始 Hard 专注"].firstMatch
+        XCTAssertTrue(hardConfirm.waitForExistence(timeout: 15))
+        hardConfirm.tap()
+        XCTAssertTrue(app.staticTexts["Hard 专注进行中"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["允许使用"].exists)
+        XCTAssertFalse(app.buttons["setup"].exists)
+        stage("hard-no-picker", in: app)
+        app.terminate()
+        app = open("approved")
+        XCTAssertTrue(app.staticTexts["Hard 专注进行中"].waitForExistence(timeout: 40))
+        stage("hard-relaunch", in: app)
+        app.terminate()
+        app = open("denied")
+        XCTAssertTrue(app.buttons["setup"].waitForExistence(timeout: 40))
+        XCTAssertFalse(app.buttons["重新设置并继续"].exists)
+        stage("hard-revoked", in: app)
+        app.terminate()
+
+        app = open("approved", missingProtection: true)
         configure(app, strict: true)
         let startButton = app.buttons["开始 \(minutes) 分钟专注"].firstMatch
         see(startButton, in: app)

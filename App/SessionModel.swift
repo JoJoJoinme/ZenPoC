@@ -36,10 +36,11 @@ private final class WriteWindow {
 private actor SessionClient {
     func read() throws -> sending ZenSnapshot { try ZenEngine.snapshot() }
 
-    func start(seconds: Int, encodedSelection: Data, strict: Bool, resuming: UUID?) async throws -> sending ZenSnapshot {
+    func start(seconds: Int, encodedSelection: Data, strict: Bool, mode: ZenFocusMode,
+               resuming: UUID?) async throws -> sending ZenSnapshot {
         let exceptions = try JSONDecoder().decode(Set<ApplicationToken>.self, from: encodedSelection)
         return try await ZenEngine.start(duration: TimeInterval(seconds), allowedApplications: exceptions,
-                                         strict: strict, resuming: resuming)
+                                         strict: strict, mode: mode, resuming: resuming)
     }
 
     func recover(source: String, revoked: Bool) async throws -> sending ZenSnapshot {
@@ -125,7 +126,8 @@ final class SessionModel: ObservableObject {
         }
     }
 
-    func start(seconds: Int, exceptions: Set<ApplicationToken>, strict: Bool = false, resuming: UUID? = nil) async throws {
+    func start(seconds: Int, exceptions: Set<ApplicationToken>, strict: Bool = false,
+               mode: ZenFocusMode = .custom, resuming: UUID? = nil) async throws {
         guard !busy, !revocationPending else { throw ZenError("正在核对专注状态，请稍后重试。") }
         revision += 1
         busy = true
@@ -137,7 +139,7 @@ final class SessionModel: ObservableObject {
         do {
             let selection = try JSONEncoder().encode(exceptions)
             let committed = try await client.start(seconds: seconds, encodedSelection: selection,
-                                                   strict: strict, resuming: resuming)
+                                                   strict: strict, mode: mode, resuming: resuming)
             snapshot = committed
             lastCheck = ZenPolicy.continuousTime()
             readError = nil

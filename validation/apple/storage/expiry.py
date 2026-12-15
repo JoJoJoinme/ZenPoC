@@ -14,8 +14,8 @@ from verify import check_bundle, ctl, destination, MODEL, ROOT, sdk_details
 
 HERE = Path(__file__).resolve().parent
 OFFSETS = {"ended": 0.4, "warning": 15, "backup": 45}
-REQUEST = dict(active=True, category="all", automaticTime="true", denyRemoval="true")
-CLEAR = dict(active=False, category="unset", automaticTime="unset", denyRemoval="unset")
+REQUEST = dict(active=True, category="all", domains="all", filter="all", automaticTime="true", denyRemoval="true")
+CLEAR = dict(active=False, category="unset", domains="unset", filter="unset", automaticTime="unset", denyRemoval="unset")
 
 
 def build(work, trial, bundle, group):

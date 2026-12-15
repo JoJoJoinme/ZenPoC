@@ -103,6 +103,32 @@ final class ZenInterfaceTests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "1")
     }
 
+    @MainActor func testHardNeedsAuthorizationButNoAppSelection() {
+        let app = openApp()
+        let mode = app.segmentedControls["focusMode"].firstMatch
+        let hard = mode.buttons["Hard 专注"].firstMatch
+        reveal(hard, in: app)
+        XCTAssertTrue(mode.buttons["自选 App"].firstMatch.isSelected)
+        hard.tap()
+        XCTAssertTrue(hard.isSelected)
+        let setup = app.buttons["setup"].firstMatch
+        reveal(setup, in: app)
+        XCTAssertEqual(setup.label, "设置 Hard 专注")
+        setup.tap()
+        XCTAssertTrue(app.navigationBars["Hard 专注"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["选择允许的 App"].exists)
+        XCTAssertTrue(app.buttons["允许访问屏幕使用时间"].firstMatch.isEnabled)
+        let start = app.buttons["开始 \(durations[0]) 分钟专注"].firstMatch
+        if !start.exists { app.swipeUp() }
+        XCTAssertTrue(start.exists && !start.isEnabled)
+        capture("hard-before-grant")
+        app.buttons["返回"].firstMatch.tap()
+        let custom = mode.buttons["自选 App"].firstMatch
+        XCTAssertTrue(custom.waitForExistence(timeout: 10))
+        custom.tap()
+        XCTAssertEqual(setup.label, "设置允许的 App")
+    }
+
     @MainActor func testAccessibilitySize() {
         let app = openApp(largeText: true)
         capture("large-home")
