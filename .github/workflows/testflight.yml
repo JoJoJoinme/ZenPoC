@@ -11,6 +11,10 @@ on:
           - check
           - upload
           - upload-release
+      temporary_signing:
+        description: '仅 upload 内测可选。使用 testflight 环境独立的临时密钥，缺失时停止，不回退到常用密钥。'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +38,7 @@ jobs:
 
   upload:
     if: >-
-      (inputs.operation == 'upload' || inputs.operation == 'upload-release') &&
+      (inputs.operation == 'upload' || (inputs.operation == 'upload-release' && !inputs.temporary_signing)) &&
       github.ref == 'refs/heads/master' &&
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
     environment: testflight
@@ -54,9 +58,18 @@ jobs:
       - name: Prepare the selected archive
         run: python3 -u -B distribution/testflight.py prepare "$RUNNER_TEMP/zen-testflight" --channel "$CHANNEL" --build "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
       - name: Export with Apple, verify the signed IPA, then upload that IPA
+        if: ${{ !inputs.temporary_signing }}
         env:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
           ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: python3 -u -B distribution/testflight.py publish "$RUNNER_TEMP/zen-testflight" --channel "$CHANNEL"
+      - name: Sign and upload the internal IPA with the temporary key
+        if: inputs.operation == 'upload' && inputs.temporary_signing
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ vars.ASC_TEMP_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_TEMP_PRIVATE_KEY }}
+        run: python3 -u -B distribution/testflight.py publish "$RUNNER_TEMP/zen-testflight" --channel internal
