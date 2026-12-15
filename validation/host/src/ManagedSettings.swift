@@ -51,7 +51,32 @@ public enum CategoryPolicy: Equatable, Codable {
   case all(except: Set<ApplicationToken>)
   case unexpected
 }
+public enum WebPolicy: Codable {
+  case all(except: Set<String>)
+  case unexpected
+}
+private func requestWeb(_ value: WebPolicy?, _ key: String) {
+  let env = ProcessInfo.processInfo.environment
+  if let value {
+    if env["ZEN_REVIEW_IGNORE_WEB"] == key { return }
+    AuditIO.put(value, key + ".json")
+    afterWrite("set-" + key)
+  } else if env["ZEN_REVIEW_IGNORE_WEB_CLEAR"] != key {
+    try? FileManager.default.removeItem(at: AuditIO.url(key + ".json"))
+    afterWrite("clear-" + key)
+  }
+}
+public final class WebContentSettings {
+  public var blockedByFilter: WebPolicy? {
+    get { AuditIO.get(WebPolicy.self, "filter.json") }
+    set { requestWeb(newValue, "filter") }
+  }
+}
 public final class ShieldSettings {
+  public var webDomainCategories: WebPolicy? {
+    get { AuditIO.get(WebPolicy.self, "domains.json") }
+    set { requestWeb(newValue, "domains") }
+  }
   public var applicationCategories: CategoryPolicy? {
     get { AuditIO.get(CategoryPolicy.self, "shield.json") }
     set {
@@ -110,11 +135,14 @@ public final class ManagedSettingsStore {
     }
   }
   public let shield = ShieldSettings()
+  public let webContent = WebContentSettings()
   public let application = ApplicationSettings()
   public let dateAndTime = DateAndTimeSettings()
   public init(named: Name) {}
   public func clearAllSettings() {
     shield.applicationCategories = nil
+    shield.webDomainCategories = nil
+    webContent.blockedByFilter = nil
     application.denyAppRemoval = nil
     dateAndTime.requireAutomaticDateAndTime = nil
   }

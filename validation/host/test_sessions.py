@@ -301,6 +301,186 @@ class SessionTests(unittest.TestCase):
                 self.released(self.f.host("enter", auth="notDetermined"))
 
 
+class HardFocusTests(unittest.TestCase):
+    def setUp(self):
+        self.f = Fixture(os.environ["ZEN_BUILD"])
+        self.addCleanup(self.f.close)
+        self.data = Path(self.f.tmp.name)
+        self.ledger = self.data / "sessions-v1.json"
+        self.f.env.update(ZEN_REVIEW_HARD="1", ZEN_REVIEW_STRICT="1")
+
+    def hard(self, result, strict=True):
+        self.assertEqual(result["phase"], "LOCKED", result)
+        self.assertEqual((result["mode"], result["shield"], result["allow"]), ("hard", "allExcept", []))
+        self.assertEqual((result["domains"], result["filter"]), ("all", "all"))
+        self.assertEqual((result["automaticTime"], result["denyRemoval"]), (strict, strict))
+        self.assertTrue(result["storeActive"])
+        self.assertEqual(result["registered"], 2)
+
+    def released(self, result):
+        self.assertEqual((result["domains"], result["filter"], result["shield"]), ("none",) * 3)
+        self.assertFalse(result["automaticTime"] or result["denyRemoval"])
+        self.assertEqual(result["storedCount"] + result["pending"], 0)
+
+    def test_requires_authorization_and_explicit_mode(self):
+        for auth in ("notDetermined", "denied"):
+            bad = self.f.host("arm", 300, auth=auth)
+            self.assertIn("error", bad)
+            self.released(bad)
+        self.assertIn("error", self.f.host("arm", 300, "Maps"))
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        self.assertIn("error", self.f.host("arm", 300))
+        self.released(self.f.host("inspect"))
+
+    def test_web_limits_independent_of_strict_protection(self):
+        self.f.env.pop("ZEN_REVIEW_STRICT")
+        self.hard(self.f.arm_and_kill(300), strict=False)
+        self.hard(self.f.host("enter", auth="notDetermined"), strict=False)
+        revoked = self.f.host("enter", auth="denied")
+        self.released(revoked)
+        self.assertNotIn("interruptedUntil", revoked)
+
+    def test_expiry_clears_every_setting_and_next_custom_does_not_filter(self):
+        for seconds, route in zip((300, 960, 1800, 3600, 5400, 7200),
+                                  ("primary-end", "backup-will-start", "backup-start",
+                                   "web-domain", "shield-button", "foreground")):
+            with self.subTest(route=route):
+                self.hard(self.f.arm_and_kill(seconds))
+                self.f.callback("web-domain")
+                self.hard(self.f.host("inspect"))
+                self.f.host("clock", seconds + 1, seconds + 1, seconds)
+                if route != "foreground":
+                    self.f.callback(route)
+                    self.released(self.f.host("inspect"))
+                self.released(self.f.host("enter"))
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        result = self.f.host("arm", 300, "Maps")
+        self.assertEqual(result["allow"], ["Maps"])
+        self.assertEqual((result["domains"], result["filter"]), ("none", "none"))
+
+    def test_missing_web_or_app_rule_aborts_entire_start(self):
+        for key in ("domains", "filter", "shield"):
+            with self.subTest(key=key):
+                self.f.env["ZEN_REVIEW_IGNORE_WEB"] = key
+                result = self.f.host("arm", 300, ignore=key == "shield")
+                self.assertIn("Hard 专注没有开始", result["error"])
+                self.assertNotIn("startReturned", result)
+                self.released(result)
+                self.assertEqual(result["registered"], 0)
+
+    def test_unconfirmed_web_release_keeps_backup_and_retries(self):
+        for key in ("domains", "filter"):
+            with self.subTest(key=key):
+                self.hard(self.f.host("arm", 300))
+                self.f.host("clock", 301, 301, 300)
+                self.f.env["ZEN_REVIEW_IGNORE_WEB_CLEAR"] = key
+                result = self.f.host("enter")
+                self.assertEqual(result["modelPhase"], "RECOVERING")
+                self.assertFalse(result["storeActive"])
+                self.assertEqual(result[key], "all")
+                self.assertEqual(result["registered"], 2)
+                del self.f.env["ZEN_REVIEW_IGNORE_WEB_CLEAR"]
+                self.f.callback("backup-will-start")
+                self.released(self.f.host("inspect"))
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_monitor_repairs_lost_web_coverage_and_rejects_exceptions(self):
+        first = self.f.arm_and_kill(300)
+        (self.data / "domains.json").unlink()
+        (self.data / "filter.json").write_text(json.dumps({"all": {"except": ["example.org"]}}))
+        self.assertEqual(self.f.host("inspect")["readOnlyPhase"], "RECOVERING")
+        self.f.callback("primary-start")
+        after = self.f.host("inspect")
+        self.hard(after)
+        self.assertEqual(after["deadline"], first["deadline"])
+
+    def test_web_write_crash_before_or_after_deadline(self):
+        for key in ("domains", "filter"):
+            with self.subTest(key=key):
+                self.f.kill_after_write("set-" + key, "arm", 300)
+                pending = self.f.host("inspect")
+                self.assertEqual(pending["registered"], 2)
+                self.f.callback("primary-start")
+                recovered = self.f.host("inspect")
+                self.hard(recovered)
+                self.assertEqual(recovered["deadline"], pending["deadline"])
+                self.f.host("clock", 301, 301, 300)
+                self.f.kill_after_write("clear-" + key, "primary-end", binary="extension")
+                partial = self.f.host("inspect")
+                self.assertEqual(partial["readOnlyPhase"], "RECOVERING")
+                self.assertFalse(partial["storeActive"])
+                self.f.callback("backup-start")
+                self.released(self.f.host("inspect"))
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_revoked_hard_cannot_be_replayed_after_partial_clear(self):
+        for key in ("domains", "filter"):
+            with self.subTest(key=key):
+                self.hard(self.f.host("arm", 300))
+                self.f.kill_after_write("clear-" + key, "enter", auth="denied")
+                state = json.loads(self.ledger.read_text())
+                self.assertEqual(state["sessions"], [])
+                self.assertEqual(state["interrupted"]["focusMode"], "hard")
+                self.f.callback("primary-start")
+                self.released(self.f.host("inspect"))
+                self.f.host("clock", 301, 301, 300, -1)
+                self.released(self.f.host("enter"))
+
+    def test_revocation_preserves_original_mode_and_deadline_only(self):
+        first = self.f.arm_and_kill(300)
+        revoked = self.f.host("enter", auth="denied")
+        self.released(revoked)
+        self.assertEqual(revoked["interruptedMode"], "hard")
+        self.assertEqual(revoked["interruptedTokens"], 0)
+        self.released(self.f.host("enter"))
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        self.assertIn("error", self.f.host("resume", 960, "Maps"))
+        self.f.env["ZEN_REVIEW_HARD"] = "1"
+        self.assertIn("error", self.f.host("resume-standard", 300))
+        self.assertIn("error", self.f.host("resume-stale", 300))
+        self.f.env["ZEN_REVIEW_IGNORE_WEB"] = "filter"
+        failed = self.f.host("resume", 960)
+        self.released(failed)
+        self.assertEqual(failed["interruptedUntil"], first["deadline"])
+        self.f.env.pop("ZEN_REVIEW_IGNORE_WEB")
+        resumed = self.f.host("resume", 7200)
+        self.hard(resumed)
+        self.assertEqual(resumed["deadline"], first["deadline"])
+
+    def test_legacy_empty_selection_cannot_become_hard(self):
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        self.f.host("arm", 300, "Maps")
+        state = json.loads(self.ledger.read_text())
+        del state["sessions"][0]["focusMode"]
+        self.ledger.write_text(json.dumps(state))
+        custom = self.f.host("enter")
+        self.assertEqual(custom["mode"], "custom")
+        self.assertEqual(custom["allow"], ["Maps"])
+        self.assertEqual((custom["domains"], custom["filter"]), ("none", "none"))
+        state["sessions"][0]["allowedApplications"] = []
+        self.ledger.write_text(json.dumps(state))
+        self.f.callback("primary-start")
+        self.released(self.f.host("inspect"))
+
+    def test_never_stack_hard_or_upgrade_custom_interruption(self):
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        first = self.f.host("arm", 300, "Maps")
+        self.f.env["ZEN_REVIEW_HARD"] = "1"
+        bad = self.f.host("arm", 300)
+        self.assertIn("error", bad)
+        self.assertEqual(bad["allow"], ["Maps"])
+        self.assertEqual(bad["deadline"], first["deadline"])
+        self.released(self.f.host("enter", auth="denied"))
+        self.assertIn("error", self.f.host("resume", 300))
+        self.f.host("clock", 301, 301, 300, -1)
+        self.released(self.f.host("enter"))
+        self.hard(self.f.host("arm", 300))
+        self.assertIn("error", self.f.host("arm", 300))
+        self.f.env.pop("ZEN_REVIEW_HARD")
+        self.assertIn("error", self.f.host("arm", 300, "Maps"))
+        self.hard(self.f.host("inspect"))
+
+
 class StrictTests(unittest.TestCase):
     """Exercise the device-wide requests without granting them on any device."""
 

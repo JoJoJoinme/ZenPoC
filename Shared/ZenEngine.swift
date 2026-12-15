@@ -26,12 +26,14 @@ private enum ManagedSettingsController {
     struct Policy {
         let allowed: Set<ApplicationToken>?
         let strict: Bool
+        let blockWeb: Bool
     }
 
     static func policy(for sessions: [ZenSession], at now: Date) -> Policy {
-        let active = sessions.filter { !$0.timing(at: now).isExpired }
+        let active = sessions.filter { $0.hasValidSelection && !$0.timing(at: now).isExpired }
         return Policy(allowed: ZenPolicy.allowedApplications(active.map(\.allowedApplications)),
-                      strict: active.contains(where: \.isStrict))
+                      strict: active.contains(where: \.isStrict),
+                      blockWeb: active.contains { $0.mode == .hard })
     }
 
     // This only checks our named store. iOS decides effective restrictions.
@@ -43,10 +45,20 @@ private enum ManagedSettingsController {
         return contentsMatch(store, desired)
     }
 
+    private static func webMatches(_ store: ManagedSettingsStore, block: Bool) -> Bool {
+        if !block {
+            return store.shield.webDomainCategories == nil && store.webContent.blockedByFilter == nil
+        }
+        guard case .all(let shieldExceptions)? = store.shield.webDomainCategories,
+              case .all(let filterExceptions)? = store.webContent.blockedByFilter else { return false }
+        return shieldExceptions.isEmpty && filterExceptions.isEmpty
+    }
+
     private static func contentsMatch(_ store: ManagedSettingsStore, _ desired: Policy) -> Bool {
         let requested: Bool? = desired.strict ? true : nil
         guard store.application.denyAppRemoval == requested,
-              store.dateAndTime.requireAutomaticDateAndTime == requested else { return false }
+              store.dateAndTime.requireAutomaticDateAndTime == requested,
+              webMatches(store, block: desired.blockWeb) else { return false }
         switch store.shield.applicationCategories {
         case nil: return desired.allowed == nil
         case .all(let configured)?: return configured == desired.allowed
@@ -68,6 +80,10 @@ private enum ManagedSettingsController {
             store.application.denyAppRemoval = requested
             store.dateAndTime.requireAutomaticDateAndTime = requested
             store.shield.applicationCategories = .all(except: allowed)
+            // Safari can remain launchable. Shield web domains and let iOS
+            // filter web content as well, without collecting browsing history.
+            store.shield.webDomainCategories = desired.blockWeb ? .all(except: []) : nil
+            store.webContent.blockedByFilter = desired.blockWeb ? .all(except: []) : nil
         } else {
             // Disable the store independently of deleting its stale policy.
             // If deletion lags, never reactivate it until the new allowlist
@@ -87,12 +103,12 @@ private enum ManagedSettingsController {
             #endif
             if isConfigured(for: desired) { return true }
         }
-        // A shorter strict rule can expire while another rule is still
-        // running. Never keep stale device-wide constraints active just
-        // to preserve the surviving ordinary shield. A later pass can
-        // restore that shield once the two wider requests are gone.
-        if !desired.strict, desired.allowed != nil,
-           store.application.denyAppRemoval == true || store.dateAndTime.requireAutomaticDateAndTime == true {
+        // Don't keep stale web or device-wide constraints to preserve a
+        // weaker rule. A later pass can restore it once the old requests clear.
+        let staleStrict = !desired.strict && (store.application.denyAppRemoval == true ||
+                                              store.dateAndTime.requireAutomaticDateAndTime == true)
+        let staleWeb = !desired.blockWeb && !webMatches(store, block: false)
+        if desired.allowed != nil, staleStrict || staleWeb {
             #if compiler(>=6.3) || os(Linux)
             if #available(iOS 26.5, *), store.isActive { store.isActive = false }
             #endif
@@ -117,7 +133,7 @@ enum ZenEngine {
             stored.interrupted?.timing(at: now).isExpired == true
         let policy = ManagedSettingsController.policy(for: stored.sessions, at: now)
         let configured = ManagedSettingsController.isConfigured(for: policy)
-        guard expired || !configured else { return stored }
+        guard expired || !configured || stored.sessions.contains(where: { !$0.hasValidSelection }) else { return stored }
         var observation = stored
         observation.phase = .recovering
         observation.record("READBACK elapsed_record=\(expired) store_matches_live_policy=\(configured)")
@@ -139,11 +155,13 @@ enum ZenEngine {
     }
 
     static func start(duration: TimeInterval, allowedApplications: sending Set<ApplicationToken>,
-                      strict: Bool = false, resuming: UUID? = nil) async throws -> sending ZenSnapshot {
+                      strict: Bool = false, mode: ZenFocusMode = .custom,
+                      resuming: UUID? = nil) async throws -> sending ZenSnapshot {
         guard duration.isFinite, (30...7200).contains(duration) else {
             throw ZenError("请选择有效的专注时长。")
         }
-        guard (1...50).contains(allowedApplications.count) else {
+        guard mode.accepts(exceptionCount: allowedApplications.count) else {
+            if mode == .hard { throw ZenError("Hard 专注不允许保留自选 App。") }
             throw ZenError("请至少保留一个具体 App，最多可选 50 个。")
         }
         let previous = try await reconcile(source: "app.beforeStart")
@@ -160,8 +178,8 @@ enum ZenEngine {
         let now = Date()
         let end: Date
         if let original = previous.interrupted {
-            guard resuming == original.id, strict else {
-                throw ZenError("严格专注已中断。请重新选择 App 并按原定时间继续。")
+            guard resuming == original.id, strict, mode == original.mode else {
+                throw ZenError("严格专注已中断。请按原模式和原定时间继续。")
             }
             // A stale sheet or a different chosen duration cannot renew,
             // shorten or downgrade an interrupted commitment.
@@ -176,7 +194,7 @@ enum ZenEngine {
         }
         let session = ZenSession(
             id: UUID(), startTime: now,
-            endTime: end, allowedApplications: allowedApplications, strict: strict
+            endTime: end, allowedApplications: allowedApplications, strict: strict, mode: mode
         )
         _ = try transaction { state in
             guard state.interrupted?.id == resuming, state.pending.isEmpty, state.sessions.count < maximumSessions else {
@@ -192,7 +210,7 @@ enum ZenEngine {
             let afterRegistration = await authorization
             guard afterRegistration.permitsZenSessions else {
                 revokedDuringStart = afterRegistration == .denied
-                throw ZenError("权限已变化，请重新授权并选择 App。")
+                throw ZenError("权限已变化，请重新授权后再次确认。")
             }
             let result = try transaction(admitting: session.id) { state in
                 guard state.interrupted?.id == resuming,
@@ -212,7 +230,7 @@ enum ZenEngine {
             }
             if await authorization == .denied {
                 revokedDuringStart = true
-                throw ZenError("屏幕使用时间权限已关闭，请重新授权并选择 App。")
+                throw ZenError("屏幕使用时间权限已关闭，请重新授权后再次确认。")
             }
             return result
         } catch {
@@ -238,6 +256,12 @@ enum ZenEngine {
     }
 
     private static func checkOverlap(_ session: ZenSession, state: ZenSnapshot) throws {
+        // Only a standalone, explicitly selected Hard session may have
+        // zero exceptions. Never create the same result by stacking rules.
+        if session.mode == .hard || state.sessions.contains(where: { $0.mode == .hard }) {
+            guard state.sessions.isEmpty else { throw ZenError("Hard 专注不能与其他专注同时进行。") }
+            return
+        }
         if let shared = ManagedSettingsController.policy(for: state.sessions + [session], at: Date()).allowed,
            shared.isEmpty {
             throw ZenError("专注时段重叠时，至少要保留一个共同允许的 App。")
@@ -390,7 +414,7 @@ enum ZenEngine {
                     }
                     reason = "INTERRUPTED revoked access, discarded selection"
                     failed = true
-                } else if missing.contains(session.id) || !(1...50).contains(session.allowedApplications.count) {
+                } else if missing.contains(session.id) || !session.hasValidSelection {
                     reason = "FAILED_SAFE invalid allowlist or unrepairable registration"
                     failed = true
                 } else if recoveryEnded || (primaryEnded && (isPending || session.recoverySchedule != true)) {
@@ -474,7 +498,7 @@ enum ZenEngine {
                     // Undo this admission while the original lock is still held.
                     let confirmed = ManagedSettingsController.apply(state.sessions)
                     if !confirmed || observed(state).phase != .locked {
-                        let strict = state.sessions.contains { $0.id == id && $0.isStrict }
+                        let admission = state.sessions.first { $0.id == id }
                         state.sessions.removeAll { $0.id == id }
                         state.interrupted = originalInterruption
                         state.updatePhase(empty: .failedSafe)
@@ -483,7 +507,10 @@ enum ZenEngine {
                         // read currently looks identical to the previous rule.
                         ManagedSettingsController.apply(state.sessions, force: true)
                         try saveOrRelease(state, to: ledger)
-                        if strict {
+                        if admission?.mode == .hard {
+                            throw ZenError("未能确认全部限制，Hard 专注没有开始。请返回首页核对 App 和网页能否正常使用。")
+                        }
+                        if admission?.isStrict == true {
                             throw ZenError("未能确认屏蔽、防删除或自动时间设置，严格专注没有开始。请返回首页核对。")
                         }
                         throw ZenError("未能确认屏蔽设置，本次专注没有开始。请检查权限后重试。")

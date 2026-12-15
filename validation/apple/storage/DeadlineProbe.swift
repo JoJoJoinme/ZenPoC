@@ -30,10 +30,22 @@ private struct CleanupPanel: View {
         case .all(let permitted)?: category = permitted.isEmpty ? "all" : "unexpectedExceptions"
         default: category = "other"
         }
+        let domains: String
+        switch store.shield.webDomainCategories {
+        case nil: domains = "unset"
+        case .all(let permitted)?: domains = permitted.isEmpty ? "all" : "unexpectedExceptions"
+        default: domains = "other"
+        }
+        let filter: String
+        switch store.webContent.blockedByFilter {
+        case nil: filter = "unset"
+        case .all(let permitted)?: filter = permitted.isEmpty ? "all" : "unexpectedExceptions"
+        default: filter = "other"
+        }
         var state: [String: Any] = [
             "denyRemoval": store.application.denyAppRemoval.map { String($0) } ?? "unset",
             "automaticTime": store.dateAndTime.requireAutomaticDateAndTime.map { String($0) } ?? "unset",
-            "category": category
+            "category": category, "domains": domains, "filter": filter
         ]
         if #available(iOS 26.5, *) { state["active"] = store.isActive }
         return state
@@ -77,11 +89,11 @@ private struct CleanupPanel: View {
         switch step {
         case "seed":
             guard before.isReady && before.phase == .idle else { throw ZenError("Not an empty simulator") }
-            // This entry is deliberately ineligible for a real start. No user
-            // selection exists. Only exercise the already-expired cleanup branch.
+            // Synthetic Hard record, no authorization or wake registration.
+            // Exercise the store and the already-expired cleanup branch only.
             let now = Date()
             let seed = ZenSession(id: UUID(), startTime: now, endTime: ZenPolicy.deadline(start: now, duration: 300),
-                                  allowedApplications: [], strict: true)
+                                  allowedApplications: [], strict: true, mode: .hard)
             var state = ZenSnapshot()
             state.sessions = [seed]
             state.updatePhase()
@@ -91,9 +103,11 @@ private struct CleanupPanel: View {
             store.application.denyAppRemoval = true
             store.dateAndTime.requireAutomaticDateAndTime = true
             store.shield.applicationCategories = .all(except: [])
+            store.shield.webDomainCategories = .all(except: [])
+            store.webContent.blockedByFilter = .all(except: [])
             try await Task.sleep(nanoseconds: 1_500_000_000)
         case "ended", "warning", "backup":
-            guard let item = before.sessions.first, before.sessions.count == 1, item.allowedApplications.isEmpty,
+            guard let item = before.sessions.first, before.sessions.count == 1, item.mode == .hard, item.allowedApplications.isEmpty,
                   item.timing().isExpired, Date() >= item.endTime else {
                 throw ZenError("An expired synthetic record is required")
             }

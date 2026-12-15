@@ -85,7 +85,7 @@ def main():
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     result = {"channel": args.channel, "requestScreenTime": requesting, "test": test_class,
-              "expectedTests": 1 if requesting or args.lab else 3,
+              "expectedTests": 1 if requesting or args.lab else 4,
               "sdk": sdk_details("iphonesimulator", 27)}
     _, config = CHANNELS[args.channel]
     if args.denial:
