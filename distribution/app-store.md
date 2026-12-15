@@ -27,7 +27,7 @@
 
 想安静工作一小时，又需要保留地图或常用工具？Zen 专注让你决定接下来可以使用哪些 App。
 
-选择 30、60、90 或 120 分钟，允许访问屏幕使用时间，再从系统列表中选择需要保留的 App。确认后开始倒计时，其余受支持的 App 将暂时受限。专注期间，Zen 内没有提前结束按钮。
+选择 30、60、90 或 120 分钟，允许访问屏幕使用时间。自选模式可以保留需要的 App，其余受支持的 App 将暂时受限。Hard 专注不保留自选 App，同时请求限制所有受支持的 App 和网站，Safari 无痕浏览也会受限。专注期间，Zen 内没有提前结束按钮。
 
 新一轮专注默认开启「严格保护」，开始前可以关闭。确认严格保护后，Zen 还会请求暂时禁止删除这台 iPhone 上的所有 App，并要求自动设置日期与时间。实际效果由 iOS 决定。结束时 Zen 会撤回自己的请求。
 
@@ -35,7 +35,7 @@
 
 无需注册账号。选择和专注记录保存在设备上。你可以在隐私政策页清除本机诊断记录。
 
-本功能需要 Apple 的屏幕使用时间授权。可限制的范围、系统豁免项和其他已有规则由 iOS 决定。开始前请确认所需的通信和出行功能可用。你仍可在系统设置中撤回授权。检测到撤权后，严格专注会中断并清除原选择。原时段结束前可重新授权并选择 App，确认后恢复剩余时段。更改系统时间、重启或系统调度可能影响实际生效和结束时间。
+本功能需要 Apple 的屏幕使用时间授权。可限制的范围、系统豁免项和其他已有规则由 iOS 决定。开始前请确认所需的通信和出行功能可用。你仍可在系统设置中撤回授权。检测到撤权后，严格专注会中断并清除原选择。原时段结束前可重新授权，自选模式需重新选择 App，确认后恢复原模式的剩余时段。更改系统时间、重启或系统调度可能影响实际生效和结束时间。
 
 ## App Review 备注
 
@@ -47,6 +47,7 @@ No Zen account, hardware, subscription, or in-app purchase is required. The inte
 4. Tap 开始 30 分钟专注 and confirm the selected policy. Reopen an allowed app, then the unselected third-party app. The latter should show a system shield. Open Zen to see the timer.
 5. There is no in-app early-end control. At expiry try the restricted app first. If a system callback is delayed, tap 核对结束时间 on the shield and open the app again, or reopen Zen for reconciliation. Other Screen Time rules can remain in effect. To end a review session early if needed, revoke Zen's access in iOS Settings > Screen Time. After revoking strict mode access, reopen Zen. Once revocation is detected, old app tokens are removed and the remaining commitment is shown as interrupted, without active limits. If more than 30 seconds remain, 重新设置并继续 allows reauthorization, fresh app selection and explicit confirmation for only the remaining time.
 6. The monitor, shield configuration, and shield action extensions are embedded. App selection tokens and session state remain on device. Privacy and support are accessible before granting authorization and during a session via 隐私政策 or 使用说明.
+7. For a separate timer, select Hard 专注 on the home screen and tap 设置 Hard 专注. This mode does not use the app picker. It requests all app and web category shields with no exceptions and an all-sites web content filter. The system decides which apps remain available. Safari may launch, but new page loads and private browsing should be restricted. Zen does not record browsing history. Strict Protection is a separate choice. At expiry check website access and app access again.
 
 ## 上架前由账户持有人确认
 

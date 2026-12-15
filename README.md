@@ -1,23 +1,30 @@
 # Zen 专注
 
-在自己的 iPhone 上选好需要保留的 App、时长和保护范围，确认后开始。专注期间，Zen 内没有提前结束或降级按钮。到期后只撤销 Zen 自己的设置。
+在自己的 iPhone 上选择时长和模式，确认后开始。专注期间，Zen 内没有提前结束或降级按钮。到期后只撤销 Zen 自己的设置。
 
 [只用 iPhone 安装](distribution/iphone.md) · [手机指南](distribution/Zen-iPhone-Guide.pdf) · [分发权限申请](distribution/family-controls-request.txt) · [云端构建](https://github.com/JoJoJoinme/ZenPoC/actions/workflows/testflight.yml)
 
-**当前进度**　Xcode 27.1 已归档内部版和正式版。尚未完成 Apple 分发签名、TestFlight 安装或 iPhone 验收。以下是代码行为和验收目标。请勿把它当作防卸载、禁止撤权或准点放行的承诺。
+## 选择专注模式
 
-## 一次专注能保护到什么程度
+- **自选 App** 是默认模式。逐个选出需要保留的 1 到 50 个 App，限制其余可屏蔽的 App。Zen 不在此模式下过滤网站。
+- **Hard 专注** 不需要打开选择器。确认后请求屏蔽所有受支持的 App 和网站，不设置任何自选例外。Safari 本身可能仍能打开。iOS 决定哪些系统功能可用，信息、地图等也可能受限。需要通信或导航时，请选自选模式并核对必要功能。
+
+Hard 使用[网站类别屏蔽](https://developer.apple.com/documentation/managedsettings/shieldsettings/webdomaincategories-swift.property)和[网页内容过滤](https://developer.apple.com/documentation/managedsettings/webcontentsettings/blockedbyfilter-swift.property)。过滤期间 Safari 无痕浏览也会受限。Zen 不记录网址。到期后先重新加载网页，再核对 App 能否打开。真实屏蔽范围和恢复时间需用签名设备验证。
+
+**版本说明**　内部版 1.0 (6.1) 已通过 TestFlight 分发，该构建仅含自选 App 模式。更新不会给旧会话加入 Hard 限制。下方的历史验证记录不代表新模式已通过真机验收。
+
+## 两种模式都可选择严格保护
 
 | 能力 | 普通专注 | 严格保护（新会话默认开启，开始前可关闭） |
 | --- | --- | --- |
-| App 限制 | 选择 1 到 50 个具体 App，限制其他受支持的 App | 相同，需在确认框再次同意严格保护 |
+| App 和网站 | 取决于首页选择的模式 | 模式不变，需在确认框再次同意严格保护 |
 | 禁止删除 App | 不请求 | 请求在整台 iPhone 上限制删除 App，也会影响 Zen 以外的 App |
 | 防止改快时钟 | 不请求 | 请求系统使用自动日期与时间 |
-| 确认撤权 | 结束限制，清除旧选择 | 结束限制，清除旧选择，标记中断。恢复授权并重新选择后，只能继续原定剩余时段 |
+| 确认撤权 | 结束限制，清除旧选择 | 结束限制并标记中断。重新授权、确认后仅继续原模式的剩余时间。自选模式须重新选择 App |
 | 强制重启 | 沿用原截止时间 | 同样沿用原截止，重启后遇到暂时无法登记时多重试一次。首次解锁前读不到受保护文件时不主动清空限制 |
 | 恢复目标 | 到期后一分钟内自动恢复 | 同时恢复删除 App 和日期时间设置。到点没有执行机会时，需等系统唤醒或手动核对 |
 
-**向系统写入请求后，还要验证实际效果。** 严格模式启动时会查验主、备监控和三项设置。出现不匹配会撤回这次启动，不能静默变成普通专注。Apple 决定[最终执行哪些设置](https://developer.apple.com/documentation/managedsettings/managedsettingsstore)。[限制删除](https://developer.apple.com/documentation/managedsettings/applicationsettings/denyappremoval-swift.property)作用于整台设备，无法指定只保护 Zen。个人授权没有家长授权附带的防删除能力。「删除 App」「卸载 App」和「从主屏幕移除」需分别验证。
+**向系统写入请求后，还要验证实际效果。** 启动时查验主、备监控、App 屏蔽、两项网站设置和两项整机设置。出现不匹配会撤回这次启动。Apple 决定[最终执行哪些设置](https://developer.apple.com/documentation/managedsettings/managedsettingsstore)。[限制删除](https://developer.apple.com/documentation/managedsettings/applicationsettings/denyappremoval-swift.property)作用于整台设备，无法指定只保护 Zen。个人授权没有家长授权附带的防删除能力。「删除 App」「卸载 App」和「从主屏幕移除」需分别验证。
 
 **撤权仍由机主控制。** iOS 27 可在「设置 → 屏幕时间 → 密码与管理」锁定屏幕时间设置，为部分更改增加密码验证。Zen 无法设置、读取或检查密码，也无法要求系统只在这次专注中锁住撤权开关。请实际核对屏幕时间列表和 Zen 的单独设置入口。确认撤权后不沿用旧令牌，也不会未经用户确认再次施加限制。[Apple 个人授权](https://developer.apple.com/videos/play/wwdc2022/110336/) · [iOS 27 密码说明](https://support.apple.com/zh-cn/guide/iphone/create-change-remove-a-screen-time-passcode-iph272b4c4bd/ios) · [撤权后令牌失效](https://developer.apple.com/documentation/familycontrols/familyactivityselection)
 

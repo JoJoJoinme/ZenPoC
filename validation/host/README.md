@@ -18,6 +18,7 @@ python3 -B validation/host/reboot_replay.py "$ZEN_BUILD" "$ZEN_BUILD/strict-rebo
 python3 -B validation/host/parallel_callbacks.py "$ZEN_BUILD"
 ~~~
 
+- Hard 专注用独立标记区分空例外列表和无效的旧选择。测试网站类别屏蔽与内容过滤的读回、写入失败回退、与自选模式切换、撤权、恢复和到期清除。仅运行这组用例可执行 `python3 -B validation/host/test_sessions.py HardFocusTests -v`。这些替身不能验证 Safari 实际能否加载网页。
 - 模拟授权未确定、明确拒绝、重新允许、权限请求失败和重新选择。检查撤权后旧选择不再持久化，严格保护中断后不可直接用普通模式覆盖，恢复不能延长原时段。
 - 模拟登记失败、写入未生效、清除延迟、过早回调及共享文件锁超时。另在登记中途暂停主程序，让扩展回调，或直接终止进程。检查重叠规则结束后不会移除其他需要的限制。
 - 验证内部版的中文到期摘要能区分系统监控、备用预警、备用开始、屏蔽页和前台操作。缺少记录、清理尚未确认或发生撤权时，不能把上一次结果归给本轮。摘要只读取现有记录，不写入设置。

@@ -394,6 +394,38 @@ class HardFocusTests(unittest.TestCase):
         self.hard(after)
         self.assertEqual(after["deadline"], first["deadline"])
 
+    def test_web_write_crash_before_or_after_deadline(self):
+        for key in ("domains", "filter"):
+            with self.subTest(key=key):
+                self.f.kill_after_write("set-" + key, "arm", 300)
+                pending = self.f.host("inspect")
+                self.assertEqual(pending["registered"], 2)
+                self.f.callback("primary-start")
+                recovered = self.f.host("inspect")
+                self.hard(recovered)
+                self.assertEqual(recovered["deadline"], pending["deadline"])
+                self.f.host("clock", 301, 301, 300)
+                self.f.kill_after_write("clear-" + key, "primary-end", binary="extension")
+                partial = self.f.host("inspect")
+                self.assertEqual(partial["readOnlyPhase"], "RECOVERING")
+                self.assertFalse(partial["storeActive"])
+                self.f.callback("backup-start")
+                self.released(self.f.host("inspect"))
+                self.assertEqual(self.f.host("enter")["registered"], 0)
+
+    def test_revoked_hard_cannot_be_replayed_after_partial_clear(self):
+        for key in ("domains", "filter"):
+            with self.subTest(key=key):
+                self.hard(self.f.host("arm", 300))
+                self.f.kill_after_write("clear-" + key, "enter", auth="denied")
+                state = json.loads(self.ledger.read_text())
+                self.assertEqual(state["sessions"], [])
+                self.assertEqual(state["interrupted"]["focusMode"], "hard")
+                self.f.callback("primary-start")
+                self.released(self.f.host("inspect"))
+                self.f.host("clock", 301, 301, 300, -1)
+                self.released(self.f.host("enter"))
+
     def test_revocation_preserves_original_mode_and_deadline_only(self):
         first = self.f.arm_and_kill(300)
         revoked = self.f.host("enter", auth="denied")
